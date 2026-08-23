@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="catiqueue.PaintDotNet.Toolkit/catiqueue.PaintDotNet.Toolkit.csproj" />
+  <Project Path="catiqueue.PaintDotNet.Toolkit.Examples/catiqueue.PaintDotNet.Toolkit.Examples.csproj" />
+  <Project Path="catiqueue.PaintDotNet.Toolkit.AttributeGenerator/catiqueue.PaintDotNet.Toolkit.AttributeGenerator.csproj" />
+</Solution>

@@ -1,0 +1,33 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Launch Paint.NET with Debugger",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "build",
+            "program": "C:\\Program Files\\paint.net\\PaintDotNet.exe",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "stopAtEntry": false,
+            "console": "internalConsole",
+            "justMyCode": false,
+            "enableStepFiltering": true,
+            "suppressJITOptimizations": true,
+            "symbolOptions": {
+                "searchPaths": [
+                    "${workspaceFolder}/catiqueue.PaintDotNet.Toolkit.Examples/bin/Debug/net9.0-windows",
+                ],
+                "searchMicrosoftSymbolServer": true,
+                "searchNuGetOrgSymbolServer": true
+            }
+        },
+        {
+            "name": "Attach to Paint.NET",
+            "type": "coreclr",
+            "request": "attach",
+            "processId": "${command:pickProcess}",
+            "justMyCode": false
+        }
+    ]
+}
