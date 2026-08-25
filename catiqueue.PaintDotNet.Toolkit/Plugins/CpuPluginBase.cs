@@ -67,11 +67,15 @@ public abstract class CpuPluginBase<TOptions> : PropertyBasedBitmapEffect, IPlug
   // i want it to throw
   protected sealed override ControlInfo OnCreateConfigUI(PropertyCollection props) => _stateManager?.BuildControl(props)!;
 
-  protected sealed override void OnCustomizeConfigUIWindowProperties(PropertyCollection props)
-    => props[ControlInfoPropertyNames.WindowHelpContent]!.Value = string.Format(
-      _info.Culture,
-      "{0}\n{1} v{2}\n{3}\nAll rights reserved.",
-      _info.Copyright, _info.DisplayName, _info.VersionString, _info.Author);
+  protected sealed override void OnCustomizeConfigUIWindowProperties(PropertyCollection props) {
+    props[ControlInfoPropertyNames.WindowHelpContentType]!.Value = WindowHelpContentType.PlainText;
+    props[ControlInfoPropertyNames.WindowHelpContent]!.Value = _info.HelpString ?? string.Format(
+        _info.Culture,
+        "{0}\n{1} v{2}\n{3}\nAll rights reserved.",
+        _info.Copyright, _info.DisplayName, _info.VersionString, _info.Author);
+    props[ControlInfoPropertyNames.WindowShowBottomSeparatorLine]!.Value = false;
+    props[ControlInfoPropertyNames.WindowWidthScale]!.Value = 1.25;
+  }
 
   public IPluginSupportInfo? GetPluginSupportInfo() => _info;
 }

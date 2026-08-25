@@ -10,13 +10,13 @@ using PaintDotNet.PropertySystem;
 
 namespace catiqueue.PaintDotNet.Toolkit.Plugins;
 
-public sealed class StateManager<TOptions>(UiContainerNodeBase root)
+public sealed class StateManager<TOptions>(IUiNode root)
   where TOptions : class, IPluginOptions<TOptions>, ICloneable, /* IEquatable<TParams>, */ new() {
-  private UiContainerNodeBase UiRoot { get; } = root;
+  private IUiNode UiRoot { get; } = root;
   private Dictionary<string, object> InternalStorage { get; } = new(5);
   private List<Binder<TOptions, object>> Binders { get; } = new(24);
 
-  internal Property[] Properties => UiRoot.GetProperties().ToArray() ?? [];
+  internal Property[] Properties => UiRoot.Properties.ToArray() ?? [];
   internal ControlInfo BuildControl(PropertyCollection props) => UiRoot.BuildControl(props);
 
   public void Update(PropertyCollection props, TOptions settings) {

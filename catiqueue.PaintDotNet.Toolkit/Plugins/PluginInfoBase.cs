@@ -12,6 +12,7 @@ public abstract record PluginInfoBase : IPluginSupportInfo {
   public abstract string Author { get; }
   public abstract string VersionString { get; }
 
+  public virtual string? HelpString => null;
   public virtual string? SubMenu => null;
   public virtual string? Description => null;
   public virtual string? WebsiteUriString => null;

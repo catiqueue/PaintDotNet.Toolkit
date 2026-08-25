@@ -1,14 +1,16 @@
+using System;
 using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Values.Sliders;
 using PaintDotNet.IndirectUI;
 
 namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Values;
 
-public record UiSeedNode(string Name) : UiIntNode(Name, 0, new(int.MinValue, int.MaxValue)) {
-  internal override ControlInfo OnCustomizeControl(ControlInfo control) {
-    var propertyControl = (control as PropertyControlInfo)!;
-    propertyControl.ControlProperties[ControlInfoPropertyNames.DisplayName]!.Value = "";
-    propertyControl.ControlType.Value = PropertyControlType.IncrementButton;
-    propertyControl.ControlProperties[ControlInfoPropertyNames.ButtonText]!.Value = "Reseed";
-    return control;
+public sealed record UiSeedNode : UiIntNode {
+  internal override Action<PropertyControlInfo, string> NameAction 
+    => (control, name) => control.ControlProperties[ControlInfoPropertyNames.ButtonText]!.Value = name;
+  public UiSeedNode(string Name) : base(Name, 0, new(int.MinValue, int.MaxValue)) {
+    controlCustomizer.AddConfig("ButtonDisplay", (control) => { 
+      control.ControlProperties[ControlInfoPropertyNames.DisplayName]!.Value = string.Empty;
+      control.ControlType.Value = PropertyControlType.IncrementButton;
+     });
   }
 }

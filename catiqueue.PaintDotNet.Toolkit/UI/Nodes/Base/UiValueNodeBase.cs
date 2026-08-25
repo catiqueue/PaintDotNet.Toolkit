@@ -1,16 +1,23 @@
 using System;
+using System.Collections.Generic;
 using catiqueue.PaintDotNet.Toolkit.Binding;
 using PaintDotNet.IndirectUI;
 using PaintDotNet.PropertySystem;
 
 namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Base;
+public abstract record UiValueNodeBase<T>(string Name, T Default) : IUiValueNode<T, UiValueNodeBase<T>> {
+  public string Display { get; set { field = value; controlCustomizer.AddConfig(nameof(Display), (p) => NameAction(p, field)); } } = Name;
 
-public abstract record UiValueNodeBase<T>(string Name, T Default) : UiNodeBase(Name) {
-  public bool ShowHeaderLine { get; init; } = false;
-  internal override ControlInfo OnCustomizeControl(ControlInfo control) {
-    control.ControlProperties[ControlInfoPropertyNames.ShowHeaderLine]!.Value = false;
-    return base.OnCustomizeControl(control);
-  }
-  public virtual Func<PropertyCollection, T> PropertyGetter { get; } = (props) => (props[Name] as Property<T>)!.Value;
-  public static implicit operator BindSource<T>(UiValueNodeBase<T> node) => new BindSource<T>.Property(node.Name, node.PropertyGetter);
+  internal ControlCustomizer<PropertyControlInfo> controlCustomizer = new();
+
+  internal virtual Action<PropertyControlInfo, string> NameAction 
+    => (control, name) => control.ControlProperties[ControlInfoPropertyNames.DisplayName]!.Value = name;
+  internal abstract Property Property { get; }
+  public IEnumerable<Property> Properties => [Property];
+
+  // let's just not give a fuck now
+  public BindSource<T> BindSource { get; } = new BindSource<T>.Property(Name, (props) => (T) props[Name]!.Value!);
+  public ControlInfo BuildControl(PropertyCollection props) 
+    => controlCustomizer.ApplyConfig(PropertyControlInfo.CreateFor(props[Name]!));
+  public static implicit operator BindSource<T>(UiValueNodeBase<T> node) => node.BindSource;
 }

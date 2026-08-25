@@ -2,24 +2,22 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Base;
-using PaintDotNet.IndirectUI;
 using PaintDotNet.PropertySystem;
 
 namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Values;
 
 public record UiChoiceListNodeChoice<T>(T Value, string Display) where T : notnull;
-public record UiChoiceListNode<T>(string Name, params IEnumerable<UiChoiceListNodeChoice<T>> Choices) : UiValueNodeBase<T>(Name, default!) where T : notnull {
-  public override Func<PropertyCollection, T> PropertyGetter => (props) => (T) (props[Name] as Property<object>)!.Value;
-  public override IEnumerable<Property> GetProperties() => [new StaticListChoiceProperty(Name, [.. Choices.Select(c => c.Value).Cast<object>()], 0)];
-  public override ControlInfo CreateControl(PropertyCollection props) {
-    var control = PropertyControlInfo.CreateFor(props[Name]!);
-    foreach(var choice in Choices)
-      control.SetValueDisplayName(choice.Value, choice.Display);
-    return control;
-  }
-  internal override ControlInfo OnCustomizeControl(ControlInfo control) {
-    control.ControlProperties[ControlInfoPropertyNames.DisplayName]!.Value = Display;
-    return base.OnCustomizeControl(control);
+
+public sealed record UiChoiceListNode<T> : UiValueNodeBase<T> where T : notnull {
+  internal override Property Property { get; }
+  private readonly IEnumerable<UiChoiceListNodeChoice<T>> Choices;
+  public UiChoiceListNode(string name, params IEnumerable<UiChoiceListNodeChoice<T>> choices) : base(name, default!) {
+    Choices = choices;
+    Property = new StaticListChoiceProperty(name, [.. choices.Select(c => c.Value).Cast<object>()], 0);
+    controlCustomizer.AddConfig("ValueDisplays", (control) => {
+      foreach(var choice in Choices)
+        control.SetValueDisplayName(choice.Value, choice.Display);
+    });
   }
 }
 

@@ -9,6 +9,7 @@
      Store version, you should download the portable version and point this at that. -->
     <PdnRoot>C:\Program Files\paint.net</PdnRoot>
     <TargetFramework>net9.0-windows</TargetFramework>
+    <LangVersion>14</LangVersion>
     <ImportWindowsDesktopTargets>true</ImportWindowsDesktopTargets>
     <UseWindowsForms>true</UseWindowsForms>
     <UseWPF>true</UseWPF>    
