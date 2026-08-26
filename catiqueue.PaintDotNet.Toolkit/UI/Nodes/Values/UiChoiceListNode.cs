@@ -27,13 +27,13 @@ public static class UiChoiceListNode {
     if(values.Length == 0) throw new IndexOutOfRangeException($"The enum type for choice list {name} is empty");
     var validMapper = nameMapper ?? (x => x.ToString());
     var mappedChoices = values.Select(val => new UiChoiceListNodeChoice<TEnum>(val, validMapper(val)));
-    return new(name, mappedChoices);
+    return new(name, mappedChoices) { Display = name };
   }
 
   public static UiChoiceListNode<TValue> FromValues<TValue>(string name, params IEnumerable<TValue> values) where TValue : notnull {
     var enumeratedValues = values.ToArray();
     if(enumeratedValues.Length == 0) throw new IndexOutOfRangeException($"The values for choice list {name} are empty");
     var choices = enumeratedValues.Select((val, idx) => new UiChoiceListNodeChoice<TValue>(val, val.ToString() ?? idx.ToString()));
-    return new(name, choices);
+    return new(name, choices) { Display = name };
   }
 }

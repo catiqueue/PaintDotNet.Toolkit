@@ -6,7 +6,7 @@ using PaintDotNet.PropertySystem;
 
 namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Base;
 public abstract record UiValueNodeBase<T>(string Name, T Default) : IUiValueNode<T, UiValueNodeBase<T>> {
-  public string Display { get; set { field = value; controlCustomizer.AddConfig(nameof(Display), (p) => NameAction(p, field)); } } = Name;
+  public required string Display { get; set { field = value; controlCustomizer.AddConfig(nameof(Display), (p) => NameAction(p, field)); } }
 
   internal ControlCustomizer<PropertyControlInfo> controlCustomizer = new();
 

@@ -7,7 +7,7 @@ using PaintDotNet.PropertySystem;
 namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Tabs;
 
 public sealed record UiTabNode(string Name, params IUiNode[] Nodes) : IUiNode {
-  public string Display { get; set { field = value; controlCustomizer.AddConfig(nameof(Display), x => x.Text = field); } } = Name;
+  public required string Display { get; set { field = value; controlCustomizer.AddConfig(nameof(Display), x => x.Text = field); } }
 
   private readonly ControlContainerBuilder<TabPageControlInfo, ControlInfo> containerBuilder = new(
     (props) => new(),
