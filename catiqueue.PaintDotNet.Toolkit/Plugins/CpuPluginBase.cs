@@ -23,7 +23,9 @@ public abstract class CpuPluginBase<TOptions> : PropertyBasedBitmapEffect, IPlug
 
   protected abstract StateManager<TOptions> OnModelCreating();
 
+  // TODO: maybe coming later
   protected virtual void OnRegenerationRequired(TOptions opts) { }
+
 
   protected virtual void OnRender(IRenderingContext<ColorBgra32> ctx, TOptions opts) {
     for (int y = ctx.DrawingArea.Top; y < ctx.DrawingArea.Bottom && !IsCancelRequested; y++)
@@ -50,7 +52,6 @@ public abstract class CpuPluginBase<TOptions> : PropertyBasedBitmapEffect, IPlug
   }
 
   protected sealed override void OnSetToken(PropertyBasedEffectConfigToken? newToken) {
-  
     if (newToken is not {} token) return;
     _stateManager?.Update(token.Properties, _options);
 
@@ -64,7 +65,6 @@ public abstract class CpuPluginBase<TOptions> : PropertyBasedBitmapEffect, IPlug
   }
 
   protected sealed override PropertyCollection OnCreatePropertyCollection() => new(_stateManager?.Properties ?? []);
-  // i want it to throw
   protected sealed override ControlInfo OnCreateConfigUI(PropertyCollection props) => _stateManager?.BuildControl(props)!;
 
   protected sealed override void OnCustomizeConfigUIWindowProperties(PropertyCollection props) {
@@ -72,7 +72,7 @@ public abstract class CpuPluginBase<TOptions> : PropertyBasedBitmapEffect, IPlug
     props[ControlInfoPropertyNames.WindowHelpContent]!.Value = _info.HelpString ?? string.Format(
         _info.Culture,
         "{0}\n{1} v{2}\n{3}\nAll rights reserved.",
-        _info.Copyright, _info.DisplayName, _info.VersionString, _info.Author);
+        _info.Copyright, _info.DisplayName, _info.VersionString, _info.Description);
     props[ControlInfoPropertyNames.WindowShowBottomSeparatorLine]!.Value = false;
     props[ControlInfoPropertyNames.WindowWidthScale]!.Value = 1.25;
   }

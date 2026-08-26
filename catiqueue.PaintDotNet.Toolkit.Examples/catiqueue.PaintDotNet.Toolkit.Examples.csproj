@@ -12,6 +12,7 @@
     <EffectsDir>$(PdnRoot)Effects\</EffectsDir>
     <PluginDir>$(EffectsDir)$(AuthorName)\</PluginDir>
     <TargetFramework>net9.0-windows</TargetFramework>
+    <LangVersion>14</LangVersion>
     <ImportWindowsDesktopTargets>true</ImportWindowsDesktopTargets>
     <UseWindowsForms>true</UseWindowsForms>
     <UseWPF>true</UseWPF>    

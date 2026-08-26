@@ -4,6 +4,7 @@ using PaintDotNet.Imaging;
 
 namespace catiqueue.PaintDotNet.Toolkit.Plugins.Rendering;
 
+// TODO :)
 public sealed class CpuRenderingContext<TPixel>(
   RegionPtr<TPixel> sourceRegion, RegionPtr<TPixel> destinationRegion, Vector<int> outputBlockOffset) : IRenderingContext<TPixel> 
   where TPixel : unmanaged, INaturalPixelInfo 

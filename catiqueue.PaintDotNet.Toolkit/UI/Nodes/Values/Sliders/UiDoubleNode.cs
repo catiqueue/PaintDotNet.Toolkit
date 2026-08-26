@@ -6,5 +6,5 @@ namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Values.Sliders;
 
 public sealed record UiDoubleNode(string Name, double Default, Range<double> ValueRange) : UiSliderNodeBase<double>(Name, Default, ValueRange) {
   public UiDoubleNode(string Name, Range<double> ValueRange) : this(Name, ValueRange.Min, ValueRange) { }
-  internal override Property Property { get; } = new DoubleProperty(Name, Default, ValueRange.Min, ValueRange.Max);
+  protected override Property Property { get; } = new DoubleProperty(Name, Default, ValueRange.Min, ValueRange.Max);
 }

@@ -9,7 +9,7 @@ namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Values;
 public record UiChoiceListNodeChoice<T>(T Value, string Display) where T : notnull;
 
 public sealed record UiChoiceListNode<T> : UiValueNodeBase<T> where T : notnull {
-  internal override Property Property { get; }
+  protected override Property Property { get; }
   private readonly IEnumerable<UiChoiceListNodeChoice<T>> Choices;
   public UiChoiceListNode(string name, params IEnumerable<UiChoiceListNodeChoice<T>> choices) : base(name, default!) {
     Choices = choices;

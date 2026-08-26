@@ -24,19 +24,3 @@ public abstract record class BindTarget<T> {
     };
   }
 }
-
-/*
-public union BindTarget<TParams, T>(ClassPropertySetter<TParams, T>, ResolvedSetter<T>);
-
-public static partial class Extensions {
-  extension<TSettings, T>(BindTarget<TSettings, T> target) {
-    public ResolvedSetter<T> BindTo(TSettings settings) => target switch {
-      ClassPropertySetter<TSettings, T> classSetter => classSetter.Resolve(settings),
-      ResolvedSetter<T> resolvedSetter => resolvedSetter
-    };
-
-    public Binder<TSettings, T> BindFrom(BindSource<T> source) 
-    => (props, settings) => source.BindFrom(props).BindTo(target.BindTo(settings)).Invoke();
-  }
-}
-*/

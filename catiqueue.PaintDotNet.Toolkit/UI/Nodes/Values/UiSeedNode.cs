@@ -5,7 +5,7 @@ using PaintDotNet.IndirectUI;
 namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Values;
 
 public sealed record UiSeedNode : UiIntNode {
-  internal override Action<PropertyControlInfo, string> NameAction 
+  protected override Action<PropertyControlInfo, string> NameAction 
     => (control, name) => control.ControlProperties[ControlInfoPropertyNames.ButtonText]!.Value = name;
   public UiSeedNode(string Name) : base(Name, 0, new(int.MinValue, int.MaxValue)) {
     controlCustomizer.AddConfig("ButtonDisplay", (control) => { 

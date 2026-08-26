@@ -13,7 +13,7 @@ public static class ClassPropertySelector<TClass, TProperty> {
     propertyInfo = checkedPropertyInfo;
   }
 
-  public static BindTarget<TProperty>.ClassProperty<TClass> CreateSetter(Expression<Func<TClass, TProperty>> selector) {
+  internal static BindTarget<TProperty>.ClassProperty<TClass> CreateSetter(Expression<Func<TClass, TProperty>> selector) {
     ValidateSelector(selector, out var propertyInfo);
     
     var instanceParam = Expression.Parameter(typeof(TClass), "instance");
@@ -28,13 +28,3 @@ public static class ClassPropertySelector<TClass, TProperty> {
     return new(setterExpression.Compile());
   }
 }
-
-/*
-
-public static partial class Extensions {
-  extension<TModel, TProperty>(Expression<Func<TModel, TProperty>> expr) {
-    public BindTarget<TModel, TProperty> ToSetter() => ClassPropertySelector<TModel, TProperty>.CreateSetter(expr);
-  }
-}
-
-*/

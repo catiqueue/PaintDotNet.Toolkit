@@ -12,25 +12,31 @@ namespace catiqueue.PaintDotNet.Toolkit.Plugins;
 
 public sealed class StateManager<TOptions>(IUiNode root)
   where TOptions : class, IPluginOptions<TOptions>, ICloneable, /* IEquatable<TParams>, */ new() {
-  private IUiNode UiRoot { get; } = root;
-  private Dictionary<string, object> InternalStorage { get; } = new(5);
-  private List<Binder<TOptions, object>> Binders { get; } = new(24);
+  private readonly IUiNode _root = root;
+  private readonly Dictionary<string, object> _internalStorage = new(5);
+  private readonly List<Binder<TOptions, object>> _binders = new(24);
 
-  internal Property[] Properties => UiRoot.Properties.ToArray() ?? [];
-  internal ControlInfo BuildControl(PropertyCollection props) => UiRoot.BuildControl(props);
+  internal Property[] Properties = root.Properties.ToArray() ?? [];
+  // not caching controls for a reason
+  internal ControlInfo BuildControl(PropertyCollection props) => _root.BuildControl(props);
 
   public void Update(PropertyCollection props, TOptions settings) {
-    foreach(var binder in Binders) {
+    foreach(var binder in _binders) {
       binder.Invoke(props, settings);
     }
   }
-  private void AddConnection<T>(BindSource<T> source, BindTarget<T> target) => Binders.Add(source.BindTo<T, TOptions>(target).Invoke);
+  private void AddConnection<T>(BindSource<T> source, BindTarget<T> target) => _binders.Add(source.BindTo<T, TOptions>(target).Invoke);
 
-  private BindSource<T> BindInternal<T>(BindSource<T> source) {
-    var key = $"{typeof(T).Name}_{RandomNumberGenerator.GetHexString(4)}";
-    AddConnection(source, InternalTargetFor<T>(key));
-    return InternalSourceFor<T>(key);
-  }
+  // why do i even need internal binding?
+  // as far as i can understand, i can just return the map result
+
+  private static BindSource<T> BindInternal<T>(BindSource<T> source) => source;
+
+  // private BindSource<T> BindInternal<T>(BindSource<T> source) {
+  //   var key = $"{typeof(T).Name}_{RandomNumberGenerator.GetHexString(4)}";
+  //   AddConnection(source, InternalTargetFor<T>(key));
+  //   return InternalSourceFor<T>(key);
+  // }
 
   public void BindParam<T>(BindSource<T> source, Expression<Func<TOptions, T>> selector) {
     var target = ClassPropertySelector<TOptions, T>.CreateSetter(selector);
@@ -59,6 +65,6 @@ public sealed class StateManager<TOptions>(IUiNode root)
 
 
 
-  private BindSource<T> InternalSourceFor<T>(string key) => new BindSource<T>.Resolved(() => (T) InternalStorage[key]);
-  private BindTarget<T> InternalTargetFor<T>(string key) => new BindTarget<T>.Resolved(val => InternalStorage[key] = val!);
+  private BindSource<T> InternalSourceFor<T>(string key) => new BindSource<T>.Resolved(() => (T) _internalStorage[key]);
+  private BindTarget<T> InternalTargetFor<T>(string key) => new BindTarget<T>.Resolved(val => _internalStorage[key] = val!);
 }

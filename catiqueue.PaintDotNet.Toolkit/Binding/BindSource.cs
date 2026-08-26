@@ -4,10 +4,11 @@ using PaintDotNet.PropertySystem;
 
 namespace catiqueue.PaintDotNet.Toolkit.Binding;
 
-
 public abstract record BindSource<T> {
   private BindSource() { }
-  public sealed record class Property(string Name, Func<PropertyCollection, T> Getter) : BindSource<T>;
+  public sealed record class Property(string Name, Func<PropertyCollection, T> Getter) : BindSource<T> {
+    public static Property FromName(string name) => new(name, (props) => (T) props[name]!.Value!);
+  }
   public sealed record class Resolved(Func<T> Getter) : BindSource<T>;
 
   public BindSource<U> Map<U>(Func<T, U> map) => this switch {
@@ -28,27 +29,3 @@ public abstract record BindSource<T> {
     _ => throw new UnreachableException()
   };
 }
-
-
-// bro
-/* 
-public union BindSource<T>(PropertyGetter<T>, ResolvedGetter<T>);
-
-
-public static partial class Extensions {
-  extension<T>(BindSource<T> source) {
-    public BindSource<U> Map<U>(Transformation<T, U> transform) => source switch {
-      PropertyGetter<T> propGetter => propGetter.Map(transform),
-      ResolvedGetter<T> internGetter => internGetter.Map(transform)
-    };
-    
-    public ResolvedGetter<T> BindFrom(PropertyCollection props) => source switch {
-      PropertyGetter<T> propGetter => propGetter.Resolve(props),
-      ResolvedGetter<T> resolvedGetter => resolvedGetter
-    };
-
-    public Binder<TSettings, T> BindTo<TSettings>(BindTarget<TSettings, T> target) 
-      => (props, settings) => target.BindTo(settings).BindFrom(source.BindFrom(props)).Invoke();
-  }
-} 
-*/

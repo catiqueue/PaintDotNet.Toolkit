@@ -10,8 +10,7 @@ public sealed class ControlContainerBuilder<TContainer, TChild> (
   Func<PropertyCollection, IEnumerable<TChild>> ChildProvider,
   Action<TContainer, TChild> Appender
 )
-where TContainer : ControlInfo where TChild : ControlInfo
-{
+where TContainer : ControlInfo where TChild : ControlInfo {
   public TContainer BuildControl(PropertyCollection props) {
     var c = Creator(props);
     foreach(var child in ChildProvider(props)) 

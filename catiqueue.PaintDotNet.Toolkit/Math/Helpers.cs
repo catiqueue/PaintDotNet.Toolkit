@@ -1,11 +1,8 @@
 namespace catiqueue.PaintDotNet.Toolkit.Math;
 
-public static class Calculators
-{
-  public static bool IsPrime(int number)
-  {
-    switch (number)
-    {
+public static class MathHelpers {
+  public static bool IsPrime(int number) {
+    switch (number) {
       case < 2:
         return false;
       case 2:
@@ -15,9 +12,9 @@ public static class Calculators
     }
 
     int max = (int) System.Math.Sqrt(number);
-    for (int i = 3; i <= max; i += 2) {
-      if (number % i == 0) return false;
-    }
+    for (int i = 3; i <= max; i += 2) 
+      if (number % i == 0) 
+        return false;
 
     return true;
   }

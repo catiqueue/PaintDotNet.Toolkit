@@ -6,5 +6,5 @@ namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Values.Sliders;
 
 public record UiIntNode(string Name, int Default, Range<int> ValueRange) : UiSliderNodeBase<int>(Name, Default, ValueRange) {
   public UiIntNode(string Name, Range<int> ValueRange) : this(Name, ValueRange.Min, ValueRange) { }
-  internal override Property Property { get; } = new Int32Property(Name, Default, ValueRange.Min, ValueRange.Max);
+  protected override Property Property { get; } = new Int32Property(Name, Default, ValueRange.Min, ValueRange.Max);
 }

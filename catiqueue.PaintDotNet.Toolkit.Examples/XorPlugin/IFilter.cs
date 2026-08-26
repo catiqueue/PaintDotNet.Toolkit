@@ -5,7 +5,7 @@ namespace catiqueue.PaintDotNet.Toolkit.Examples.XorPlugin;
 public interface IFilter { bool Execute(int magic); }
 
 public sealed class PrimeFilter : IFilter {
-  public bool Execute(int magic) => Calculators.IsPrime(magic);
+  public bool Execute(int magic) => MathHelpers.IsPrime(magic);
   private PrimeFilter() { }
   public static PrimeFilter Instance { get; } = new();
 }

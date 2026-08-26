@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using catiqueue.PaintDotNet.Toolkit.Examples.Extensions;
 using catiqueue.PaintDotNet.Toolkit.Math;
 using catiqueue.PaintDotNet.Toolkit.Plugins;
 using catiqueue.PaintDotNet.Toolkit.Plugins.Rendering;
@@ -19,10 +20,9 @@ public sealed partial class Plugin() : CpuPluginBase<Options>(new Info()) {
   protected override void OnPixelRender(IRenderingContext<ColorBgra32> ctx, Options opts, Vector<int> pos) 
   // because fuck you
     => ctx.Draw(pos, opts.Filter.Execute(opts.Operation.Execute(opts.Camera.Transform(pos)) is { } magic ? magic : 0) ? opts.Painter.Execute(magic) : ctx.Read(pos));
-
-  protected override StateManager<Options> OnModelCreating() {
+    protected override StateManager<Options> OnModelCreating() {
     // var seed = new UiSeedNode("Root.Seed") { Display = "Seed" };
-    var (x, y, zoom) = PixelCameraUtils.ConstructNodes(CameraOffsetXName, new(0, ushort.MaxValue), CameraOffsetYName, new(0, ushort.MaxValue), CameraZoomName, new(1, 512));
+    var camera = PixelCameraUtils.ConstructNodes(new(0, ushort.MaxValue), new(0, ushort.MaxValue), new(1, 512));
 
     var primeTab = new UiTabNode(PrimeFilterName) { Display = "Prime" };
 
@@ -40,19 +40,17 @@ public sealed partial class Plugin() : CpuPluginBase<Options>(new Info()) {
 
     var painter = new UiTabsetNode<PainterTab>(PainterName, hsvTab, colorTab);
 
-    var root = new UiPanelNode(RootName, x, y, zoom, filter, operation, painter);
+    var root = new UiPanelNode(RootName, camera.X, camera.Y, camera.Zoom, filter, operation, painter);
 
     var stateManager = new StateManager<Options>(root);
 
     var solidPainter = stateManager.BindInternal<ManagedColor, SolidPainter>(color, c => new(c));
     var dividingFilter = stateManager.BindInternal<int, DivisibleFilter>(divisor, d => new(d));
-    var camera = stateManager.BindInternal<int, int, int, ICamera>(x, y, zoom, (x, y, z) => new PixelCamera(x, y, z));
-
-    stateManager.BindParam(camera, s => s.Camera);
+    stateManager.BindPixelCamera(camera, s => s.Camera);
 
     stateManager.BindParam<FilterTab, DivisibleFilter, IFilter>(filter, dividingFilter, 
       (type, dividing) => type switch { FilterTab.Divisible => dividing, _ => PrimeFilter.Instance }, 
-      settings => settings.Filter);
+      s => s.Filter);
 
     stateManager.BindParam(operation, s => s.Operation);
     stateManager.BindParam<PainterTab, SolidPainter, IPainter>(painter, solidPainter,
@@ -61,9 +59,10 @@ public sealed partial class Plugin() : CpuPluginBase<Options>(new Info()) {
     );
     return stateManager;
   }
-    
 
-  // this makes me furious 
+
+  // this makes me furious
+  // the goal in the end is to get rid of the names completely - you don't need them, you have the binding source which knows the name
   internal static class UiNames {
     public const string RootName = "Root";
     public const string CameraOffsetXName = $"{RootName}.CameraX";
