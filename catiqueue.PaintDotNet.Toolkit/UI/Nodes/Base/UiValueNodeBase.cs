@@ -16,8 +16,7 @@ public abstract record UiValueNodeBase<T>(string Name, T Default) : IUiValueNode
   public IEnumerable<Property> Properties => [Property];
 
   // let's just not give a fuck now
-  public BindSource<T> BindSource { get; } = BindSource<T>.Property.FromName(Name);
+  public IBindSource<T> BindSource { get; } = BindSource<T>.FromProperty.FromName(Name);
   public ControlInfo BuildControl(PropertyCollection props) 
     => controlCustomizer.ApplyConfig(PropertyControlInfo.CreateFor(props[Name]!));
-  public static implicit operator BindSource<T>(UiValueNodeBase<T> node) => node.BindSource;
 }

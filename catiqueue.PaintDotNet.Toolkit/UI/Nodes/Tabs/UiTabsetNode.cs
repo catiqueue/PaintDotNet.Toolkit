@@ -18,8 +18,6 @@ public sealed record UiTabsetNode<T>(string Name, params UiTabNode[] Tabs) : IUi
   );
 
   public IEnumerable<Property> Properties => Tabs.SelectMany(tab => tab.Properties).Append(new TabContainerStateProperty(Name));
-  public BindSource<T> BindSource { get; } = BindSource<TabContainerState>.Property.FromName(Name).Map(tcs => (T) Enum.ToObject(typeof(T), tcs.SelectedTabIndex));
+  public IBindSource<T> BindSource { get; } = BindSource<TabContainerState>.FromProperty.FromName(Name).Map(tcs => (T) Enum.ToObject(typeof(T), tcs.SelectedTabIndex));
   public ControlInfo BuildControl(PropertyCollection props) => containerBuilder.BuildControl(props);
-
-  public static implicit operator BindSource<T>(UiTabsetNode<T> node) => node.BindSource;
 }

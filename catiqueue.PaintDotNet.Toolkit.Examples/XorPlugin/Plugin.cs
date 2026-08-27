@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Threading;
 using catiqueue.PaintDotNet.Toolkit.Examples.Extensions;
 using catiqueue.PaintDotNet.Toolkit.Math;
 using catiqueue.PaintDotNet.Toolkit.Plugins;
@@ -44,22 +45,23 @@ public sealed partial class Plugin() : CpuPluginBase<Options>(new Info()) {
 
     var stateManager = new StateManager<Options>(root);
 
-    var solidPainter = stateManager.BindInternal<ManagedColor, SolidPainter>(color, c => new(c));
-    var dividingFilter = stateManager.BindInternal<int, DivisibleFilter>(divisor, d => new(d));
-    stateManager.BindPixelCamera(camera, s => s.Camera);
+    var bSolidPainter = stateManager.BindInternal(color, c => new SolidPainter(c));
+    var bDividingFilter = stateManager.BindInternal(divisor, d => new DivisibleFilter(d));
+    var pixelCamera = stateManager.BindPixelCamera(camera, s => s.Camera);
 
-    stateManager.BindParam<FilterTab, DivisibleFilter, IFilter>(filter, dividingFilter, 
+    var bFilter = stateManager.BindParam(filter, bDividingFilter, 
       (type, dividing) => type switch { FilterTab.Divisible => dividing, _ => PrimeFilter.Instance }, 
       s => s.Filter);
 
-    stateManager.BindParam(operation, s => s.Operation);
-    stateManager.BindParam<PainterTab, SolidPainter, IPainter>(painter, solidPainter,
+    var bOperation = stateManager.BindParam(operation, s => s.Operation);
+    // let's imagine that it's expensive to do and we only want it to happen when the operation changes
+    stateManager.SetBinderCallback(bOperation, () => Thread.Sleep(5000));
+    var bPainter = stateManager.BindParam(painter, bSolidPainter,
       (type, solid) => type switch { PainterTab.Solid => solid, _ => HsvPainter.Instance },
       s => s.Painter
     );
     return stateManager;
   }
-
 
   // this makes me furious
   // the goal in the end is to get rid of the names completely - you don't need them, you have the binding source which knows the name

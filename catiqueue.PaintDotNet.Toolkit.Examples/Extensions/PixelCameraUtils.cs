@@ -15,9 +15,9 @@ public static class PixelCameraUtils {
       new UiIntNode("Root.Camera.Zoom", zRange) { Display = "Camera zoom" }
     );
   extension<TOptions>(StateManager<TOptions> stateManager) where TOptions : class, IPluginOptions<TOptions>, ICloneable, /* IEquatable<TParams>, */ new() {
-    public void BindPixelCamera(PixelCameraNodes nodes, Expression<Func<TOptions, ICamera>> selector) {
+    public Binder<TOptions, ICamera> BindPixelCamera(PixelCameraNodes nodes, Expression<Func<TOptions, ICamera>> selector) {
       var camera = (nodes.X.BindSource, nodes.Y.BindSource, nodes.Zoom.BindSource).Map((x, y, z) => new PixelCamera(x, y, z) as ICamera);
-      stateManager.BindParam(camera, selector);
+      return stateManager.BindParam(camera, selector);
     }
   }
 }
