@@ -2,14 +2,39 @@ using System;
 
 namespace catiqueue.PaintDotNet.Toolkit.Math;
 
-public sealed record PixelCamera(int X, int Y) : ICamera {
-  public int Zoom { 
+public sealed record PixelCamera : ICamera {
+  private static InclusiveRange<float> IntolerableZoomRange { get; } = InclusiveRange<float>.SymmetricUnitInterval / 2;
+
+  public static PixelCamera Default { get; } = new(new(0, 0), new(800, 600));
+
+  public Vector2<float> Position { get; init; }
+  public Radian Rotation { get; init; }
+  public Size<int> Viewport { get; init; }
+  public float Zoom { 
     get; 
-    set => field = (value != 0) ? value : throw new DivideByZeroException($"{nameof(Zoom)} cannot be zero."); 
+    init => field = !IntolerableZoomRange.Contains(value) 
+      ? value 
+      : throw new ArgumentOutOfRangeException(nameof(Zoom), "Zoom cannot be zero (and i don't like it being near zero either)."); 
   }
-  public static PixelCamera Default { get; } = new(0, 0, 1);
 
-  public PixelCamera(int x, int y, int zoom) : this(x, y) => Zoom = zoom;
+  public PixelCamera(Vector2<float> position, Size<int> viewport) {
+    Position = position;
+    Viewport = viewport;
+    Rotation = Radian.Zero;
+    Zoom = 1f;
+  }
 
-  public Vector<int> Transform(Vector<int> screenVec) => screenVec / Zoom + new Vector<int>(X, Y);
+  public Vector2<float> ScreenToWorld(Vector2<int> input) {
+    var pixelFloat = input.ToType<float>();
+    var viewportSize = Viewport.ToVector2().ToType<float>();
+    var centered = pixelFloat - viewportSize * 0.5f;
+    var (sin, cos) = MathF.SinCos((float) Rotation.Value);
+    var rotated = new Vector2<float>() {
+      X = centered.X * cos + centered.Y * sin,
+      Y = -centered.X * sin + centered.Y * cos
+    };
+    var zoomed = rotated / Zoom;
+    var shifted = zoomed + Position;
+    return shifted;
+  }
 }

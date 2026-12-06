@@ -16,6 +16,13 @@ public abstract class CpuPluginBase<TOptions> : PropertyBasedBitmapEffect, IPlug
   private readonly StateManager<TOptions> _stateManager;
   private readonly TOptions _options = new();
 
+  protected Size<int> DynamicDocumentSize {
+    get {
+      var size = Environment.Document.Size;
+      return new(size.Width, size.Height);
+    }
+  }
+
   protected CpuPluginBase(PluginInfoBase info) : base(info.DisplayName, info.Image!, info.SubMenu, BitmapEffectOptionsFactory.Create() with { IsConfigurable = true }) {
     _info = info;
     _stateManager = OnModelCreating();
@@ -30,10 +37,10 @@ public abstract class CpuPluginBase<TOptions> : PropertyBasedBitmapEffect, IPlug
   protected virtual void OnRender(IRenderingContext<ColorBgra32> ctx, TOptions opts) {
     for (int y = ctx.DrawingArea.Top; y < ctx.DrawingArea.Bottom && !IsCancelRequested; y++)
       for (int x = ctx.DrawingArea.Left; x < ctx.DrawingArea.Right; x++)
-        OnPixelRender(ctx, opts, new Vector<int>(x, y));
+        OnPixelRender(ctx, opts, new Vector2<int>(x, y));
   }
 
-  protected virtual void OnPixelRender(IRenderingContext<ColorBgra32> ctx, TOptions opts, Vector<int> pos) { }
+  protected virtual void OnPixelRender(IRenderingContext<ColorBgra32> ctx, TOptions opts, Vector2<int> pos) { }
 
   protected sealed override void OnRender(IBitmapEffectOutput output) {
     using var source = Environment.GetSourceBitmapBgra32();
@@ -47,7 +54,7 @@ public abstract class CpuPluginBase<TOptions> : PropertyBasedBitmapEffect, IPlug
     OnRender(new CpuRenderingContext<ColorBgra32>(
       sourceRegion,
       outputRegion,
-      new Vector<int>(outputLocation.X, outputLocation.Y)),
+      new Vector2<int>(outputLocation.X, outputLocation.Y)),
       _options.CloneT());
   }
 

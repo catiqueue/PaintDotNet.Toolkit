@@ -1,85 +1,36 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <TargetFramework>net11.0-windows</TargetFramework>
     <AssemblyName>catiqueue.PaintDotNet.Toolkit</AssemblyName>
     <Nullable>enable</Nullable>
     <RootNamespace>catiqueue.PaintDotNet.Toolkit</RootNamespace>
-  </PropertyGroup>
-  <PropertyGroup>
-    <!-- Set this to the location where you have Paint.NET installed. If you have the Microsoft
-     Store version, you should download the portable version and point this at that. -->
-    <PdnRoot>C:\Program Files\paint.net</PdnRoot>
-    <TargetFramework>net9.0-windows</TargetFramework>
-    <LangVersion>14</LangVersion>
-    <ImportWindowsDesktopTargets>true</ImportWindowsDesktopTargets>
-    <UseWindowsForms>true</UseWindowsForms>
-    <UseWPF>true</UseWPF>    
-    <!-- This is necessary so that the build copies the version of nuget packages we're referencing,
-         instead of copying the ones that Paint.NET is using (which may be trimmed and/or a different version) -->
-    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
     <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
     <ProduceReferenceAssembly>False</ProduceReferenceAssembly>
+    <!-- Set up AssemblyFileVersion so the Build and Revision fields are auto-generated based on the
+         local time. This removes the need for you to manually update the version every time you
+         release a new update for your plugin. The FileVersion element doesn't accept wildcards, so
+         it is the more static "product" version. -->
+    <FileVersion>5.2</FileVersion>
+    <AssemblyVersion>$(FileVersion).*</AssemblyVersion>
+    <!-- Deterministic build is not allowed when using a wildcard version. -->
     <Deterministic>False</Deterministic>
-    <AssemblyVersion>5.1.*</AssemblyVersion>
-  </PropertyGroup>
-  <PropertyGroup>
-    <!-- MSB3277 removes the harmless and unhelpful warning about assembly version "conflicts" (e.g. System.Runtime.Serialization.Formatters) -->
-    <NoWarn>1701;1702;CS7035;MSB3277</NoWarn>
   </PropertyGroup>
   <ItemGroup>
-    <!-- Be sure to set Private=False (aka CopyLocal=false) on the Paint.NET assemblies 
-         so they are not copied to the output folder -->
-    <Reference Include="PaintDotNet.Base">
-      <HintPath>$(PdnRoot)\PaintDotNet.Base.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="PaintDotNet.ComponentModel">
-      <HintPath>$(PdnRoot)\PaintDotNet.ComponentModel.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="PaintDotNet.Core">
-      <HintPath>$(PdnRoot)\PaintDotNet.Core.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="PaintDotNet.Effects.Core">
-      <HintPath>$(PdnRoot)\PaintDotNet.Effects.Core.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="PaintDotNet.Effects.Gpu">
-      <HintPath>$(PdnRoot)\PaintDotNet.Effects.Gpu.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="PaintDotNet.Fundamentals">
-      <HintPath>$(PdnRoot)\PaintDotNet.Fundamentals.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="PaintDotNet.Framework">
-      <HintPath>$(PdnRoot)\PaintDotNet.Framework.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="PaintDotNet.Primitives">
-      <HintPath>$(PdnRoot)\PaintDotNet.Primitives.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="PaintDotNet.PropertySystem">
-      <HintPath>$(PdnRoot)\PaintDotNet.PropertySystem.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="PaintDotNet.Windows">
-      <HintPath>$(PdnRoot)\PaintDotNet.Windows.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="PaintDotNet.Windows.Core">
-      <HintPath>$(PdnRoot)\PaintDotNet.Windows.Core.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="PaintDotNet.Windows.Framework">
-      <HintPath>$(PdnRoot)\PaintDotNet.Windows.Framework.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-  </ItemGroup>
-  <!-- <ItemGroup>
-    <PackageReference Include="Costura.Fody" Version="6.2.0">
+    <!-- Use *-* for the plugin SDK reference so that the latest version is always used. This makes sure 
+         you always have the latest APIs available, and that deprecated APIs are not accidentally used. -->
+    <!-- Compile-time only: Paint.NET supplies these DLLs at runtime.
+         Do NOT remove PrivateAssets/IncludeAssets — without them, ILRepack
+         merges a second view of SDK/BCL types into the plugin and breaks
+         expression trees (MemberExpression identity). -->
+    <PackageReference Include="Paint.NET.Plugin.SDK" Version="*-*">
       <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>compile; build; native; analyzers</IncludeAssets>
     </PackageReference>
-  </ItemGroup> -->
+    <!-- Breaks merging if unused -->
+    <!-- <PackageReference Include="ComputeSharp.D2D1" Version="3.2.0" /> -->
+    <PackageReference Include="AutoConstructor" Version="5.6.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
 </Project>

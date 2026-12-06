@@ -1,12 +1,12 @@
 using PaintDotNet.PropertySystem;
 
 namespace catiqueue.PaintDotNet.Toolkit.Binding;
-internal interface IBinder<in TOptions> { public void Execute(PropertyCollection props, TOptions options); }
 
-public sealed record Binder<TOptions, T>(IBindSource<T> Source, IBindTarget<T> Target) : IBinder<TOptions>, IBindSource<T>, IBindTarget<T> {
-  public void Execute(PropertyCollection props, TOptions options) => Target.Execute(options, Source.Execute(props));
-  public T Execute(PropertyCollection props) => Source.Execute(props);
-  public void Execute<TClass>(TClass target, T value) => Target.Execute(target, value);
+internal interface IBinder<in TClass> { public void Invoke(PropertyCollection props, TClass options); }
+
+public sealed record Binder<TClass, T>(INamedBindSource<T> Source, NamedBindTarget<TClass, T> Target) : IBinder<TClass>, IBindSourceProvider<T> { // , IBindSource<T>, IBindTarget<TClass, T> {
+  public void Invoke(PropertyCollection props, TClass options) => Target.Set(options, Source.Get(props));
+  public override string ToString() => $"{Source.Name} -> {Target.Name}";
+
+  INamedBindSource<T> IBindSourceProvider<T>.BindSource => Source;
 }
-
-// public delegate void Binder<in TOptions, in T>(PropertyCollection props, TOptions options);

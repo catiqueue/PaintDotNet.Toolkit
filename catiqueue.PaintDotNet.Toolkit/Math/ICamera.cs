@@ -1,5 +1,5 @@
 namespace catiqueue.PaintDotNet.Toolkit.Math;
 
 public interface ICamera {
-  Vector<int> Transform(Vector<int> screenVec);
+  Vector2<float> ScreenToWorld(Vector2<int> screenVec);
 }

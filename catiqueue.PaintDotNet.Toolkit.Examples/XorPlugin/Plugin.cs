@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using System.Threading;
+// using System.Threading;
 using catiqueue.PaintDotNet.Toolkit.Examples.Extensions;
 using catiqueue.PaintDotNet.Toolkit.Math;
 using catiqueue.PaintDotNet.Toolkit.Plugins;
@@ -18,48 +18,42 @@ public enum FilterTab { Prime, Divisible }
 public enum PainterTab { HSV, Solid }
 
 public sealed partial class Plugin() : CpuPluginBase<Options>(new Info()) {
-  protected override void OnPixelRender(IRenderingContext<ColorBgra32> ctx, Options opts, Vector<int> pos) 
+  protected override void OnPixelRender(IRenderingContext<ColorBgra32> ctx, Options opts, Vector2<int> pos) 
   // because fuck you
-    => ctx.Draw(pos, opts.Filter.Execute(opts.Operation.Execute(opts.Camera.Transform(pos)) is { } magic ? magic : 0) ? opts.Painter.Execute(magic) : ctx.Read(pos));
-    protected override StateManager<Options> OnModelCreating() {
+    => ctx.Draw(pos, opts.Filter.Execute(opts.Operation.Apply(MathHelpers.Round(opts.Camera.ScreenToWorld(pos))) is { } magic ? magic : 0) ? opts.Painter.Execute(magic) : ctx.Read(pos));
+
+  protected override StateManager<Options> OnModelCreating() {
     // var seed = new UiSeedNode("Root.Seed") { Display = "Seed" };
+    
     var camera = PixelCameraUtils.ConstructNodes(new(0, ushort.MaxValue), new(0, ushort.MaxValue), new(1, 512));
 
-    var primeTab = new UiTabNode(PrimeFilterName) { Display = "Prime" };
+    var primeTab = new UiTabToolNode<IFilter>(PrimeFilterName, PrimeFilter.Instance) { Display = "Prime" };
 
     var divisor = new UiIntNode(DivisibleFilterDivisorName, new(1, 512)) { Display = "Divisor" };
-    var divisibleTab = new UiTabNode(DivisibleFilterName, divisor) { Display = "Divisible" };
+    var divisibleTab = new UiTabToolNode<int, IFilter>(DivisibleFilterName, divisor, d => new DivisibleFilter(d)) { Display = "Divisible" };
 
-    var filter = new UiTabsetNode<FilterTab>(FilterName, primeTab, divisibleTab);
+    var filter = new UiToolSelectNode<IFilter>(FilterName, primeTab, divisibleTab);
 
     var operation = UiChoiceListNode.FromEnum<Operation>(OperationName) with { Display = "Operation" };
 
-    var hsvTab = new UiTabNode(HsvPainterName) { Display = "HSV" };
+    var hsvTab = new UiTabToolNode<IPainter>(HsvPainterName, HsvPainter.Instance) { Display = "HSV" };
 
     var color = new UiColorwheelNode(SolidPainterColorName, ManagedColor.Create(SrgbColors.Black)) { Display = "Color" };
-    var colorTab = new UiTabNode(SolidPainterName, color) { Display = "Solid Color" };
+    var colorTab = new UiTabToolNode<ManagedColor, IPainter>(SolidPainterName, color, (c) => new SolidPainter(c)) { Display = "Solid Color" };
 
-    var painter = new UiTabsetNode<PainterTab>(PainterName, hsvTab, colorTab);
+    var painter = new UiToolSelectNode<IPainter>(PainterName, hsvTab, colorTab);
 
-    var root = new UiPanelNode(RootName, camera.X, camera.Y, camera.Zoom, filter, operation, painter);
+    var root = new UiPanelNode(RootName, camera.X, camera.Y, camera.Zoom, camera.Rotation, filter, operation, painter);
 
     var stateManager = new StateManager<Options>(root);
 
-    var bSolidPainter = stateManager.BindInternal(color, c => new SolidPainter(c));
-    var bDividingFilter = stateManager.BindInternal(divisor, d => new DivisibleFilter(d));
-    var pixelCamera = stateManager.BindPixelCamera(camera, s => s.Camera);
-
-    var bFilter = stateManager.BindParam(filter, bDividingFilter, 
-      (type, dividing) => type switch { FilterTab.Divisible => dividing, _ => PrimeFilter.Instance }, 
-      s => s.Filter);
-
-    var bOperation = stateManager.BindParam(operation, s => s.Operation);
+    stateManager.BindPixelCamera(camera, () => this.DynamicDocumentSize, s => s.Camera);
+    stateManager.BindParam(filter, s => s.Filter);
+    stateManager.BindParam(operation, s => s.Operation);
+    stateManager.BindParam(painter, s => s.Painter);
     // let's imagine that it's expensive to do and we only want it to happen when the operation changes
-    stateManager.SetBinderCallback(bOperation, () => Thread.Sleep(5000));
-    var bPainter = stateManager.BindParam(painter, bSolidPainter,
-      (type, solid) => type switch { PainterTab.Solid => solid, _ => HsvPainter.Instance },
-      s => s.Painter
-    );
+    // stateManager.SetBinderCallback(bOperation, () => Thread.Sleep(2000));
+
     return stateManager;
   }
 
@@ -84,7 +78,7 @@ public sealed partial class Plugin() : CpuPluginBase<Options>(new Info()) {
 }
 
 public static class Extensions {
-  public static int Execute(this Operation op, Vector<int> pos) => op switch {
+  public static int Apply(this Operation op, Vector2<int> pos) => op switch {
     Operation.XOR => pos.X ^ pos.Y,
     Operation.OR => pos.X | pos.Y,
     Operation.AND => pos.X & pos.Y,

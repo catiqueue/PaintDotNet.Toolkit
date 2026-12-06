@@ -13,7 +13,7 @@ public static class ClassPropertySelector<TClass, TProperty> {
     propertyInfo = checkedPropertyInfo;
   }
 
-  internal static BindTarget<TProperty>.ClassProperty<TClass> CreateSetter(Expression<Func<TClass, TProperty>> selector) {
+  internal static NamedBindTarget<TClass, TProperty> CreateSetter(Expression<Func<TClass, TProperty>> selector) {
     ValidateSelector(selector, out var propertyInfo);
     
     var instanceParam = Expression.Parameter(typeof(TClass), "instance");
@@ -25,6 +25,6 @@ public static class ClassPropertySelector<TClass, TProperty> {
       instanceParam,
       valueParam);
     
-    return new(setterExpression.Compile());
+    return new NamedBindTarget<TClass, TProperty>(selector.ToString(), setterExpression.Compile());
   }
 }

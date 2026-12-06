@@ -16,7 +16,7 @@
             "suppressJITOptimizations": true,
             "symbolOptions": {
                 "searchPaths": [
-                    "${workspaceFolder}/catiqueue.PaintDotNet.Toolkit.Examples/bin/Debug/net9.0-windows",
+                    "${workspaceFolder}/catiqueue.PaintDotNet.Toolkit.Examples/bin/Debug/net11.0-windows",
                 ],
                 "searchMicrosoftSymbolServer": true,
                 "searchNuGetOrgSymbolServer": true
