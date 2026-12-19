@@ -18,7 +18,7 @@
   </PropertyGroup>
   
   <ItemGroup>
-    <ProjectReference Include="..\catiqueue.PaintDotNet.Toolkit.AttributeGenerator\catiqueue.PaintDotNet.Toolkit.AttributeGenerator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\catiqueue.PaintDotNet.Toolkit.Generators\catiqueue.PaintDotNet.Toolkit.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\catiqueue.PaintDotNet.Toolkit\catiqueue.PaintDotNet.Toolkit.csproj" />
   </ItemGroup>
 
@@ -94,7 +94,7 @@
       <!-- Project references are not in RuntimeCopyLocalItems; add them explicitly -->
       <_MergeAssemblyName Include="@(ProjectReference->'%(Filename)')" />
       <!-- Remove the analyzer and self-ref -->
-      <_MergeAssemblyName Remove="catiqueue.PaintDotNet.Toolkit.AttributeGenerator" />
+      <_MergeAssemblyName Remove="catiqueue.PaintDotNet.Toolkit.Generators" />
       <_MergeAssemblyName Remove="catiqueue.PaintDotNet.Toolkit.Examples" />
       <!-- Host-provided: Paint.NET supplies these at runtime -->
       <_MergeAssemblyName Remove="PaintDotNet.*" />

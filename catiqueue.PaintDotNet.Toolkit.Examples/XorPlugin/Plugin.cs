@@ -1,79 +1,52 @@
 using System.Diagnostics;
-// using System.Threading;
 using catiqueue.PaintDotNet.Toolkit.Examples.Extensions;
 using catiqueue.PaintDotNet.Toolkit.Math;
 using catiqueue.PaintDotNet.Toolkit.Plugins;
 using catiqueue.PaintDotNet.Toolkit.Plugins.Rendering;
-using catiqueue.PaintDotNet.Toolkit.UI.Nodes;
-using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Tabs;
-using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Values;
-using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Values.Sliders;
+using catiqueue.PaintDotNet.Toolkit.UI.Builders;
+using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Base;
 using PaintDotNet.Imaging;
-using static catiqueue.PaintDotNet.Toolkit.Examples.XorPlugin.Plugin.UiNames;
 
 namespace catiqueue.PaintDotNet.Toolkit.Examples.XorPlugin;
 
 public enum Operation { XOR, AND, OR }
-public enum FilterTab { Prime, Divisible }
-public enum PainterTab { HSV, Solid }
 
 public sealed partial class Plugin() : CpuPluginBase<Options>(new Info()) {
-  protected override void OnPixelRender(IRenderingContext<ColorBgra32> ctx, Options opts, Vector2<int> pos) 
-  // because fuck you
-    => ctx.Draw(pos, opts.Filter.Execute(opts.Operation.Apply(MathHelpers.Round(opts.Camera.ScreenToWorld(pos))) is { } magic ? magic : 0) ? opts.Painter.Execute(magic) : ctx.Read(pos));
-
-  protected override StateManager<Options> OnModelCreating() {
-    // var seed = new UiSeedNode("Root.Seed") { Display = "Seed" };
-    
-    var camera = PixelCameraUtils.ConstructNodes(new(0, ushort.MaxValue), new(0, ushort.MaxValue), new(1, 512));
-
-    var primeTab = new UiTabToolNode<IFilter>(PrimeFilterName, PrimeFilter.Instance) { Display = "Prime" };
-
-    var divisor = new UiIntNode(DivisibleFilterDivisorName, new(1, 512)) { Display = "Divisor" };
-    var divisibleTab = new UiTabToolNode<int, IFilter>(DivisibleFilterName, divisor, d => new DivisibleFilter(d)) { Display = "Divisible" };
-
-    var filter = new UiToolSelectNode<IFilter>(FilterName, primeTab, divisibleTab);
-
-    var operation = UiChoiceListNode.FromEnum<Operation>(OperationName) with { Display = "Operation" };
-
-    var hsvTab = new UiTabToolNode<IPainter>(HsvPainterName, HsvPainter.Instance) { Display = "HSV" };
-
-    var color = new UiColorwheelNode(SolidPainterColorName, ManagedColor.Create(SrgbColors.Black)) { Display = "Color" };
-    var colorTab = new UiTabToolNode<ManagedColor, IPainter>(SolidPainterName, color, (c) => new SolidPainter(c)) { Display = "Solid Color" };
-
-    var painter = new UiToolSelectNode<IPainter>(PainterName, hsvTab, colorTab);
-
-    var root = new UiPanelNode(RootName, camera.X, camera.Y, camera.Zoom, camera.Rotation, filter, operation, painter);
-
-    var stateManager = new StateManager<Options>(root);
-
-    stateManager.BindPixelCamera(camera, () => this.DynamicDocumentSize, s => s.Camera);
-    stateManager.BindParam(filter, s => s.Filter);
-    stateManager.BindParam(operation, s => s.Operation);
-    stateManager.BindParam(painter, s => s.Painter);
-    // let's imagine that it's expensive to do and we only want it to happen when the operation changes
-    // stateManager.SetBinderCallback(bOperation, () => Thread.Sleep(2000));
-
-    return stateManager;
+  protected override void OnPixelRender(IRenderingContext<ColorBgra32> ctx, Options opts, Vector2<int> pos) {
+    var magic = opts.Operation.Apply(opts.Camera.ScreenToWorldInt(pos));
+    ctx.Draw(pos, 
+      opts.Filter.Filter(magic)
+        ? opts.Painter.Paint(magic)
+        : ctx.Read(pos));
   }
 
-  // this makes me furious
-  // the goal in the end is to get rid of the names completely - you don't need them, you have the binding source which knows the name
-  internal static class UiNames {
-    public const string RootName = "Root";
-    public const string CameraOffsetXName = $"{RootName}.CameraX";
-    public const string CameraOffsetYName = $"{RootName}.CameraY";
-    public const string CameraZoomName = $"{RootName}.Zoom";
-    public const string FilterName = $"{RootName}.Filter";
-    public const string PrimeFilterName = $"{FilterName}.PrimeTab";
-    public const string DivisibleFilterName = $"{FilterName}.DivisibleTab";
-    public const string DivisibleFilterDivisorName = $"{DivisibleFilterName}.Divisor";
-    public const string OperationName = $"{RootName}.Operation";
-    public const string PainterName = $"{RootName}.Painter";
-    public const string HsvPainterName = $"{PainterName}.HSV";
-    public const string SolidPainterName = $"{PainterName}.Solid";
-    public const string SolidPainterColorName = $"{SolidPainterName}.Color";
 
+  protected override PluginModel<Options> OnModelCreating() {
+    var ui = new UiBuilder();
+    var root = ui.Panel();
+
+    var camera = root.AddPixelCamera(new(0, ushort.MaxValue), new(0, ushort.MaxValue), new(1, 512));
+
+    var filter = root.ToolSelect<IFilter>("Filter");
+    filter.ConstantTool("Prime", PrimeFilter.Instance).Display("Prime");
+    var divisibleTab = filter.Tool("Divisible").Display("Divisible");
+    var divisor = divisibleTab.Int("Divisor", new InclusiveRange<int>(1, 512)).Display("Divisor");
+    divisibleTab.Value(divisor, d => new DivisibleFilter(d));
+
+    var operation = root.ChoiceListFromEnum<Operation>("Operation").Display("Operation");
+
+    var painter = root.ToolSelect<IPainter>("Painter");
+    painter.ConstantTool("HSV", HsvPainter.Instance).Display("HSV");
+    var solidTab = painter.Tool("Solid").Display("Solid Color");
+    var color = solidTab.Colorwheel("Color", ManagedColor.Create(SrgbColors.Black)).Display("Color");
+    solidTab.Value(color, c => new SolidPainter(c));
+
+    var model = new PluginModelBuilder<Options>(ui);
+    model.BindPixelCamera(camera, () => DynamicDocumentSize, s => s.Camera);
+    model.Bind(filter, s => s.Filter);
+    model.Bind(operation, s => s.Operation);
+    model.Bind(painter, s => s.Painter);
+    return model.Build();
   }
 }
 

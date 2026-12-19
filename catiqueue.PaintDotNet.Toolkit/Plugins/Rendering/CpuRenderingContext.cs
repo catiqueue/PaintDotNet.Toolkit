@@ -17,7 +17,7 @@ public sealed class CpuRenderingContext<TPixel>(
   public TPixel Read(Vector2<int> pos) => Source[pos];
 }
 
-public interface IRenderingContext<TPixel> where TPixel : struct {
+public interface IRenderingContext<TPixel> where TPixel : unmanaged, INaturalPixelInfo {
   Bounds<int> DrawingArea => Destination.Bounds;
   Bounds<int> RealArea => Source.Bounds; 
 

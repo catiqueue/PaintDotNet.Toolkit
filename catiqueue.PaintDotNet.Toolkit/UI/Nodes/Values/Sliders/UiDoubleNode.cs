@@ -1,10 +1,17 @@
-using catiqueue.PaintDotNet.Toolkit.Math;
+﻿using catiqueue.PaintDotNet.Toolkit.Math;
 using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Base;
 using PaintDotNet.PropertySystem;
 
 namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Values.Sliders;
 
-public sealed record UiDoubleNode(string Name, double Default, InclusiveRange<double> ValueRange) : UiSliderNodeBase<double>(Name, Default, ValueRange) {
-  public UiDoubleNode(string Name, InclusiveRange<double> ValueRange) : this(Name, ValueRange.Min, ValueRange) { }
-  protected override Property Property { get; } = new DoubleProperty(Name, Default, ValueRange.Min, ValueRange.Max);
+public sealed class UiDoubleNode : UiSliderNodeBase<double> {
+  public UiDoubleNode(string key, double defaultValue, InclusiveRange<double> valueRange, string? displayName = null)
+    : base(key, defaultValue, valueRange, displayName) {
+    Property = new DoubleProperty(key, defaultValue, valueRange.Min, valueRange.Max);
+  }
+
+  public UiDoubleNode(string key, InclusiveRange<double> valueRange, string? displayName = null)
+    : this(key, valueRange.Min, valueRange, displayName) { }
+
+  protected override Property Property { get; }
 }

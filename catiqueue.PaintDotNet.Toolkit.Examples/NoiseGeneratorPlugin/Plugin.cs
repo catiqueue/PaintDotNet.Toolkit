@@ -1,4 +1,3 @@
-using catiqueue.PaintDotNet.Toolkit.Binding;
 using catiqueue.PaintDotNet.Toolkit.Math;
 using catiqueue.PaintDotNet.Toolkit.Plugins;
 using catiqueue.PaintDotNet.Toolkit.Plugins.Rendering;
@@ -17,23 +16,19 @@ public sealed class Plugin() : CpuPluginBase<Options>(new Info()) {
     ctx.Draw(pos, opts.Generator.Execute(pos).WithPrecision((byte)opts.Precision));
   }
 
-  protected override StateManager<Options> OnModelCreating() {
-    var precision = new UiIntNode("precision", new(2, 255)) { Display = "Color depth" };
-    var seed = new UiSeedNode("seed") { Display = "Reseed" };
-    var colored = new UiCheckboxNode("colored", false) { Display = "Color?" };
-    var defaultNoiseGenTab = new UiTabPageNode("defaultNoiseGenTab", seed, colored) { Display = "Default" };
-    var noiseGen = new UiPageNode<NoiseGenTabs>("noiseGen", defaultNoiseGenTab);
-    var panel = new UiPanelNode("root", precision, noiseGen);
+  protected override PluginModel<Options> OnModelCreating() {
+    // The same UI can be built directly from node constructors without using the builder layer.
+    var precision = new UiIntNode("Root.Precision", new InclusiveRange<int>(2, 255), "Color depth");
+    var seed = new UiSeedNode("Root.NoiseGen.Default.Seed", "Reseed");
+    var colored = new UiCheckboxNode("Root.NoiseGen.Default.Colored", false, "Color?");
+    var defaultNoiseGenTab = new UiTabPageNode("Root.NoiseGen.Default", "Default", seed, colored);
+    var noiseGen = new UiPageNode<NoiseGenTabs>("Root.NoiseGen", defaultNoiseGenTab);
+    var root = new UiPanelNode("Root", precision, noiseGen);
 
-    var stateMan = new StateManager<Options>(panel);
-
-    stateMan.BindParam(precision, x => x.Precision);
-
-    var defaultNoiseGen = stateMan.BindInternal((seed, colored), (s, c) => new NoiseGenerator(s, c));
-    // no need to check the tab rn
-    stateMan.BindParam(defaultNoiseGen, x => x.Generator);
-
-    return stateMan;
+    var model = new PluginModelBuilder<Options>(root);
+    model.Bind(precision, x => x.Precision);
+    model.BindDerived(seed, colored, (s, c) => new NoiseGenerator(s, c), x => x.Generator);
+    return model.Build();
   }
 }
 

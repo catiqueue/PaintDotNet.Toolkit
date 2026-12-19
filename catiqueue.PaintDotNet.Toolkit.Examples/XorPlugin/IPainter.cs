@@ -3,10 +3,10 @@ using PaintDotNet.Imaging;
 
 namespace catiqueue.PaintDotNet.Toolkit.Examples.XorPlugin;
 
-public interface IPainter { ColorBgra32 Execute(int magic); }
+public interface IPainter { ColorBgra32 Paint(int magic); }
 
 public sealed class HsvPainter : IPainter {
-  public ColorBgra32 Execute(int magic) {
+  public ColorBgra32 Paint(int magic) {
     var rgbFloat = new ColorHsv96Float(
       hue: MathF.Sin(magic) * 180f + 180f,
       saturation: 100f,
@@ -19,5 +19,5 @@ public sealed class HsvPainter : IPainter {
 
 public sealed class SolidPainter(ManagedColor color) : IPainter {
   private ColorBgra32 Color { get; } = color.GetSrgb();
-  public ColorBgra32 Execute(int magic) => Color;
+  public ColorBgra32 Paint(int magic) => Color;
 }

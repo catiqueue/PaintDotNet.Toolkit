@@ -1,8 +1,13 @@
-using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Base;
+﻿using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Base;
 using PaintDotNet.PropertySystem;
 
 namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Values;
 
-public sealed record UiCheckboxNode(string Name, bool Default) : UiValueNodeBase<bool>(Name, Default) {
-  protected override Property Property { get; } = new BooleanProperty(Name, Default);
+public sealed class UiCheckboxNode : UiValueNodeBase<bool> {
+  public UiCheckboxNode(string key, bool defaultValue, string? displayName = null)
+    : base(key, defaultValue, displayName) {
+    Property = new BooleanProperty(key, defaultValue);
+  }
+
+  protected override Property Property { get; }
 }

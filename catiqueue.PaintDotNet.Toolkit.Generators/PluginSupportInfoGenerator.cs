@@ -12,10 +12,10 @@ using Microsoft.CodeAnalysis.Text;
 //// THIS SHIT IS FULLY AI WRITTEN I DON'T CARE ////
 ////////////////////////////////////////////////////
 
-namespace catiqueue.PaintDotNet.Toolkit.AttributeGenerator
+namespace catiqueue.PaintDotNet.Toolkit.Generators
 {
   [Generator(LanguageNames.CSharp)]
-  public sealed class Generator : IIncrementalGenerator
+  public sealed class PluginSupportInfoGenerator : IIncrementalGenerator
   {
       // Configuration Constants
       private const string PluginBaseClassName = "CpuPluginBase";
