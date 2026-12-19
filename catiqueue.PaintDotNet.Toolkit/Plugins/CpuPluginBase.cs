@@ -10,17 +10,6 @@ using PaintDotNet.PropertySystem;
 namespace catiqueue.PaintDotNet.Toolkit.Plugins;
 
 /// <summary>
-/// Convenience specialization for effects that render standard 32-bit BGRA colors
-/// (<see cref="ColorBgra32"/>). Most plugins can derive from this and override
-/// <see cref="CpuPluginBase{TOptions, TPixel}.OnPixelRender"/> or <see cref="OnRender"/>.
-/// </summary>
-public abstract class CpuPluginBase<TOptions> : CpuPluginBase<TOptions, ColorBgra32>
-  where TOptions : class, IPluginOptions<TOptions>, ICloneable, /* IEquatable<TParams>, */ new()
-{
-  protected CpuPluginBase(PluginInfoBase info) : base(info) { }
-}
-
-/// <summary>
 /// Base class for CPU-only property-based bitmap effects. It connects the toolkit's
 /// UI/model pipeline to Paint.NET's effect lifecycle:
 /// <list type="bullet">

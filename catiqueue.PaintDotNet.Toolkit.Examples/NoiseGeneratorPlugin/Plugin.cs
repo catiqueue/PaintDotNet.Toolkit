@@ -9,9 +9,6 @@ using PaintDotNet.Imaging;
 
 namespace catiqueue.PaintDotNet.Toolkit.Examples.NoiseGeneratorPlugin;
 
-/// <summary>Enum values used by the noise example's tab set; one value per tab index.</summary>
-public enum NoiseGenTabs { Default }
-
 /// <summary>
 /// Example noise effect. It demonstrates constructing the UI directly from raw node
 /// constructors (without <c>UiBuilder</c>) and binding those nodes to plugin options.
@@ -40,19 +37,5 @@ public sealed class Plugin() : CpuPluginBase<Options>(new Info()) {
     model.Bind(precision, x => x.Precision);
     model.BindDerived(seed, colored, (s, c) => new NoiseGenerator(s, c), x => x.Generator);
     return model.Build();
-  }
-}
-
-/// <summary>Extension helpers local to the noise example.</summary>
-file static class Extensions {
-  extension(ColorBgra32 color) {
-    /// <summary>
-    /// Quantizes each color channel to the given number of levels. Precision values are
-    /// clamped through <c>MathHelpers.Precision</c>'s rounding formula.
-    /// </summary>
-    public ColorBgra32 WithPrecision(byte maxColors) => new
-      ((byte)MathHelpers.Precision(color.R, byte.MaxValue, maxColors),
-       (byte)MathHelpers.Precision(color.G, byte.MaxValue, maxColors),
-       (byte)MathHelpers.Precision(color.B, byte.MaxValue, maxColors), 255);
   }
 }

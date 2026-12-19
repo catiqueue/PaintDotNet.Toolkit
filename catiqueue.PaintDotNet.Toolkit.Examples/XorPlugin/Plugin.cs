@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using catiqueue.PaintDotNet.Toolkit.Examples.Extensions;
 using catiqueue.PaintDotNet.Toolkit.Math;
 using catiqueue.PaintDotNet.Toolkit.Plugins;
@@ -8,9 +7,6 @@ using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Base;
 using PaintDotNet.Imaging;
 
 namespace catiqueue.PaintDotNet.Toolkit.Examples.XorPlugin;
-
-/// <summary>Bitwise operations that turn a world-space coordinate into the "magic" value.</summary>
-public enum Operation { XOR, AND, OR }
 
 /// <summary>
 /// Example effect demonstrating the fluent UI builder, nested tool selectors, derived
@@ -68,15 +64,4 @@ public sealed partial class Plugin() : CpuPluginBase<Options>(new Info()) {
     model.Bind(painter, s => s.Painter);
     return model.Build();
   }
-}
-
-/// <summary>Example-specific extension methods.</summary>
-public static class Extensions {
-  /// <summary>Applies the chosen bitwise operation to a pixel coordinate.</summary>
-  public static int Apply(this Operation op, Vector2<int> pos) => op switch {
-    Operation.XOR => pos.X ^ pos.Y,
-    Operation.OR => pos.X | pos.Y,
-    Operation.AND => pos.X & pos.Y,
-    _ => throw new UnreachableException()
-  };
 }

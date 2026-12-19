@@ -1,15 +1,4 @@
-using System;
-using System.Runtime.CompilerServices;
-using catiqueue.PaintDotNet.Toolkit.Math;
-using PaintDotNet.Imaging;
-
 namespace catiqueue.PaintDotNet.Toolkit.Examples.NoiseGeneratorPlugin;
-
-/// <summary>Produces the next byte in a deterministic pseudo-random sequence.</summary>
-public interface IByteGenerator {
-  /// <summary>Returns the next byte in the sequence.</summary>
-  public byte Next();
-}
 
 /// <summary>
 /// Small deterministic byte stream based on an integer hash. Each call mixes the stored

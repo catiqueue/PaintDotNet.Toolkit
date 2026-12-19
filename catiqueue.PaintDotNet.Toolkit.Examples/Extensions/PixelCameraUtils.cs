@@ -3,8 +3,6 @@ using System.Linq.Expressions;
 using catiqueue.PaintDotNet.Toolkit.Math;
 using catiqueue.PaintDotNet.Toolkit.Plugins;
 using catiqueue.PaintDotNet.Toolkit.UI.Builders;
-using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Base;
-using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Values.Sliders;
 
 namespace catiqueue.PaintDotNet.Toolkit.Examples.Extensions;
 
@@ -14,13 +12,6 @@ namespace catiqueue.PaintDotNet.Toolkit.Examples.Extensions;
 /// This shows how toolkit users can package their own composite UI/binding patterns.
 /// </summary>
 public static class PixelCameraUtils {
-  /// <summary>The four value builders that make up a camera control group.</summary>
-  public sealed record PixelCameraNodes(
-      UiValueBuilder<UiIntNode, int> X,
-      UiValueBuilder<UiIntNode, int> Y,
-      UiValueBuilder<UiDoubleNode, double> Zoom,
-      UiValueBuilder<UiIntNode, int> Rotation);
-
   /// <summary>
   /// Adds X, Y, zoom, and rotation controls to a container and returns their builders so
   /// they can be bound later. Rotation is fixed to [0, 360] degrees.
