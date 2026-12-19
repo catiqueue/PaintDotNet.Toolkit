@@ -7,22 +7,38 @@ using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Base;
 
 namespace catiqueue.PaintDotNet.Toolkit.Plugins;
 
+/// <summary>
+/// Fluent builder for a <see cref="PluginModel{TOptions}"/>. It accepts either a
+/// <see cref="UiBuilder"/> (the normal builder path) or a raw root <see cref="IUiNode"/>
+/// (for code that wants to construct nodes directly). Bindings connect UI value sources
+/// to readable/writable properties on the options class.
+/// </summary>
+/// <remarks>
+/// The partial class is completed by arity-generated <c>BindDerived</c> overloads that
+/// combine one to five sources into a derived value before binding it.
+/// </remarks>
 public sealed partial class PluginModelBuilder<TOptions>
   where TOptions : class, IPluginOptions<TOptions>, ICloneable, new() {
   private readonly UiBuilder? _ui;
   private readonly IUiNode? _rootNode;
   private readonly List<IBinder<TOptions>> _binders = new();
 
+  /// <summary>Starts a model backed by a UI builder tree.</summary>
   public PluginModelBuilder(UiBuilder ui) {
     ArgumentNullException.ThrowIfNull(ui);
     _ui = ui;
   }
 
+  /// <summary>Starts a model backed by an already-constructed root node.</summary>
   public PluginModelBuilder(IUiNode rootNode) {
     ArgumentNullException.ThrowIfNull(rootNode);
     _rootNode = rootNode;
   }
 
+  /// <summary>
+  /// Binds a UI value source to an options property selected by a strongly typed property
+  /// expression. The expression's setter is compiled once and wrapped as a named target.
+  /// </summary>
   public PluginModelBuilder<TOptions> Bind<T>(
       IBindSourceProvider<T> source,
       Expression<Func<TOptions, T>> selector) {
@@ -33,6 +49,10 @@ public sealed partial class PluginModelBuilder<TOptions>
     return this;
   }
 
+  /// <summary>
+  /// Compiles the UI root, validates unique property names, and produces the model.
+  /// Fails if neither a UI builder nor a raw root node was supplied.
+  /// </summary>
   public PluginModel<TOptions> Build() {
     var root = _rootNode ?? _ui?.RootNode
       ?? throw new InvalidOperationException("No UI source has been provided to the model builder.");

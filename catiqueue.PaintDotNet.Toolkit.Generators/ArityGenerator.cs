@@ -5,13 +5,27 @@ using Microsoft.CodeAnalysis.Text;
 
 namespace catiqueue.PaintDotNet.Toolkit.Generators;
 
+/// <summary>
+/// Incremental source generator that emits mechanical arity overloads for the toolkit's
+/// binding and builder APIs. Semantic/conceptual types are hand-written; only repetitive
+/// overloads for arities 1..<see cref="MaxArity"/> are generated.
+/// </summary>
+/// <remarks>
+/// Generation is restricted to the toolkit assembly so downstream plugin assemblies do not
+/// receive duplicate helper types. To raise or lower the supported arity, change
+/// <see cref="MaxArity"/> only.
+/// </remarks>
 [Generator(LanguageNames.CSharp)]
 public sealed class ArityGenerator : IIncrementalGenerator {
+  /// <summary>The single knob controlling the highest generated overload arity.</summary>
   public const int MaxArity = 5;
+
+  /// <summary>Only compilations for this assembly receive generated sources.</summary>
   private const string ToolkitAssemblyName = "catiqueue.PaintDotNet.Toolkit";
 
   public void Initialize(IncrementalGeneratorInitializationContext context) {
     context.RegisterSourceOutput(context.CompilationProvider, static (spc, compilation) => {
+      // Avoid emitting toolkit-internal extension members into plugin/example assemblies.
       if (!string.Equals(compilation.AssemblyName, ToolkitAssemblyName, StringComparison.Ordinal))
         return;
 
@@ -23,9 +37,14 @@ public sealed class ArityGenerator : IIncrementalGenerator {
     });
   }
 
+  /// <summary>Adds one UTF-8 generated source file to the compilation.</summary>
   private static void AddSource(SourceProductionContext context, string hintName, string source)
     => context.AddSource(hintName, SourceText.From(source, Encoding.UTF8));
 
+  /// <summary>
+  /// Generates <c>BindSourceGroup.FromProviders</c> overloads that combine 2..MaxArity
+  /// providers into a single tuple-valued named source.
+  /// </summary>
   private static string GenerateBindSourceGroup() {
     var sb = StartFile("catiqueue.PaintDotNet.Toolkit.Binding", "System");
     sb.AppendLine("public static partial class BindSourceGroup {");
@@ -34,10 +53,13 @@ public sealed class ArityGenerator : IIncrementalGenerator {
       var tupleType = TupleType(arity);
       var parameters = Join(arity, ", ", i => $"{ProviderType(i)} p{i}");
       sb.AppendLine($"  public static NamedBindSource<{tupleType}> FromProviders<{typeParameters}>({parameters}) {{");
+      // Validate arguments before touching any provider.
       for (var i = 1; i <= arity; i++)
         sb.AppendLine($"    ArgumentNullException.ThrowIfNull(p{i});");
+      // Resolve each provider's source once per call.
       for (var i = 1; i <= arity; i++)
         sb.AppendLine($"    var s{i} = p{i}.BindSource;");
+      // The combined source name lists all component names; reading composes a tuple lazily.
       var names = Join(arity, ", ", i => $"s{i}.Name");
       var values = Join(arity, ", ", i => $"s{i}.Get(props)");
       sb.AppendLine($"    return new NamedBindSource<{tupleType}>($\"({names})\", new(props => ({values})));");
@@ -48,6 +70,10 @@ public sealed class ArityGenerator : IIncrementalGenerator {
     return sb.ToString();
   }
 
+  /// <summary>
+  /// Generates tuple-map overloads of <c>BindingExtensions.Map</c> for tuple sources of
+  /// arity 2..MaxArity, analogous to the single-value <c>Map</c> extension.
+  /// </summary>
   private static string GenerateBindingExtensions() {
     var sb = StartFile("catiqueue.PaintDotNet.Toolkit.Binding", "System");
     sb.AppendLine("public static partial class BindingExtensions {");
@@ -74,6 +100,10 @@ public sealed class ArityGenerator : IIncrementalGenerator {
     return sb.ToString();
   }
 
+  /// <summary>
+  /// Generates <c>UiTabToolNode.From</c> factories that turn 1..MaxArity value nodes into
+  /// a source-backed tool tab node by combining their bind sources with the supplied map.
+  /// </summary>
   private static string GenerateUiTabToolNode() {
     var sb = StartFile(
       "catiqueue.PaintDotNet.Toolkit.UI.Nodes.Tabs",
@@ -85,6 +115,7 @@ public sealed class ArityGenerator : IIncrementalGenerator {
       var typeParameters = TypeParameters(arity, "TResult");
       var nodeParameters = Join(arity, ", ", i => $"IUiValueNode<T{i}> n{i}");
       var mapParameters = Join(arity, ", ", i => $"T{i}");
+      // Arity 1 can map directly; higher arities first combine sources into a tuple.
       var map = arity == 1 ? "n1.Map(map)" : $"BindSourceGroup.FromProviders({Join(arity, ", ", i => $"n{i}")}).Map(map)";
       var arguments = Join(arity, ", ", i => $"n{i}");
       sb.AppendLine($"  public static UiTabToolNode<TResult> From<{typeParameters}>(");
@@ -96,6 +127,10 @@ public sealed class ArityGenerator : IIncrementalGenerator {
     return sb.ToString();
   }
 
+  /// <summary>
+  /// Generates <c>ToolTabBuilder.Value</c> overloads taking 1..MaxArity source providers and
+  /// a mapping function, storing the resulting source through <c>ApplySource</c>.
+  /// </summary>
   private static string GenerateToolTabBuilder() {
     var sb = StartFile(
       "catiqueue.PaintDotNet.Toolkit.UI.Builders",
@@ -117,6 +152,10 @@ public sealed class ArityGenerator : IIncrementalGenerator {
     return sb.ToString();
   }
 
+  /// <summary>
+  /// Generates <c>PluginModelBuilder.BindDerived</c> overloads that combine 1..MaxArity
+  /// sources through a mapping function and bind the result to an options property.
+  /// </summary>
   private static string GeneratePluginModelBuilder() {
     var sb = StartFile(
       "catiqueue.PaintDotNet.Toolkit.Plugins",
@@ -141,6 +180,7 @@ public sealed class ArityGenerator : IIncrementalGenerator {
     return sb.ToString();
   }
 
+  /// <summary>Starts a generated file with the auto-generated marker, nullable enable, and usings.</summary>
   private static StringBuilder StartFile(string namespaceName, params string[] usings) {
     var sb = new StringBuilder();
     sb.AppendLine("// <auto-generated/>");
@@ -154,8 +194,10 @@ public sealed class ArityGenerator : IIncrementalGenerator {
     return sb;
   }
 
+  /// <summary>Formats the provider type for the given 1-based arity index.</summary>
   private static string ProviderType(int index) => $"IBindSourceProvider<T{index}>";
 
+  /// <summary>Builds a comma-separated generic type parameter list T1..Tn, optionally plus a trailing type.</summary>
   private static string TypeParameters(int arity, string? trailing = null) {
     var names = new string[arity + (trailing is null ? 0 : 1)];
     for (var i = 0; i < arity; i++)
@@ -165,8 +207,10 @@ public sealed class ArityGenerator : IIncrementalGenerator {
     return string.Join(", ", names);
   }
 
+  /// <summary>Formats a tuple type of the form (T1, T2, ...).</summary>
   private static string TupleType(int arity) => $"({Join(arity, ", ", i => $"T{i}")})";
 
+  /// <summary>Joins the results of a selector called with 1-based indices 1..count.</summary>
   private static string Join(int count, string separator, Func<int, string> selector) {
     var parts = new string[count];
     for (var i = 0; i < count; i++)

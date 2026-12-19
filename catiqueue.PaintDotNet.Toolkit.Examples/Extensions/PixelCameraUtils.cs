@@ -8,13 +8,23 @@ using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Values.Sliders;
 
 namespace catiqueue.PaintDotNet.Toolkit.Examples.Extensions;
 
+/// <summary>
+/// Example extension helpers that add a reusable "pixel camera" group of UI controls and
+/// bind those controls to an <see cref="ICamera"/> property on a plugin's options object.
+/// This shows how toolkit users can package their own composite UI/binding patterns.
+/// </summary>
 public static class PixelCameraUtils {
+  /// <summary>The four value builders that make up a camera control group.</summary>
   public sealed record PixelCameraNodes(
       UiValueBuilder<UiIntNode, int> X,
       UiValueBuilder<UiIntNode, int> Y,
       UiValueBuilder<UiDoubleNode, double> Zoom,
       UiValueBuilder<UiIntNode, int> Rotation);
 
+  /// <summary>
+  /// Adds X, Y, zoom, and rotation controls to a container and returns their builders so
+  /// they can be bound later. Rotation is fixed to [0, 360] degrees.
+  /// </summary>
   public static PixelCameraNodes AddPixelCamera(this UiContainerBuilder parent,
       InclusiveRange<int> xRange, InclusiveRange<int> yRange, InclusiveRange<double> zRange) {
     var x = parent.Int("CameraX", xRange).Display("Camera X");
@@ -24,6 +34,11 @@ public static class PixelCameraUtils {
     return new(x, y, zoom, rotation);
   }
 
+  /// <summary>
+  /// Binds all camera controls to a single options property. The generated
+  /// <c>BindDerived</c> overload combines the four sources into one value each time
+  /// the model applies properties, recreating the camera and reading the current viewport.
+  /// </summary>
   public static PluginModelBuilder<TOptions> BindPixelCamera<TOptions>(
       this PluginModelBuilder<TOptions> model,
       PixelCameraNodes nodes,
@@ -41,6 +56,7 @@ public static class PixelCameraUtils {
       },
       selector);
 
+  /// <summary>Convenience wrapper returning integer world coordinates for example pixel loops.</summary>
   public static Vector2<int> ScreenToWorldInt(this ICamera camera, Vector2<int> screenVec)
     => MathHelpers.Round(camera.ScreenToWorld(screenVec));
 }

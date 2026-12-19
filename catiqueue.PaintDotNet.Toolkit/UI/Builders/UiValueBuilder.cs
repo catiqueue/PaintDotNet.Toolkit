@@ -4,6 +4,11 @@ using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Base;
 
 namespace catiqueue.PaintDotNet.Toolkit.UI.Builders;
 
+/// <summary>
+/// Builder for a leaf value node. It postpones node creation until materialization so
+/// callers can configure the display name after adding the node, while keeping all
+/// construction state in the builder layer rather than mutating nodes.
+/// </summary>
 public sealed class UiValueBuilder<TNode, TValue> : UiBuilderBase, IBindSourceProvider<TValue>
   where TNode : IUiValueNode<TValue> {
   private readonly Func<string, string?, TNode> _factory;
@@ -13,15 +18,17 @@ public sealed class UiValueBuilder<TNode, TValue> : UiBuilderBase, IBindSourcePr
     : base(context, key) {
     ArgumentNullException.ThrowIfNull(factory);
     _factory = factory;
-    // Defer to the node so node-specific value extraction stays in one place.
+    // Delegate to the node's bind source so node-specific value extraction stays in one place.
     BindSource = new NamedBindSource<TValue>(key, new(props =>
       ((IUiValueNode<TValue>)BuildNode()).BindSource.Get(props)));
   }
 
+  /// <summary>The label configured via <see cref="Display"/>.</summary>
   public string? DisplayName => _displayName;
 
   public INamedBindSource<TValue> BindSource { get; }
 
+  /// <summary>Sets the label shown by Paint.NET for this value control.</summary>
   public UiValueBuilder<TNode, TValue> Display(string displayName) {
     ArgumentNullException.ThrowIfNull(displayName);
     ThrowIfBuilt();
@@ -29,5 +36,6 @@ public sealed class UiValueBuilder<TNode, TValue> : UiBuilderBase, IBindSourcePr
     return this;
   }
 
+  /// <summary>Creates the value node with its final key and configured display name.</summary>
   protected override IUiNode CreateNode() => _factory(Key, _displayName);
 }

@@ -4,6 +4,10 @@ using catiqueue.PaintDotNet.Toolkit.Plugins;
 
 namespace catiqueue.PaintDotNet.Toolkit.Examples.Base;
 
+/// <summary>
+/// Shared plugin metadata for the example effects. Concrete example info records only
+/// provide a display name; the remaining fields use simple placeholder values.
+/// </summary>
 public abstract record ExampleInfoBase(string Name) : PluginInfoBase {
   public sealed override string Author => "Examples";
   public sealed override string DisplayName => Name;

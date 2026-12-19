@@ -4,12 +4,17 @@ using PaintDotNet.PropertySystem;
 
 namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Values.Sliders;
 
+/// <summary>
+/// An integer slider node backed by a Paint.NET <see cref="Int32Property"/>.
+/// The range is validated/default-checked by the slider base class.
+/// </summary>
 public class UiIntNode : UiSliderNodeBase<int> {
   public UiIntNode(string key, int defaultValue, InclusiveRange<int> valueRange, string? displayName = null)
     : base(key, defaultValue, valueRange, displayName) {
     Property = new Int32Property(key, defaultValue, valueRange.Min, valueRange.Max);
   }
 
+  /// <summary>Creates an integer slider whose default is the lower bound of the range.</summary>
   public UiIntNode(string key, InclusiveRange<int> valueRange, string? displayName = null)
     : this(key, valueRange.Min, valueRange, displayName) { }
 
