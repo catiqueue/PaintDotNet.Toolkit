@@ -12,16 +12,27 @@ namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Values;
 public sealed class UiSeedNode : UiIntNode {
   public UiSeedNode(string key, string? displayName = null)
     : base(key, 0, new(int.MinValue, int.MaxValue), displayName) {
-    // Replace the normal numeric control with an increment button and clear its label.
-    controlCustomizer.AddConfig("ButtonDisplay", control => {
-      control.ControlProperties[ControlInfoPropertyNames.DisplayName]!.Value = string.Empty;
-      control.ControlType.Value = PropertyControlType.IncrementButton;
-    });
+    // Replace the normal numeric control with an increment button. This customization
+    // runs before DisplayNameAction, which then writes the label into the button bag.
+    controlCustomizer.AddConfig("ButtonDisplay", control => ConfigureButton(control, null));
   }
 
   /// <summary>
   /// Seed buttons show their label via ButtonText instead of the standard DisplayName.
   /// </summary>
   protected override Action<PropertyControlInfo, string> DisplayNameAction
-    => (control, name) => control.ControlProperties[ControlInfoPropertyNames.ButtonText]!.Value = name;
+    => (control, name) => ConfigureButton(control, name);
+
+  /// <summary>
+  /// Switches the property control to an increment button and applies its labels. The
+  /// control type must change first because Paint.NET replaces the control-properties bag
+  /// for each control type, so ButtonText only exists after the switch.
+  /// </summary>
+  private static void ConfigureButton(PropertyControlInfo control, string? buttonText) {
+    if (!Equals(control.ControlType.Value, PropertyControlType.IncrementButton))
+      control.ControlType.Value = PropertyControlType.IncrementButton;
+    control.ControlProperties[ControlInfoPropertyNames.DisplayName]!.Value = string.Empty;
+    if (buttonText is not null)
+      control.ControlProperties[ControlInfoPropertyNames.ButtonText]!.Value = buttonText;
+  }
 }

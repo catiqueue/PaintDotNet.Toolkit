@@ -15,6 +15,24 @@ public static class MathHelpers {
     => valueRange.Project(value, transformRange);
 
   /// <summary>
+  /// Scales a value after clamping it to the source range. Useful for render math where
+  /// floating-point drift may place a value just outside its calculated bounds.
+  /// </summary>
+  public static float ScaleClamped(float value, InclusiveRange<float> valueRange, InclusiveRange<float> transformRange)
+    => valueRange.ProjectClamped(value, transformRange);
+
+  /// <summary>
+  /// Divides while returning <paramref name="fallback"/> for a zero denominator or a
+  /// non-finite result, preventing division-by-zero exceptions and invalid pixel values.
+  /// </summary>
+  public static float SafeDivide(float numerator, float denominator, float fallback = 0f) {
+    if (Abs(denominator) <= float.Epsilon)
+      return fallback;
+    var result = numerator / denominator;
+    return float.IsFinite(result) ? result : fallback;
+  }
+
+  /// <summary>
   /// Rounds a float to the nearest integer, with halves rounded away from zero.
   /// Using CopySign preserves the sign even for negative values (unlike simple truncation).
   /// </summary>

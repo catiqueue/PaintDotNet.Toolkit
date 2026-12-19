@@ -1,5 +1,6 @@
 using System;
 using System.Linq.Expressions;
+using catiqueue.PaintDotNet.Toolkit.Binding;
 using catiqueue.PaintDotNet.Toolkit.Math;
 using catiqueue.PaintDotNet.Toolkit.Plugins;
 using catiqueue.PaintDotNet.Toolkit.UI.Builders;
@@ -26,9 +27,24 @@ public static class PixelCameraUtils {
   }
 
   /// <summary>
-  /// Binds all camera controls to a single options property. The generated
-  /// <c>BindDerived</c> overload combines the four sources into one value each time
-  /// the model applies properties, recreating the camera and reading the current viewport.
+  /// Creates a bind source that rebuilds a <see cref="PixelCamera"/> from the four camera
+  /// controls and reads the current viewport size when evaluated. Returning the source lets
+  /// callers bind it directly or feed the same camera into another derived binding.
+  /// </summary>
+  public static IBindSourceProvider<ICamera> ToPixelCameraSource(
+      this PixelCameraNodes nodes, Func<Size<int>> viewportReader) {
+    ArgumentNullException.ThrowIfNull(nodes);
+    ArgumentNullException.ThrowIfNull(viewportReader);
+    return BindSourceGroup.FromProviders(nodes.X, nodes.Y, nodes.Zoom, nodes.Rotation)
+      .Map((x, y, zoom, rotation) => new PixelCamera(new Vector2<float>(x, y), viewportReader()) {
+        Zoom = (float) zoom,
+        Rotation = (Radian) new DegreeAngle(rotation)
+      });
+  }
+
+  /// <summary>
+  /// Binds all camera controls to a single options property. The derived binding recreates
+  /// the camera and reads the current viewport whenever the model applies properties.
   /// </summary>
   public static PluginModelBuilder<TOptions> BindPixelCamera<TOptions>(
       this PluginModelBuilder<TOptions> model,
@@ -36,16 +52,7 @@ public static class PixelCameraUtils {
       Func<Size<int>> viewportReader,
       Expression<Func<TOptions, ICamera>> selector)
       where TOptions : class, IPluginOptions<TOptions>, ICloneable, new()
-    => model.BindDerived(
-      nodes.X,
-      nodes.Y,
-      nodes.Zoom,
-      nodes.Rotation,
-      (x, y, zoom, rotation) => new PixelCamera(new Vector2<float>(x, y), viewportReader()) {
-        Zoom = (float)zoom,
-        Rotation = (Radian)new DegreeAngle(rotation)
-      },
-      selector);
+    => model.Bind(nodes.ToPixelCameraSource(viewportReader), selector);
 
   /// <summary>Convenience wrapper returning integer world coordinates for example pixel loops.</summary>
   public static Vector2<int> ScreenToWorldInt(this ICamera camera, Vector2<int> screenVec)

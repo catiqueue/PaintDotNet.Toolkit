@@ -20,6 +20,9 @@ public readonly record struct InclusiveRange<T> where T : INumber<T> {
   /// <summary>Checks whether a value lies within the inclusive bounds.</summary>
   public bool Contains(T value) => (value >= Min) && (value <= Max);
 
+  /// <summary>Clamps a value into this inclusive range, including for descending ranges.</summary>
+  public T Clamp(T value) => value < Min ? Min : value > Max ? Max : value;
+
   /// <summary>
   /// Returns how far the value is from the range's starting endpoint, preserving
   /// direction for descending ranges (where <see cref="Start"/> is the larger value).
@@ -37,6 +40,13 @@ public readonly record struct InclusiveRange<T> where T : INumber<T> {
     => Contains(value)
       ? to.LengthSigned * ValueOffset(value) / LengthSigned + to.Start
       : throw new ArgumentException($"The value {value} is not in range {this}", nameof(value));
+
+  /// <summary>
+  /// Projects a value into another range after clamping it to this range. This variant is
+  /// safe for interpolation outputs that can drift slightly beyond their calculated bounds.
+  /// </summary>
+  public T ProjectClamped(T value, InclusiveRange<T> to)
+    => Project(Clamp(value), to);
 
   /// <summary>The endpoint corresponding to the first parameter used when constructing the range.</summary>
   public T Start { get; private init; }
