@@ -52,7 +52,7 @@ public sealed partial class Plugin() : CpuPluginBase<Options>(new Info()) {
       .Display("Interpreter (grayscale only reads the alpha channel)");
 
     // Reuse the same camera controls and DynamicDocumentSize hack as the Xor example.
-    var camera = root.AddPixelCamera(new(0, ushort.MaxValue), new(0, ushort.MaxValue), new(1, 512));
+    var camera = root.AddPixelCamera(new(-ushort.MaxValue, ushort.MaxValue), new(-ushort.MaxValue, ushort.MaxValue), new(1, 512));
 
     var model = new PluginModelBuilder<Options>(ui);
     var cameraSource = camera.ToPixelCameraSource(() => DynamicDocumentSize);
