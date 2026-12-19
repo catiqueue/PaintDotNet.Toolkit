@@ -27,6 +27,10 @@ public sealed class UiPageNode<T> : UiNodeBase, IUiValueNode<T>
   /// </summary>
   public INamedBindSource<T> BindSource { get; }
 
+  /// <summary>
+  /// Creates an enum-valued tab container. The enum must be non-empty and use contiguous
+  /// numeric values starting at 0, with exactly one tab for each enum value in index order.
+  /// </summary>
   public UiPageNode(string key, params UiTabPageNode[] tabs) : base(key) {
     ArgumentNullException.ThrowIfNull(tabs);
     foreach (var tab in tabs)
@@ -35,8 +39,20 @@ public sealed class UiPageNode<T> : UiNodeBase, IUiValueNode<T>
       throw new InvalidOperationException($"Tab container '{key}' must contain at least one tab.");
     _tabs = [.. tabs];
 
-    BindSource = new NamedBindSource<T>(key, new(props =>
-      (T)Enum.ToObject(typeof(T), ((TabContainerState)props[key]!.Value!).SelectedTabIndex)));
+    var enumValues = EnumValidation.GetContiguousValues<T>($"tab container '{key}'");
+    if (enumValues.Length != _tabs.Length) {
+      throw new InvalidOperationException(
+        $"Tab container '{key}' has {_tabs.Length} tab(s), but enum type {typeof(T).Name} has {enumValues.Length} value(s). " +
+        "Each enum value must have exactly one tab in index order.");
+    }
+
+    BindSource = new NamedBindSource<T>(key, new(props => {
+      var index = ((TabContainerState)props[key]!.Value!).SelectedTabIndex;
+      // Cast to uint so a negative index also fails the bounds check.
+      return (uint)index >= (uint)enumValues.Length
+        ? throw new InvalidOperationException($"Tab container '{key}' selected tab index {index}, which is out of range.")
+        : enumValues[index];
+    }));
 
     containerBuilder = new(
       // The property collection already contains the state property created by Properties.

@@ -2,23 +2,23 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Base;
 
 namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Values;
 
 /// <summary>Factory helpers for building choice lists from enums or raw values.</summary>
 public static class UiChoiceListNode {
   /// <summary>
-  /// Creates a choice list from all values of an enum. The optional mapper supplies
-  /// display text; by default the enum member name is used.
+  /// Creates a choice list from all values of an enum. The enum must be non-empty and use
+  /// contiguous numeric values starting at 0 so choice indexes match enum values. The
+  /// optional mapper supplies display text; by default the enum member name is used.
   /// </summary>
   public static UiChoiceListNode<TEnum> FromEnum<TEnum>(
       string key,
       Func<TEnum, string>? nameMapper = null,
       string? displayName = null)
     where TEnum : struct, Enum {
-    var values = Enum.GetValues<TEnum>();
-    if (values.Length == 0)
-      throw new InvalidOperationException($"The enum type {typeof(TEnum).Name} for choice list '{key}' is empty.");
+    var values = EnumValidation.GetContiguousValues<TEnum>($"choice list '{key}'");
     var map = nameMapper ?? (value => value.ToString());
     return new(key, values.Select(value => new UiChoiceListNodeChoice<TEnum>(value, map(value))), displayName);
   }
