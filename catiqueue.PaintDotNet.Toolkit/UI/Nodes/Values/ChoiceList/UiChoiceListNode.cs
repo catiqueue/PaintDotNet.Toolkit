@@ -30,12 +30,34 @@ public sealed class UiChoiceListNode<T> : UiValueNodeBase<T> where T : notnull {
     });
   }
 
-  /// <summary>Copies the choice sequence to an array and ensures it is non-empty.</summary>
+  /// <summary>
+  /// Copies the choice sequence to an array, ensures it is non-empty, and validates that
+  /// every choice has a non-null value, a non-null/whitespace display label, and distinct
+  /// values and labels (using <see cref="EqualityComparer{T}.Default"/> for values and
+  /// ordinal comparison for labels).
+  /// </summary>
   private static UiChoiceListNodeChoice<T>[] MaterializeChoices(string key, IEnumerable<UiChoiceListNodeChoice<T>> choices) {
     ArgumentNullException.ThrowIfNull(choices);
     var materialized = choices.ToArray();
     if (materialized.Length == 0)
       throw new ArgumentException($"Choice list '{key}' must contain at least one choice.", nameof(choices));
+    // Paint.NET keys choices by underlying value and display names by value, so duplicates
+    // or invalid labels would select ambiguous items or overwrite display text.
+    var seenValues = new HashSet<T>(EqualityComparer<T>.Default);
+    var seenDisplays = new HashSet<string>(StringComparer.Ordinal);
+    for (var index = 0; index < materialized.Length; index++) {
+      var choice = materialized[index];
+      if (choice is null)
+        throw new ArgumentException($"Choice list '{key}' contains a null choice at index {index}.", nameof(choices));
+      if (choice.Value is null)
+        throw new ArgumentException($"Choice list '{key}' choice at index {index} has a null value.", nameof(choices));
+      if (string.IsNullOrWhiteSpace(choice.Display))
+        throw new ArgumentException($"Choice list '{key}' choice at index {index} has a null or whitespace display label.", nameof(choices));
+      if (!seenValues.Add(choice.Value))
+        throw new ArgumentException($"Choice list '{key}' contains duplicate value '{choice.Value}' at index {index}.", nameof(choices));
+      if (!seenDisplays.Add(choice.Display))
+        throw new ArgumentException($"Choice list '{key}' contains duplicate display label '{choice.Display}' at index {index}.", nameof(choices));
+    }
     return materialized;
   }
 
