@@ -1,3 +1,4 @@
+using System;
 using static System.Math;
 
 namespace catiqueue.PaintDotNet.Toolkit.Math;
@@ -34,12 +35,20 @@ public static class MathHelpers {
 
   /// <summary>
   /// Rounds a float to the nearest integer, with halves rounded away from zero.
-  /// Using CopySign preserves the sign even for negative values (unlike simple truncation).
+  /// The rounded value is converted using a checked cast so NaN, infinities, and
+  /// out-of-range values throw instead of producing a wrapped or sentinel result.
   /// </summary>
+  /// <exception cref="OverflowException">
+  /// <paramref name="value"/> is <see cref="float.NaN"/>, infinite, or outside the
+  /// <see cref="int"/> range.
+  /// </exception>
   public static int Round(float value)
-    => (int)CopySign(Abs(value) + .5f, value);
+    => checked((int)MathF.Round(value, MidpointRounding.AwayFromZero));
 
   /// <summary>Rounds both components of a floating-point vector to integers.</summary>
+  /// <exception cref="OverflowException">
+  /// Either component is <see cref="float.NaN"/>, infinite, or outside the <see cref="int"/> range.
+  /// </exception>
   // Can later be turned into an extension method if that reads better at call sites.
   public static Vector2<int> Round(Vector2<float> vec)
     => new(Round(vec.X), Round(vec.Y));
@@ -48,9 +57,32 @@ public static class MathHelpers {
   /// Quantizes a value to a fixed number of evenly spaced steps across [0, maxValue].
   /// For example, precision 2 yields either 0 or maxValue; precision 255 yields 255 levels.
   /// </summary>
+  /// <exception cref="ArgumentOutOfRangeException">
+  /// <paramref name="precision"/> is less than 2, <paramref name="maxValue"/> is less than 1,
+  /// or <paramref name="value"/> is outside [0, <paramref name="maxValue"/>].
+  /// </exception>
   public static int Precision(int value, int maxValue, int precision) {
-    float step = maxValue / (precision - 1f);
-    return (int)(Round(value / step) * step);
+    if (precision < 2)
+      throw new ArgumentOutOfRangeException(nameof(precision), precision, "Precision must be at least 2.");
+    if (maxValue < 1)
+      throw new ArgumentOutOfRangeException(nameof(maxValue), maxValue, "The maximum value must be at least 1.");
+    if (value < 0 || value > maxValue)
+      throw new ArgumentOutOfRangeException(nameof(value), value, $"The value must be between 0 and {maxValue} inclusive.");
+
+    // Compute levels in double to avoid float precision loss for large maxValue/precision,
+    // and clamp both the level and scaled result so integer boundaries stay in range.
+    double lastLevel = precision - 1;
+    double step = maxValue / lastLevel;
+    double level = System.Math.Clamp(
+      System.Math.Round(value / step, MidpointRounding.AwayFromZero),
+      0d,
+      lastLevel);
+    if (level <= 0d)
+      return 0;
+    if (level >= lastLevel)
+      return maxValue;
+    double scaled = System.Math.Clamp(level * maxValue / lastLevel, 0d, maxValue);
+    return (int)scaled;
   }
 
   /// <summary>Converts a 2D coordinate into a row-major 1D array index.</summary>

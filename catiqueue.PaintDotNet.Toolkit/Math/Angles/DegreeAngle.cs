@@ -5,8 +5,9 @@ namespace catiqueue.PaintDotNet.Toolkit.Math;
 /// <summary>
 /// A validated angle measured in degrees. Values are constrained to the inclusive
 /// range [0, 360] and can be projected into radians for math operations.
+/// This immutable value type validates both construction and init-only updates.
 /// </summary>
-public sealed record DegreeAngle {
+public readonly record struct DegreeAngle {
   /// <summary>The inclusive range of valid degree values.</summary>
   public static InclusiveRange<double> ValueRange { get; } = new(0, 360);
 
@@ -14,13 +15,16 @@ public sealed record DegreeAngle {
   public static DegreeAngle Zero { get; } = new(0);
 
   /// <summary>The validated angle value in degrees.</summary>
-  public double Value { get; init; }
+  public double Value {
+    get;
+    init => field = ValueRange.Contains(value)
+      ? value
+      : throw new ArgumentOutOfRangeException(nameof(value), "The value provided is outside the valid range for degrees");
+  }
 
   /// <summary>Creates a degree angle and rejects values outside the valid range.</summary>
   public DegreeAngle(double value) {
-    Value = ValueRange.Contains(value)
-      ? value
-      : throw new ArgumentOutOfRangeException(nameof(value), "The value provided is outside the valid range for degrees");
+    Value = value;
   }
 
   /// <summary>

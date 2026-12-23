@@ -57,8 +57,41 @@ public readonly record struct InclusiveRange<T> where T : INumber<T> {
   /// <summary>True when the range is ascending (Start &lt; End).</summary>
   public bool Growing => Start < End;
 
-  /// <summary>The midpoint between the two endpoints.</summary>
-  public T Midpoint => (Start + End) / (T.One + T.One);
+  /// <summary>
+  /// Cached type-level check used by <see cref="Midpoint"/> to select exact integer
+  /// quotient/remainder arithmetic while keeping decimal and floating-point types on
+  /// the division-before-addition path.
+  /// </summary>
+  private static bool IsIntegerType { get; } = T.IsInteger(T.One / (T.One + T.One));
+
+  /// <summary>
+  /// The midpoint between the two endpoints. Integer ranges use quotient/remainder
+  /// arithmetic and other numeric types divide before adding, so extreme endpoints
+  /// cannot overflow during the calculation.
+  /// </summary>
+  public T Midpoint {
+    get {
+      T two = T.One + T.One;
+      if (!IsIntegerType)
+        return Start / two + End / two;
+
+      // Split both endpoints into halves and remainders so Start + End never runs.
+      // Round the remainder sum toward zero to preserve midpoint truncation semantics.
+      T quotient = Start / two + End / two;
+      T remainder = Start % two + End % two;
+      if (remainder == two)
+        return quotient + T.One;
+      if (remainder > T.Zero)
+        return quotient < T.Zero ? quotient + T.One : quotient;
+      if (remainder < T.Zero) {
+        // This branch only runs for signed integer types, so -T.One is representable.
+        if (remainder == -T.One)
+          return quotient > T.Zero ? quotient - T.One : quotient;
+        return quotient - T.One;
+      }
+      return quotient;
+    }
+  }
 
   /// <summary>The numerically larger endpoint.</summary>
   public T Max => Growing ? End : Start;
@@ -73,10 +106,12 @@ public readonly record struct InclusiveRange<T> where T : INumber<T> {
   public T LengthSigned => End - Start;
 
   /// <summary>
-  /// Creates a range with distinct endpoints. Equal endpoints are rejected because a
+  /// Creates a range with distinct, non-NaN endpoints. Equal endpoints are rejected because a
   /// zero-length interval cannot be used for projection or offset calculations.
   /// </summary>
   public InclusiveRange(T start, T end) {
+    if (T.IsNaN(start) || T.IsNaN(end))
+      throw new ArgumentException($"Range endpoints cannot be NaN. [{start}, {end}]");
     if (start == end)
       throw new ArgumentException($"Range's starting and ending points cannot be equal to each other. [{start}, {end}]");
     Start = start;
@@ -86,11 +121,69 @@ public readonly record struct InclusiveRange<T> where T : INumber<T> {
   // Potential future operators for growing/shrinking a range around its center, or
   // shifting Start/End by a scalar. Left commented for now to avoid committing to semantics.
 
-  /// <summary>Multiplies both endpoints by a scalar.</summary>
-  public static InclusiveRange<T> operator *(InclusiveRange<T> left, T right)
-    => new(left.Start * right, left.End * right);
+  /// <summary>Multiplies both endpoints by a finite, non-zero scalar.</summary>
+  /// <exception cref="ArgumentOutOfRangeException"><paramref name="right"/> is not finite.</exception>
+  /// <exception cref="ArgumentException">
+  /// <paramref name="right"/> is zero, or the result has non-finite or collapsed endpoints.
+  /// </exception>
+  /// <exception cref="OverflowException">Scaling overflows the numeric type.</exception>
+  public static InclusiveRange<T> operator *(InclusiveRange<T> left, T right) {
+    if (!T.IsFinite(right))
+      throw new ArgumentOutOfRangeException(nameof(right), right, "The range scalar must be finite.");
+    if (right == T.Zero)
+      throw new ArgumentException("Multiplying a range by zero would collapse both endpoints to zero.", nameof(right));
 
-  /// <summary>Divides both endpoints by a scalar.</summary>
-  public static InclusiveRange<T> operator /(InclusiveRange<T> left, T right)
-    => new(left.Start / right, left.End / right);
+    T start;
+    T end;
+    try {
+      // Checked arithmetic catches integer overflow instead of silently wrapping endpoints.
+      start = checked(left.Start * right);
+      end = checked(left.End * right);
+    } catch (OverflowException ex) {
+      throw new OverflowException($"Multiplying range [{left.Start}, {left.End}] by {right} overflowed.", ex);
+    }
+
+    return CreateScaledRange(left, start, end, right, "multiplication");
+  }
+
+  /// <summary>Divides both endpoints by a finite, non-zero scalar.</summary>
+  /// <exception cref="ArgumentOutOfRangeException"><paramref name="right"/> is not finite.</exception>
+  /// <exception cref="DivideByZeroException"><paramref name="right"/> is zero.</exception>
+  /// <exception cref="ArgumentException">
+  /// The result has non-finite or collapsed endpoints.
+  /// </exception>
+  /// <exception cref="OverflowException">Division overflows the numeric type.</exception>
+  public static InclusiveRange<T> operator /(InclusiveRange<T> left, T right) {
+    if (!T.IsFinite(right))
+      throw new ArgumentOutOfRangeException(nameof(right), right, "The range divisor must be finite.");
+    if (right == T.Zero)
+      throw new DivideByZeroException("Dividing a range by zero would collapse both endpoints to zero.");
+
+    T start;
+    T end;
+    try {
+      // Checked division catches extreme cases such as int.MinValue / -1.
+      start = checked(left.Start / right);
+      end = checked(left.End / right);
+    } catch (OverflowException ex) {
+      throw new OverflowException($"Dividing range [{left.Start}, {left.End}] by {right} overflowed.", ex);
+    }
+
+    return CreateScaledRange(left, start, end, right, "division");
+  }
+
+  /// <summary>
+  /// Validates endpoints produced by a scaling operator and reports the operation context
+  /// instead of letting a collapsed range fail with a generic equality message later.
+  /// </summary>
+  private static InclusiveRange<T> CreateScaledRange(
+      InclusiveRange<T> source, T start, T end, T scalar, string operation) {
+    if (!T.IsFinite(start) || !T.IsFinite(end))
+      throw new ArgumentException(
+        $"The range {operation} by {scalar} produced non-finite endpoints: [{start}, {end}] (source [{source.Start}, {source.End}]).");
+    if (start == end)
+      throw new ArgumentException(
+        $"The range {operation} by {scalar} collapsed both endpoints to {start} (source [{source.Start}, {source.End}]); ranges must have distinct endpoints.");
+    return new(start, end);
+  }
 }

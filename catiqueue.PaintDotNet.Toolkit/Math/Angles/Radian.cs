@@ -14,13 +14,16 @@ public readonly record struct Radian {
   public static Radian Zero { get; } = new(0);
 
   /// <summary>The validated angle value in radians.</summary>
-  public double Value { get; init; }
+  public double Value {
+    get;
+    init => field = ValueRange.Contains(value)
+      ? value
+      : throw new ArgumentOutOfRangeException(nameof(value), "The value provided is outside the valid range for radians");
+  }
 
   /// <summary>Creates a radian angle and rejects values outside the valid range.</summary>
   public Radian(double value) {
-    Value = ValueRange.Contains(value)
-      ? value
-      : throw new ArgumentOutOfRangeException(nameof(value), "The value provided is outside the valid range for radians");
+    Value = value;
   }
 
   /// <summary>

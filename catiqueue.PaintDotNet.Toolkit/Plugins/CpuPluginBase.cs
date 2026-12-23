@@ -68,8 +68,10 @@ public abstract class CpuPluginBase<TOptions, TPixel> : PropertyBasedBitmapEffec
   /// block-based rendering optimizations.
   /// </summary>
   protected virtual void OnRender(IRenderingContext<TPixel> ctx, TOptions opts) {
-    for (int y = ctx.DrawingArea.Top; y < ctx.DrawingArea.Bottom && !IsCancelRequested; y++)
-      for (int x = ctx.DrawingArea.Left; x < ctx.DrawingArea.Right; x++)
+    // Capture the value-type bounds once instead of copying them on every loop condition check.
+    var drawingArea = ctx.DrawingArea;
+    for (int y = drawingArea.Top; y < drawingArea.Bottom && !IsCancelRequested; y++)
+      for (int x = drawingArea.Left; x < drawingArea.Right; x++)
         OnPixelRender(ctx, opts, new Vector2<int>(x, y));
   }
 
