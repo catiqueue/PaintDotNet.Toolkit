@@ -1,15 +1,18 @@
 namespace catiqueue.PaintDotNet.Toolkit.Examples.NoiseGeneratorPlugin;
 
 /// <summary>
-/// Small deterministic byte stream based on an integer hash. Each call mixes the stored
-/// state with a golden-ratio constant and finalizes the hash, using its top byte as output.
+/// Small deterministic byte stream based on an integer hash. Each call advances the stored
+/// state by a golden-ratio constant and finalizes the hash, using its top byte as output.
+/// The first call matches the original seed-plus-constant value, and each later call uses
+/// the post-advance state.
 /// </summary>
-public readonly struct HashByteGenerator(uint state) : IByteGenerator {
-    private readonly uint _state = state;
+public struct HashByteGenerator(uint state) : IByteGenerator {
+    private uint _state = state;
 
-    /// <summary>Returns the next pseudo-random byte derived from the captured seed/state.</summary>
+    /// <summary>Advances the state and returns the next byte derived from the post-advance state.</summary>
     public byte Next() {
-        uint x = _state + 0x9E3779B9u;
+        _state += 0x9E3779B9u;
+        uint x = _state;
         x ^= x >> 16;
         x *= 0x7FEB352Du;
         x ^= x >> 15;
