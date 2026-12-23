@@ -5,12 +5,12 @@ using catiqueue.PaintDotNet.Toolkit.Plugins;
 namespace catiqueue.PaintDotNet.Toolkit.Examples.Base;
 
 /// <summary>
-/// Shared plugin metadata for the example effects. Concrete example info records only
+/// Shared plugin metadata for the example effects. Concrete example info classes only
 /// provide a display name; the remaining fields use simple placeholder values.
 /// </summary>
-public abstract record ExampleInfoBase(string Name) : PluginInfoBase {
+public abstract class ExampleInfoBase(string name) : PluginInfoBase {
   public sealed override string Author => "Examples";
-  public sealed override string DisplayName => Name;
+  public sealed override string DisplayName => name;
   public sealed override string? Description => $"Description of {DisplayName}";
   public sealed override string VersionString => "0.0.0";
   public sealed override string? SubMenu => Author;

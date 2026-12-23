@@ -134,6 +134,13 @@ public abstract class CpuPluginBase<TOptions, TPixel> : PropertyBasedBitmapEffec
     props[ControlInfoPropertyNames.WindowWidthScale]!.Value = 1.25;
   }
 
+  /// <summary>Releases the plugin metadata, including its lazily decoded icon image and stream.</summary>
+  protected override void OnDispose(bool disposing) {
+    base.OnDispose(disposing);
+    if (disposing)
+      _info.Dispose();
+  }
+
   /// <summary>Exposes plugin metadata to Paint.NET's plugin loader.</summary>
   public IPluginSupportInfo? GetPluginSupportInfo() => _info;
 }
