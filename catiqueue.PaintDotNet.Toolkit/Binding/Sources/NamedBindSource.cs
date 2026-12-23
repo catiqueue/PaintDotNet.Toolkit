@@ -1,3 +1,4 @@
+using System;
 using PaintDotNet.PropertySystem;
 
 namespace catiqueue.PaintDotNet.Toolkit.Binding;
@@ -5,15 +6,43 @@ namespace catiqueue.PaintDotNet.Toolkit.Binding;
 /// <summary>
 /// Pairs a human-readable source name with the actual reader and implements both
 /// the source-provider and named-source interfaces used throughout the toolkit.
+/// This is an immutable class rather than a record because equality is intentionally
+/// name-only identity: two instances with the same <see cref="Name"/> compare equal even
+/// when their readers differ, and <see cref="GetHashCode"/> hashes only the name so
+/// dictionaries and sets stay consistent with that contract.
 /// </summary>
-public sealed record NamedBindSource<T>(string Name, BindSource<T> Source) : IBindSourceProvider<T>, INamedBindSource<T> {
+public sealed class NamedBindSource<T> : IBindSourceProvider<T>, INamedBindSource<T>, IEquatable<NamedBindSource<T>> {
+  /// <summary>Creates an immutable named source wrapper around a reader.</summary>
+  public NamedBindSource(string name, BindSource<T> source) {
+    Name = name;
+    Source = source;
+  }
+
+  /// <summary>The stable diagnostic and identity name of this source.</summary>
+  public string Name { get; }
+
+  /// <summary>The underlying reader; intentionally ignored by equality and hashing.</summary>
+  public BindSource<T> Source { get; }
+
   /// <summary>Reads the value by delegating to the wrapped source representation.</summary>
   public T Get(PropertyCollection props) => Source.Get(props);
 
-  /// <summary>Sources are identified by name for display and dictionary-style use.</summary>
+  /// <summary>Returns the hash code of the source name to match name-only equality.</summary>
   public override int GetHashCode() => Name.GetHashCode();
 
+  /// <summary>Compares sources by name only, intentionally ignoring the reader delegate.</summary>
   public bool Equals(NamedBindSource<T>? other) => other is not null && Name == other.Name;
+
+  /// <summary>Routes object equality through the typed name-only comparison.</summary>
+  public override bool Equals(object? obj) => Equals(obj as NamedBindSource<T>);
+
+  /// <summary>Name-only equality operator for convenience at call sites.</summary>
+  public static bool operator ==(NamedBindSource<T>? left, NamedBindSource<T>? right)
+    => ReferenceEquals(left, right) || (left is not null && left.Equals(right));
+
+  /// <summary>Negation of <see cref="operator =="/>.</summary>
+  public static bool operator !=(NamedBindSource<T>? left, NamedBindSource<T>? right)
+    => !(left == right);
 
   public override string ToString() => Name;
 
