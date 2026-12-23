@@ -16,6 +16,7 @@ namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Tabs;
 public sealed class UiPageNode<T> : UiNodeBase, IUiValueNode<T>
   where T : struct, Enum {
   private readonly UiTabPageNode[] _tabs;
+  private readonly TabContainerStateHelper stateHelper;
   private readonly ControlContainerBuilder<TabContainerControlInfo, TabPageControlInfo> containerBuilder;
 
   /// <summary>The ordered tab pages owned by this container.</summary>
@@ -46,17 +47,17 @@ public sealed class UiPageNode<T> : UiNodeBase, IUiValueNode<T>
         "Each enum value must have exactly one tab in index order.");
     }
 
+    // The helper owns the one shared state property used by bindings, controls, and Properties.
+    stateHelper = new TabContainerStateHelper(key, TabContainerNodeKind.TabContainer, _tabs.Length);
+
     BindSource = new NamedBindSource<T>(key, new(props => {
-      var index = ((TabContainerState)props[key]!.Value!).SelectedTabIndex;
-      // Cast to uint so a negative index also fails the bounds check.
-      return (uint)index >= (uint)enumValues.Length
-        ? throw new InvalidOperationException($"Tab container '{key}' selected tab index {index}, which is out of range.")
-        : enumValues[index];
+      var index = stateHelper.GetSelectedTabIndex(props);
+      return enumValues[index];
     }));
 
     containerBuilder = new(
-      // The property collection already contains the state property created by Properties.
-      props => new TabContainerControlInfo((props[key] as TabContainerStateProperty)!),
+      // Bind the control to the property collection's validated state property instance.
+      props => stateHelper.CreateControlInfo(props),
       // Each tab builds its own TabPageControlInfo; only tab pages may be added here.
       props => _tabs.Select(tab => (tab.BuildControl(props) as TabPageControlInfo)!),
       (parent, child) => parent.AddTab(child)
@@ -67,7 +68,7 @@ public sealed class UiPageNode<T> : UiNodeBase, IUiValueNode<T>
   /// Owns all tab descendants' properties plus the shared tab-selection state property.
   /// </summary>
   public override IEnumerable<Property> Properties
-    => _tabs.SelectMany(tab => tab.Properties).Append(new TabContainerStateProperty(Key));
+    => _tabs.SelectMany(tab => tab.Properties).Append(stateHelper.StateProperty);
 
   /// <summary>Builds the tab container and its tab pages.</summary>
   public override ControlInfo BuildControl(PropertyCollection props)
