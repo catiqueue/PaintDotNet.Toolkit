@@ -14,16 +14,64 @@ namespace catiqueue.PaintDotNet.Toolkit.Examples.Extensions;
 /// </summary>
 public static class PixelCameraUtils {
   /// <summary>
-  /// Adds X, Y, zoom, and rotation controls to a container and returns their builders so
-  /// they can be bound later. Rotation is fixed to [0, 360] degrees.
+  /// Adds zero-based X/Y controls, zoom, and rotation controls to a container and returns
+  /// their builders so they can be bound later. Position ranges become [0, xMax] and
+  /// [0, yMax]; position defaults to 0, rotation defaults to 0 degrees, and zoom defaults
+  /// to 1 over the positive range [1, maxZoom].
   /// </summary>
-  public static PixelCameraNodes AddPixelCamera(this UiContainerBuilder parent,
+  public static PixelCameraNodes AddZeroBasedPixelCamera(this UiContainerBuilder parent,
+      int xMax, int yMax, double maxZoom) {
+    ValidatePositiveExtent(xMax, nameof(xMax));
+    ValidatePositiveExtent(yMax, nameof(yMax));
+    return AddPixelCameraControls(
+      parent,
+      new InclusiveRange<int>(0, xMax),
+      new InclusiveRange<int>(0, yMax),
+      CreateZoomRange(maxZoom));
+  }
+
+  /// <summary>
+  /// Adds symmetric X/Y controls, zoom, and rotation controls to a container and returns
+  /// their builders so they can be bound later. Position ranges become [-xMax, xMax] and
+  /// [-yMax, yMax]; position defaults to 0, rotation defaults to 0 degrees, and zoom
+  /// defaults to 1 over the positive range [1, maxZoom].
+  /// </summary>
+  public static PixelCameraNodes AddSymmetricPixelCamera(this UiContainerBuilder parent,
+      int xMax, int yMax, double maxZoom) {
+    ValidatePositiveExtent(xMax, nameof(xMax));
+    ValidatePositiveExtent(yMax, nameof(yMax));
+    return AddPixelCameraControls(
+      parent,
+      new InclusiveRange<int>(-xMax, xMax),
+      new InclusiveRange<int>(-yMax, yMax),
+      CreateZoomRange(maxZoom));
+  }
+
+  /// <summary>
+  /// Adds the shared camera controls with zero position defaults, identity zoom, and zero
+  /// rotation. The caller supplies ranges that already contain those defaults.
+  /// </summary>
+  private static PixelCameraNodes AddPixelCameraControls(UiContainerBuilder parent,
       InclusiveRange<int> xRange, InclusiveRange<int> yRange, InclusiveRange<double> zRange) {
-    var x = parent.Int("CameraX", xRange).Display("Camera X");
-    var y = parent.Int("CameraY", yRange).Display("Camera Y");
-    var zoom = parent.Double("CameraZoom", zRange).Display("Camera zoom");
+    ArgumentNullException.ThrowIfNull(parent);
+    var x = parent.Int("CameraX", 0, xRange).Display("Camera X");
+    var y = parent.Int("CameraY", 0, yRange).Display("Camera Y");
+    var zoom = parent.Double("CameraZoom", 1d, zRange).Display("Camera zoom");
     var rotation = parent.Int("CameraRotation", new InclusiveRange<int>(0, 360)).Display("Camera rotation");
     return new(x, y, zoom, rotation);
+  }
+
+  /// <summary>Rejects non-positive position extents so both range variants stay ordered.</summary>
+  private static void ValidatePositiveExtent(int extent, string parameterName) {
+    if (extent <= 0)
+      throw new ArgumentOutOfRangeException(parameterName, extent, "Camera position extent must be positive.");
+  }
+
+  /// <summary>Creates the positive zoom range [1, maxZoom] used by the camera helpers.</summary>
+  private static InclusiveRange<double> CreateZoomRange(double maxZoom) {
+    if (!double.IsFinite(maxZoom) || maxZoom <= 1d)
+      throw new ArgumentOutOfRangeException(nameof(maxZoom), maxZoom, "Maximum camera zoom must be finite and greater than 1.");
+    return new InclusiveRange<double>(1d, maxZoom);
   }
 
   /// <summary>

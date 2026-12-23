@@ -483,3 +483,6 @@ $RECYCLE.BIN/
 
 # OpenCode project-local skill (kept untracked)
 .opencode/skills/paintdotnet-toolkit/
+
+# Local roadmap notes (kept untracked)
+ROADMAP.md

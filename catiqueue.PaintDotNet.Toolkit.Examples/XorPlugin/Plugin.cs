@@ -36,7 +36,7 @@ public sealed partial class Plugin() : CpuPluginBase<Options>(new Info()) {
     var root = ui.Panel();
 
     // Camera controls come from the reusable example extension.
-    var camera = root.AddPixelCamera(new(0, ushort.MaxValue), new(0, ushort.MaxValue), new(1, 512));
+    var camera = root.AddZeroBasedPixelCamera(ushort.MaxValue, ushort.MaxValue, 512);
 
     // Filter tool selector: one constant tool (Prime) and one configurable tool (Divisible).
     var filter = root.ToolSelect<IFilter>("Filter");
