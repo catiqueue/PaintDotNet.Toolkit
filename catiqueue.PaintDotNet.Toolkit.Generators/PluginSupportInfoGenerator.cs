@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
@@ -8,10 +9,6 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 
-////////////////////////////////////////////////////
-//// THIS SHIT IS FULLY AI WRITTEN I DON'T CARE ////
-////////////////////////////////////////////////////
-
 namespace catiqueue.PaintDotNet.Toolkit.Generators
 {
   /// <summary>
@@ -20,15 +17,18 @@ namespace catiqueue.PaintDotNet.Toolkit.Generators
   /// the plugin's support-info provider without requiring each plugin to declare it manually.
   /// </summary>
   /// <remarks>
-  /// The generator is incremental: it finds candidate partial classes syntactically, resolves
-  /// their symbols, keeps only classes deriving from CpuPluginBase (generic or non-generic),
-  /// and emits one attribute-carrying partial declaration per missing attribute.
+  /// Supported shapes are top-level partial classes deriving directly from
+  /// <c>CpuPluginBase&lt;TOptions&gt;</c> or <c>CpuPluginBase&lt;TOptions, TPixel&gt;</c>,
+  /// or indirectly through an intermediate base class. Generic plugins are supported with
+  /// their type-parameter constraints preserved. Classes that already declare the attribute
+  /// are skipped. Nested plugin classes are skipped with diagnostic <c>PDTGEN001</c> because
+  /// a generated namespace-level partial declaration cannot merge with a nested type.
   /// </remarks>
   [Generator(LanguageNames.CSharp)]
   public sealed class PluginSupportInfoGenerator : IIncrementalGenerator
   {
       // Configuration Constants
-      /// <summary>Simple name used both for quick syntax filtering and metadata lookup.</summary>
+      /// <summary>Simple name used for metadata lookup.</summary>
       private const string PluginBaseClassName = "CpuPluginBase";
       /// <summary>Namespace of the toolkit plugin base classes.</summary>
       private const string PluginBaseNamespace = "catiqueue.PaintDotNet.Toolkit.Plugins";
@@ -40,21 +40,20 @@ namespace catiqueue.PaintDotNet.Toolkit.Generators
       private const string AttributeName = "PluginSupportInfoAttribute";
 
       // Full Qualified Names
-      /// <summary>Non-generic plugin base metadata name.</summary>
-      private static readonly string PluginBaseFullName = $"{PluginBaseNamespace}.{PluginBaseClassName}";
       /// <summary>Fully qualified attribute metadata name.</summary>
       private static readonly string AttributeFullName = $"{PaintDotNetNamespace}.{AttributeName}";
 
       // Metadata Names for Generic Types
       /// <summary>
-      /// Metadata names tried in order: non-generic base and arities 1..3. The generator
-      /// checks all of them because the compilation may only reference some arities' metadata.</summary>
+      /// Metadata names tried for the plugin base family: non-generic base and arities 1..3.
+      /// All existing symbols are resolved because the compilation may reference any arity.
+      /// </summary>
       private static readonly string[] PluginBaseMetadataNames = new[]
       {
-          PluginBaseFullName,
-          $"{PluginBaseFullName}`1",
-          $"{PluginBaseFullName}`2",
-          $"{PluginBaseFullName}`3"
+          $"{PluginBaseNamespace}.{PluginBaseClassName}",
+          $"{PluginBaseNamespace}.{PluginBaseClassName}`1",
+          $"{PluginBaseNamespace}.{PluginBaseClassName}`2",
+          $"{PluginBaseNamespace}.{PluginBaseClassName}`3"
       };
 
       // Generated Code Constants
@@ -63,22 +62,35 @@ namespace catiqueue.PaintDotNet.Toolkit.Generators
       private const string GeneratedFileSuffix = ".PluginAttribute.g.cs";
       private const string GlobalPrefix = "global::";
 
+      /// <summary>Format used for constraint types so nullable reference annotations are preserved.</summary>
+      private static readonly SymbolDisplayFormat ConstraintTypeDisplayFormat =
+          SymbolDisplayFormat.FullyQualifiedFormat.WithMiscellaneousOptions(
+              SymbolDisplayFormat.FullyQualifiedFormat.MiscellaneousOptions
+              | SymbolDisplayMiscellaneousOptions.IncludeNullableReferenceTypeModifier);
+
+      /// <summary>Diagnostic reported when a derived plugin class is nested and cannot be extended.</summary>
+      private static readonly DiagnosticDescriptor NestedPluginNotSupported = new(
+          id: "PDTGEN001",
+          title: "Nested plugin classes are not supported",
+          messageFormat: "Plugin class '{0}' is nested inside another type. Move it to namespace scope or apply PluginSupportInfoAttribute manually.",
+          category: "PluginSupportInfoGenerator",
+          defaultSeverity: DiagnosticSeverity.Warning,
+          isEnabledByDefault: true);
+
       public void Initialize(IncrementalGeneratorInitializationContext context)
       {
-          // Step 1: syntactically find partial classes with base lists, then resolve symbols.
-          var classDeclarations = context.SyntaxProvider
+          // The syntax provider performs the semantic candidate check directly from each
+          // candidate's semantic model, so the pipeline only collects plugin symbols instead
+          // of combining the whole Compilation with all syntax candidates.
+          var pluginClasses = context.SyntaxProvider
               .CreateSyntaxProvider(
-                  predicate: static (s, _) => IsCandidateClass(s),
-                  transform: static (ctx, ct) => GetClassSymbol(ctx, ct))
+                  predicate: static (node, _) => IsCandidateClass(node),
+                  transform: static (ctx, ct) => GetPluginClass(ctx, ct))
               .Where(static c => c is not null)
               .Collect();
 
-          // Step 2: combine the class candidates with the compilation so we can look up
-          // the referenced toolkit base type and Paint.NET attribute type.
-          var compilationAndClasses = context.CompilationProvider.Combine(classDeclarations);
-
-          context.RegisterSourceOutput(compilationAndClasses,
-              static (spc, source) => Execute(source.Left, source.Right, spc));
+          context.RegisterSourceOutput(pluginClasses,
+              static (spc, classes) => Execute(classes, spc));
       }
 
       /// <summary>
@@ -93,41 +105,46 @@ namespace catiqueue.PaintDotNet.Toolkit.Generators
       }
 
       /// <summary>
-      /// Resolves a candidate class to a symbol. The base-list text is checked first as a
-      /// fast prefilter so most unrelated classes are skipped without semantic work.
+      /// Resolves a candidate declaration and performs semantic checks for plugin derivation
+      /// and an existing hand-written support-info attribute.
       /// </summary>
-      private static INamedTypeSymbol? GetClassSymbol(GeneratorSyntaxContext context, CancellationToken ct)
+      private static INamedTypeSymbol? GetPluginClass(GeneratorSyntaxContext context, CancellationToken ct)
       {
           if (context.Node is not ClassDeclarationSyntax classDeclaration)
               return null;
 
-          if (classDeclaration.BaseList?.Types.Any(t =>
-              t.Type.ToString().Contains(PluginBaseClassName)) != true)
+          var semanticModel = context.SemanticModel;
+          if (semanticModel.GetDeclaredSymbol(classDeclaration, ct) is not INamedTypeSymbol classSymbol)
               return null;
 
-          var semanticModel = context.SemanticModel;
-          return semanticModel.GetDeclaredSymbol(classDeclaration, ct) as INamedTypeSymbol;
+          var compilation = semanticModel.Compilation;
+          var pluginBaseTypes = GetPluginBaseTypes(compilation);
+          if (pluginBaseTypes.IsDefaultOrEmpty)
+              return null;
+
+          if (!DerivesFromPluginBase(classSymbol, pluginBaseTypes))
+              return null;
+
+          var attributeType = compilation.GetTypeByMetadataName(AttributeFullName);
+          if (attributeType is null || HasPluginAttribute(classSymbol, attributeType))
+              return null;
+
+          return classSymbol;
       }
 
       /// <summary>
-      /// Per-compilation driver: finds the actual base/attribute symbols in metadata, then
-      /// emits attribute partials for each unique derived plugin class that lacks the attribute.
+      /// Per-compilation driver: deduplicates candidate symbols, reports unsupported nested
+      /// plugins, and emits attribute partials for each supported class.
       /// </summary>
-      private static void Execute(Compilation compilation,
+      private static void Execute(
           ImmutableArray<INamedTypeSymbol?> classes,
           SourceProductionContext context)
       {
           if (classes.IsDefaultOrEmpty)
               return;
 
-          var pluginBaseType = FindPluginBaseType(compilation);
-          var attributeType = compilation.GetTypeByMetadataName(AttributeFullName);
-
-          // If either type is not referenced, this compilation cannot contain relevant plugins.
-          if (pluginBaseType is null || attributeType is null)
-              return;
-
-          var processedTypes = new HashSet<string>();
+          var processedTypes = new HashSet<string>(StringComparer.Ordinal);
+          var usedHintNames = new HashSet<string>(StringComparer.Ordinal);
 
           foreach (var classSymbol in classes)
           {
@@ -135,53 +152,58 @@ namespace catiqueue.PaintDotNet.Toolkit.Generators
                   continue;
 
               // Guard against emitting the same class twice if it has multiple declarations.
-              var fullyQualifiedName = classSymbol.ToDisplayString();
-
+              var fullyQualifiedName = classSymbol.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
               if (!processedTypes.Add(fullyQualifiedName))
                   continue;
 
-              if (!DerivesFromGenericPluginBase(classSymbol, pluginBaseType))
+              // A namespace-level partial declaration cannot merge with a nested type.
+              if (classSymbol.ContainingType is not null)
+              {
+                  context.ReportDiagnostic(Diagnostic.Create(
+                      NestedPluginNotSupported,
+                      classSymbol.Locations.FirstOrDefault() ?? Location.None,
+                      classSymbol.ToDisplayString()));
                   continue;
-
-              // Respect a hand-written attribute instead of generating a duplicate.
-              if (HasPluginAttribute(classSymbol, attributeType))
-                  continue;
+              }
 
               var (source, hintName) = GenerateAttributeClass(classSymbol);
-
+              hintName = MakeUniqueHintName(hintName, usedHintNames);
               context.AddSource(hintName, SourceText.From(source, Encoding.UTF8));
           }
       }
 
-      /// <summary>Finds whichever metadata name for the toolkit plugin base exists in the compilation.</summary>
-      private static INamedTypeSymbol? FindPluginBaseType(Compilation compilation)
+      /// <summary>Resolves all plugin base arity symbols that exist in the compilation.</summary>
+      private static ImmutableArray<INamedTypeSymbol> GetPluginBaseTypes(Compilation compilation)
       {
+          var builder = ImmutableArray.CreateBuilder<INamedTypeSymbol>();
           foreach (var metadataName in PluginBaseMetadataNames)
           {
               var type = compilation.GetTypeByMetadataName(metadataName);
               if (type is not null)
-                  return type;
+                  builder.Add(type);
           }
 
-          return null;
+          return builder.ToImmutable();
       }
 
       /// <summary>
-      /// Walks the base-type chain and compares each generic type's original definition
-      /// against the resolved plugin base symbol, so derived plugins at any depth match.
+      /// Walks the base-type chain and compares each base type's original definition against
+      /// every resolved plugin base symbol, so direct and intermediate-base plugins match at
+      /// any arity.
       /// </summary>
-      private static bool DerivesFromGenericPluginBase(INamedTypeSymbol classSymbol, INamedTypeSymbol pluginBaseType)
+      private static bool DerivesFromPluginBase(
+          INamedTypeSymbol classSymbol,
+          ImmutableArray<INamedTypeSymbol> pluginBaseTypes)
       {
           var baseType = classSymbol.BaseType;
-
           while (baseType is not null)
           {
-              var baseTypeDefinition = baseType.IsGenericType
-                  ? baseType.OriginalDefinition
-                  : baseType;
-
-              if (SymbolEqualityComparer.Default.Equals(baseTypeDefinition, pluginBaseType))
-                  return true;
+              var definition = baseType.OriginalDefinition;
+              foreach (var pluginBaseType in pluginBaseTypes)
+              {
+                  if (SymbolEqualityComparer.Default.Equals(definition, pluginBaseType))
+                      return true;
+              }
 
               baseType = baseType.BaseType;
           }
@@ -207,8 +229,7 @@ namespace catiqueue.PaintDotNet.Toolkit.Generators
           var className = classSymbol.Name;
           var typeParameters = GetTypeParameters(classSymbol);
           var constraints = GetTypeConstraints(classSymbol);
-
-          var hintName = $"{classSymbol.ToDisplayString()}{GeneratedFileSuffix}";
+          var hintName = GetHintName(classSymbol);
 
           var sb = new StringBuilder();
           sb.AppendLine(GeneratedFileHeader);
@@ -245,6 +266,38 @@ namespace catiqueue.PaintDotNet.Toolkit.Generators
           return $"{className}<{commas}>";
       }
 
+      /// <summary>Builds a stable, sanitized hint name from the class's fully qualified name.</summary>
+      private static string GetHintName(INamedTypeSymbol classSymbol)
+      {
+          var displayName = classSymbol.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+          var builder = new StringBuilder(displayName.Length + GeneratedFileSuffix.Length);
+          foreach (var ch in displayName)
+          {
+              if (char.IsLetterOrDigit(ch) || ch == '.' || ch == '_')
+                  builder.Append(ch);
+              else
+                  builder.Append('_');
+          }
+
+          builder.Append(GeneratedFileSuffix);
+          return builder.ToString();
+      }
+
+      /// <summary>Ensures a hint name is unique by appending a numeric suffix on collision.</summary>
+      private static string MakeUniqueHintName(string baseName, HashSet<string> usedHintNames)
+      {
+          if (usedHintNames.Add(baseName))
+              return baseName;
+
+          var stem = baseName.Substring(0, baseName.Length - GeneratedFileSuffix.Length);
+          for (var index = 2; ; index++)
+          {
+              var candidate = $"{stem}_{index}{GeneratedFileSuffix}";
+              if (usedHintNames.Add(candidate))
+                  return candidate;
+          }
+      }
+
       /// <summary>Maps the symbol's accessibility to C# source keywords for the partial declaration.</summary>
       private static string GetAccessibility(INamedTypeSymbol classSymbol)
       {
@@ -271,7 +324,9 @@ namespace catiqueue.PaintDotNet.Toolkit.Generators
 
       /// <summary>
       /// Rebuilds generic constraints for the generated partial declaration so it matches
-      /// the original class and can legally extend it.
+      /// the original class and can legally extend it. Emits only one primary constraint
+      /// (unmanaged/struct/class/notnull), preserves constraint types and nullable
+      /// annotations, omits new() for value types, and preserves allows-ref-struct.
       /// </summary>
       private static string GetTypeConstraints(INamedTypeSymbol classSymbol)
       {
@@ -283,28 +338,35 @@ namespace catiqueue.PaintDotNet.Toolkit.Generators
           foreach (var typeParam in classSymbol.TypeParameters)
           {
               var constraintParts = new List<string>();
+              var isValueType = typeParam.HasValueTypeConstraint || typeParam.HasUnmanagedTypeConstraint;
 
-              if (typeParam.HasReferenceTypeConstraint)
-                  constraintParts.Add("class");
-              if (typeParam.HasValueTypeConstraint)
-                  constraintParts.Add("struct");
               if (typeParam.HasUnmanagedTypeConstraint)
                   constraintParts.Add("unmanaged");
+              else if (typeParam.HasValueTypeConstraint)
+                  constraintParts.Add("struct");
+              else if (typeParam.HasReferenceTypeConstraint)
+                  constraintParts.Add(
+                      typeParam.ReferenceTypeConstraintNullableAnnotation == NullableAnnotation.Annotated
+                          ? "class?"
+                          : "class");
 
-              var constraintTypes = typeParam.ConstraintTypes
-                  .Select(t => t.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat));
-              constraintParts.AddRange(constraintTypes);
+              if (typeParam.HasNotNullConstraint)
+                  constraintParts.Add("notnull");
 
-              if (typeParam.HasConstructorConstraint)
+              foreach (var constraintType in typeParam.ConstraintTypes)
+                  constraintParts.Add(constraintType.ToDisplayString(ConstraintTypeDisplayFormat));
+
+              if (typeParam.HasConstructorConstraint && !isValueType)
                   constraintParts.Add("new()");
 
-              if (constraintParts.Any())
-              {
+              if (typeParam.AllowsRefLikeType)
+                  constraintParts.Add("allows ref struct");
+
+              if (constraintParts.Count > 0)
                   constraints.Add($"where {typeParam.Name} : {string.Join(", ", constraintParts)}");
-              }
           }
 
-          return constraints.Any() ? $" {string.Join(" ", constraints)}" : string.Empty;
+          return constraints.Count > 0 ? $" {string.Join(" ", constraints)}" : string.Empty;
       }
   }
 }
