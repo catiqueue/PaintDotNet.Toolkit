@@ -32,8 +32,8 @@ public sealed class UiSeedNode : UiIntNode {
   private static void ConfigureButton(PropertyControlInfo control, string? buttonText) {
     if (!Equals(control.ControlType.Value, PropertyControlType.IncrementButton))
       control.ControlType.Value = PropertyControlType.IncrementButton;
-    control.ControlProperties[ControlInfoPropertyNames.DisplayName]!.Value = string.Empty;
+    RequireControlProperty(control, ControlInfoPropertyNames.DisplayName).Value = string.Empty;
     if (buttonText is not null)
-      control.ControlProperties[ControlInfoPropertyNames.ButtonText]!.Value = buttonText;
+      RequireControlProperty(control, ControlInfoPropertyNames.ButtonText).Value = buttonText;
   }
 }

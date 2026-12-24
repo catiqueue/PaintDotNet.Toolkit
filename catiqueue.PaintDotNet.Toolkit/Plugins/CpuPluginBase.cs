@@ -127,13 +127,26 @@ public abstract class CpuPluginBase<TOptions, TPixel> : PropertyBasedBitmapEffec
 
   /// <summary>Configures the dialog's help text and layout properties.</summary>
   protected sealed override void OnCustomizeConfigUIWindowProperties(PropertyCollection props) {
-    props[ControlInfoPropertyNames.WindowHelpContentType]!.Value = WindowHelpContentType.PlainText;
-    props[ControlInfoPropertyNames.WindowHelpContent]!.Value = _info.HelpString ?? string.Format(
+    RequireWindowProperty(props, ControlInfoPropertyNames.WindowHelpContentType).Value = WindowHelpContentType.PlainText;
+    RequireWindowProperty(props, ControlInfoPropertyNames.WindowHelpContent).Value = _info.HelpString ?? string.Format(
         _info.Culture,
         "{0}\n{1} v{2}\n{3}\nAll rights reserved.",
         _info.Copyright, _info.DisplayName, _info.VersionString, _info.Description);
-    props[ControlInfoPropertyNames.WindowShowBottomSeparatorLine]!.Value = false;
-    props[ControlInfoPropertyNames.WindowWidthScale]!.Value = 1.25;
+    RequireWindowProperty(props, ControlInfoPropertyNames.WindowShowBottomSeparatorLine).Value = false;
+    RequireWindowProperty(props, ControlInfoPropertyNames.WindowWidthScale).Value = 1.25;
+  }
+
+  /// <summary>
+  /// Looks up a required window property in the collection and throws a descriptive exception
+  /// naming the missing property instead of dereferencing null.
+  /// </summary>
+  private static Property RequireWindowProperty(PropertyCollection props, ControlInfoPropertyNames name) {
+    ArgumentNullException.ThrowIfNull(props);
+    if (!props.TryGetProperty(name, out var property) || property is null) {
+      throw new InvalidOperationException(
+        $"Window customization requires a '{name}' property in the property collection, but it is missing.");
+    }
+    return property;
   }
 
   /// <summary>Releases the plugin metadata, including its lazily decoded icon image and stream.</summary>

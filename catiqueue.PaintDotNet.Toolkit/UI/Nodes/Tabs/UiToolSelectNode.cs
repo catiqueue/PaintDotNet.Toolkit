@@ -46,9 +46,24 @@ public sealed class UiToolSelectNode<T> : UiNodeBase, IUiValueNode<T> {
     containerBuilder = new(
       // Bind the control to the property collection's validated state property instance.
       props => stateHelper.CreateControlInfo(props),
-      props => _tabs.Select(tab => (tab.BuildControl(props) as TabPageControlInfo)!),
+      props => _tabs.Select(tab => BuildTabControl(tab, props)),
       (parent, child) => parent.AddTab(child)
     );
+  }
+
+  /// <summary>
+  /// Builds a tool tab page control and validates its type before it is added to the selector.
+  /// Throws a descriptive exception naming the offending tab node when the type is wrong.
+  /// </summary>
+  private TabPageControlInfo BuildTabControl(UiTabToolNodeBase<T> tab, PropertyCollection props) {
+    var control = tab.BuildControl(props);
+    if (control is not TabPageControlInfo tabPage) {
+      var actual = control is null ? "null" : $"'{control.GetType().Name}'";
+      throw new InvalidOperationException(
+        $"Tool select '{Key}' tool tab '{tab.Key}' ({tab.GetType().Name}) must build a " +
+        $"{nameof(TabPageControlInfo)} control, but it built {actual}.");
+    }
+    return tabPage;
   }
 
   /// <summary>All tool tabs' properties plus the shared selection state property.</summary>

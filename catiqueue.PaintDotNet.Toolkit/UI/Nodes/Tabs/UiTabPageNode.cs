@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Base;
 using PaintDotNet.IndirectUI;
@@ -23,12 +24,28 @@ public class UiTabPageNode : UiContainerNodeBase {
       controlCustomizer.AddConfig(nameof(DisplayName), control => control.Text = displayName);
     containerBuilder = new(
       props => new TabPageControlInfo(),
-      props => ChildNodes.Select(n => n.BuildControl(props)),
+      props => ChildNodes.Select(child => BuildChildControl(child, props)),
       (parent, child) => parent.AddChildControl(child)
     );
   }
 
   public UiTabPageNode(string key, params IUiNode[] nodes) : this(key, null, nodes) { }
+
+  /// <summary>
+  /// Builds a child control and validates that it is a control type a tab page may contain.
+  /// Rejects null and tab-page controls with a descriptive exception naming the child node.
+  /// </summary>
+  private ControlInfo BuildChildControl(IUiNode child, PropertyCollection props) {
+    var control = child.BuildControl(props);
+    if (control is not (PropertyControlInfo or PanelControlInfo or TabContainerControlInfo)) {
+      var actual = control is null ? "null" : $"'{control.GetType().Name}'";
+      throw new InvalidOperationException(
+        $"Tab page '{Key}' child node '{child.Key}' ({child.GetType().Name}) must build a " +
+        $"{nameof(PropertyControlInfo)}, {nameof(PanelControlInfo)}, or {nameof(TabContainerControlInfo)} control, " +
+        $"but it built {actual}.");
+    }
+    return control;
+  }
 
   /// <summary>Builds the tab page control with its display text and child controls.</summary>
   public override ControlInfo BuildControl(PropertyCollection props)

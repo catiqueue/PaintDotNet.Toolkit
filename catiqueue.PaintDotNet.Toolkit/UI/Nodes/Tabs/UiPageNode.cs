@@ -59,9 +59,24 @@ public sealed class UiPageNode<T> : UiNodeBase, IUiValueNode<T>
       // Bind the control to the property collection's validated state property instance.
       props => stateHelper.CreateControlInfo(props),
       // Each tab builds its own TabPageControlInfo; only tab pages may be added here.
-      props => _tabs.Select(tab => (tab.BuildControl(props) as TabPageControlInfo)!),
+      props => _tabs.Select(tab => BuildTabControl(tab, props)),
       (parent, child) => parent.AddTab(child)
     );
+  }
+
+  /// <summary>
+  /// Builds a tab page control and validates its type before it is added to the tab container.
+  /// Throws a descriptive exception naming the offending tab node when the type is wrong.
+  /// </summary>
+  private TabPageControlInfo BuildTabControl(UiTabPageNode tab, PropertyCollection props) {
+    var control = tab.BuildControl(props);
+    if (control is not TabPageControlInfo tabPage) {
+      var actual = control is null ? "null" : $"'{control.GetType().Name}'";
+      throw new InvalidOperationException(
+        $"Tab container '{Key}' tab node '{tab.Key}' ({tab.GetType().Name}) must build a " +
+        $"{nameof(TabPageControlInfo)} control, but it built {actual}.");
+    }
+    return tabPage;
   }
 
   /// <summary>

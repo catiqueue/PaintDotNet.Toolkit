@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System;
+using System.Linq;
 using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Base;
 using PaintDotNet.IndirectUI;
 using PaintDotNet.PropertySystem;
@@ -15,9 +16,25 @@ public sealed class UiPanelNode : UiContainerNodeBase {
   public UiPanelNode(string key, params IUiNode[] nodes) : base(key, nodes) {
     containerBuilder = new(
       props => new PanelControlInfo(),
-      props => ChildNodes.Select(n => n.BuildControl(props)),
+      props => ChildNodes.Select(child => BuildChildControl(child, props)),
       (panel, child) => panel.AddChildControl(child)
     );
+  }
+
+  /// <summary>
+  /// Builds a child control and validates that it is a control type a panel may contain.
+  /// Rejects null and tab-page controls with a descriptive exception naming the child node.
+  /// </summary>
+  private ControlInfo BuildChildControl(IUiNode child, PropertyCollection props) {
+    var control = child.BuildControl(props);
+    if (control is not (PropertyControlInfo or PanelControlInfo or TabContainerControlInfo)) {
+      var actual = control is null ? "null" : $"'{control.GetType().Name}'";
+      throw new InvalidOperationException(
+        $"Panel '{Key}' child node '{child.Key}' ({child.GetType().Name}) must build a " +
+        $"{nameof(PropertyControlInfo)}, {nameof(PanelControlInfo)}, or {nameof(TabContainerControlInfo)} control, " +
+        $"but it built {actual}.");
+    }
+    return control;
   }
 
   /// <summary>Builds the panel and all descendant controls.</summary>

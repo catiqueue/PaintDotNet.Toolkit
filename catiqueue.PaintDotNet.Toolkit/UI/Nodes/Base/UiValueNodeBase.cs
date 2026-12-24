@@ -26,7 +26,20 @@ public abstract class UiValueNodeBase<T> : UiNodeBase, IUiValueNode<T> {
   /// DisplayName control property; special nodes like the seed button override this.
   /// </summary>
   protected virtual Action<PropertyControlInfo, string> DisplayNameAction
-    => (control, name) => control.ControlProperties[ControlInfoPropertyNames.DisplayName]!.Value = name;
+    => (control, name) => RequireControlProperty(control, ControlInfoPropertyNames.DisplayName).Value = name;
+
+  /// <summary>
+  /// Looks up a required control property on a built Paint.NET control and throws a descriptive
+  /// exception when the control type does not provide that property.
+  /// </summary>
+  protected static Property RequireControlProperty(PropertyControlInfo control, ControlInfoPropertyNames name) {
+    ArgumentNullException.ThrowIfNull(control);
+    if (!control.ControlProperties.TryGetProperty(name, out var property) || property is null) {
+      throw new InvalidOperationException(
+        $"Control for property '{control.Property.Name}' does not provide a '{name}' control property.");
+    }
+    return property;
+  }
 
   /// <summary>
   /// The single Paint.NET property backing this node. Exposed publicly for diagnostics
