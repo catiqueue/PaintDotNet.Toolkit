@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 
 namespace catiqueue.PaintDotNet.Toolkit.Plugins;
 
@@ -8,7 +9,7 @@ namespace catiqueue.PaintDotNet.Toolkit.Plugins;
 /// baseline snapshot or the set of tracked property keys whose canonical values changed.
 /// </summary>
 public sealed class ChangeSet {
-  private readonly HashSet<string> _changedKeys;
+  private readonly ReadOnlySet<string> _changedKeys;
 
   /// <summary>
   /// <see langword="true"/> for the first snapshot after a <see cref="ChangeTracker"/> is created or reset.
@@ -16,7 +17,10 @@ public sealed class ChangeSet {
   /// </summary>
   public bool IsInitial { get; }
 
-  /// <summary>The keys of tracked properties whose values differ from the previous snapshot.</summary>
+  /// <summary>
+  /// A read-only view over a private copy of the keys of tracked properties whose values differ
+  /// from the previous snapshot. Callers cannot mutate the tracker's set through this property.
+  /// </summary>
   public IReadOnlySet<string> ChangedKeys => _changedKeys;
 
   /// <summary>True when at least one tracked property changed since the previous snapshot.</summary>
@@ -24,7 +28,12 @@ public sealed class ChangeSet {
 
   internal ChangeSet(bool isInitial, HashSet<string>? changedKeys = null) {
     IsInitial = isInitial;
-    _changedKeys = changedKeys ?? new HashSet<string>(StringComparer.Ordinal);
+    // Copy the caller's set so later mutations cannot leak into this result, then expose it
+    // only through the read-only set interface.
+    var copy = changedKeys is null
+      ? new HashSet<string>(StringComparer.Ordinal)
+      : new HashSet<string>(changedKeys, StringComparer.Ordinal);
+    _changedKeys = new ReadOnlySet<string>(copy);
   }
 
   /// <summary>Checks whether a specific tracked property key appears in <see cref="ChangedKeys"/>.</summary>
