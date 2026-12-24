@@ -1,0 +1,66 @@
+# AGENTS.md
+
+Project guidance for agents working in `catiqueue.PaintDotNet.Toolkit`. Read this before editing; inspect the live repository state and relevant source files first.
+
+## Workflow and validation
+
+- Check `git status --short --branch` and `git log --oneline -5` before starting.
+- There is no remote configured; do not push or create PRs unless the user asks or adds one.
+- There is no test project. Validate changes with:
+  ```powershell
+  dotnet build PaintDotNet.Toolkit.slnx -c Debug --no-restore
+  dotnet build PaintDotNet.Toolkit.slnx -c Release --no-restore
+  ```
+  Both must finish with **0 warnings and 0 errors**. Release runs ILRepack for the example output.
+- Prefer constructor/build-time fail-fast validation. Use temporary harnesses outside the repository when behavior checks are needed.
+- Preserve unrelated user work and untracked files.
+- `.opencode/` is local/untracked; do not commit it unless asked. `ROADMAP.md` is gitignored: after a roadmap branch merges, keep its header and replace the details beneath it with `completed.`; while unmerged, preserve the details.
+
+## Git conventions
+
+- Main integration branch: `main`. Feature branches use the `ai/` prefix.
+- Do not commit or merge without explicit user direction.
+- Use the AI identity per commit without changing global Git config:
+  ```powershell
+  git -c user.name="OpenCode Agent" -c user.email="agent@opencode.local" commit -m "..."
+  ```
+- Default integration is a merge into `main`; use fast-forward when possible. Rebase only local/unshared branches if `main` advanced. Never force-push or rewrite shared history.
+
+## Architecture invariants
+
+- **UI nodes** are pure immutable, construct-only data with validation. All data arrives through constructors; nodes expose only `Key`, `Properties`, `BuildControl(PropertyCollection)`, and (for value nodes) `BindSource`. No mutation APIs, naming inference, builder bookkeeping, or live UI behavior. No `IUiDisplayable`; display labels are applied through `ControlCustomizer`.
+- **Builders** own all mutable construction state and are the only naming authority. They register keys in `UiBuildContext`, materialize nodes once via `BuildNode()`, and throw on mutation after build. Root creation is only through `UiBuilder.Panel` / `Tabset<TEnum>` / `ToolSelect<TResult>`; only one root is allowed. `UiContainerBuilder` intentionally has no `Panel(...)` (root-only). Add methods return handles; no `Up()` navigation or `out` parameters.
+- **Keys** are dot-separated path segments from the root (default `Root`). Implicit child segments are sequential child positions (`Parent.0`, `Parent.1`, ...); explicit local keys are appended and must be non-empty and dot-free. Full keys must be unique. Display names are never keys or property names.
+- Keep builders options-agnostic; keep model, binding, and change tracking separate from UI construction.
+- No callback/event framework; only the single `OnRegenerationRequired` hook on `CpuPluginBase`. No GPU rendering classes unless explicitly requested.
+- **One top-level type per file.** Group related concepts in shared directories; keep namespaces/API stable when moving files. Promote nested public types to files; widen helpers only as needed (`internal`) and document why.
+- Prefer enums over strings for predefined value sets. Validate invalid input early.
+- **Comment everything:** XML docs on public types/members and concise comments for non-obvious mechanics/invariants. Keep comments accurate.
+- Preserve existing file encoding and line endings; the repository mixes UTF-8 BOM, LF, and CRLF. When splitting a file, match the source style.
+
+## UI details
+
+- `UiValueNodeBase<T>` owns one property keyed by the node key; its bind source is named by that key. `BuildControl` validates `props` and property existence/type with descriptive `InvalidOperationException` messages instead of null-forgiving lookups.
+- `BindSource<T>.ForPropertyName` is the canonical validated lookup: check `TryGetProperty` before reading, handle nullable `Property.Value` explicitly (null is valid only for nullable `T`), and report missing/wrong-typed values with descriptive errors naming source, key, expected `typeof(T)`, actual value type, and property type. `NamedBindSource<T>.ForPropertyName` delegates to it. Named wrappers use name-only equality/hash.
+- **Choice lists** must be non-empty; reject null elements/values, null/whitespace display labels, duplicate values (`EqualityComparer<T>.Default`), and duplicate labels (`StringComparer.Ordinal`). `FromValues` rejects null items before `ToString()`; `FromEnum`/`FromValues` share node validation.
+- **Enum-backed UI** requires non-empty, contiguous zero-based numeric values `0..Count-1` with no duplicate aliases (numeric contiguity, not source syntax). `UiPageNode<TEnum>` requires exactly one tab per enum value. Explicit choice lists/values remain unrestricted.
+- **Tabs/tool selectors** share internal `TabContainerStateHelper`, which owns one cached `TabContainerStateProperty` per node, validates lookup/type and selected-index bounds with `InvalidOperationException`, and uses the `TabContainerNodeKind` enum for diagnostics. `PropertyCollection` clones properties, so `BuildControl` must use the collection's own cloned state property.
+- **Tool tabs:** source-backed `ToolTabBuilder`/`UiTabToolNode` has children and requires a source; constant `ConstantToolBuilder`/`UiConstantTabToolNode` has no children. Keep them separate.
+- **Color:** `UiColorwheelNode` uses `ManagedColor`/`ManagedColorProperty`, not `ColorBgra32`. `ManagedColor` is a color plus `IColorContext`; convert at boundaries with `GetSrgb()`/`GetBgra32(...)`. Examples create colors with `ManagedColor.Create(...)`; `NoiseGenerator` remains a raw `ColorBgra32` generator.
+- **Seed control:** `UiSeedNode` must switch `ControlType` to `IncrementButton` before clearing `DisplayName` and setting `ButtonText` because Paint.NET replaces the `ControlProperties` bag when control type changes.
+
+## Model, bindings, change tracking, rendering
+
+- Keep binding core types small: `INamedBindSource`/`IBindSourceProvider`, `BindSource<T>`, `NamedBindSource<T>`, `IBinder`/`Binder`, `BindTarget`/`NamedBindTarget`, `BindingExtensions` (`BindTo`/`BindFrom`/`Map`), and `ClassPropertySelector`.
+- `PluginModelBuilder<TOptions>` requires `IPluginOptions<TOptions>`, `ICloneable`, and `new()`; it accepts either a `UiBuilder` or a raw root node. Generated arity overloads provide `BindDerived` for 1..5 sources; keep semantic types hand-written.
+- `CompiledUi` validates the materialized tree, collects properties, and rejects duplicate names. `BindingTable` applies binders in order.
+- `ChangeTracker` snapshots canonical post-coercion `Property.Value` values and compares by key; missing keys throw `InvalidOperationException`. First update after creation/`Reset()` returns `IsInitial = true` with no changes; `Reset()` clears the baseline. `ChangeSet.ChangedKeys` is a read-only copy; `HasChanges`/`Contains` report changes. The tracker uses a typed `[Union]` `Snapshot` provider (`IUnion`, `TryGetValue`/`HasValue`; compiler-required `Value` is unused on the hot path) with box-free patterns for `int`/`double`/`bool` and `EqualityComparer<object?>.Default` semantics for other values, preserving records, `ManagedColor`, NaN, signed zero, and null behavior.
+- `PluginModel.Apply` runs bindings first, then change tracking. `CpuPluginBase.OnSetToken` ignores null tokens and calls `OnRegenerationRequired(_options.CloneT())` when `IsInitial || HasChanges`; hooks and rendering receive cloned options.
+- **CPU rendering:** `CpuPluginBase<TOptions>` uses `ColorBgra32`; generic `CpuPluginBase<TOptions, TPixel>` derives the output pixel format from `TPixel` (do not hard-code it). `OnRender` locks source/destination and uses `CpuRenderingContext<TPixel>`; `OnPixelRender` runs per pixel with cancellation; `RegionPtrWrapper<T>` handles region-local coordinates and bounds.
+
+## Generators, math, examples
+
+- `ArityGenerator` has a single `MaxArity = 5` knob and emits only for the toolkit assembly. Generated members are mechanical overloads/factories (`BindSourceGroup.FromProviders`, tuple `Map`, `UiTabToolNode.From`, `ToolTabBuilder.Value`, `PluginModelBuilder.BindDerived`); semantic concepts stay hand-written.
+- `PluginSupportInfoGenerator` finds partial classes deriving from `CpuPluginBase` (direct/intermediate/generic arities 1..3), skips existing attributes and nested types (diagnostic `PDTGEN001`), preserves accessibility/constraints/nullability, and emits unique sanitized hint names.
+- **Math:** `Vector2<T>`, `Size<T>`, `Bounds<T>`; `InclusiveRange<T>` is a closed interval supporting descending ranges, rejecting equal endpoints/NaN, with overflow-safe midpoint; `DegreeAngle`/`Radian` are validated; `PixelCamera` validates finite position/viewport and zoom `> 0.5f`; `MathHelpers` provides `Scale`, `ScaleClamped`, `SafeDivide`, `Round` (halves away from zero, checked), `Precision`, `Array2DAccessTo1D`, and `IsPrime`. `Bounds<T>` is a `readonly record struct` captured to avoid hot-path copies.
+- **Examples:** XorPlugin demonstrates the builder path, tool selectors, camera helpers, and `ManagedColor`; NoiseGeneratorPlugin demonstrates raw nodes/direct constructors and a raw `ColorBgra32` generator; PaintDotGenPlugin demonstrates expression generation with a camera/document-size binding, per-channel seeded factory, finite/sanitized expression ranges, tile-safe sampler built from `DynamicDocumentSize` and camera, and opaque color output. Camera helpers add zero-based `[0, max]` or symmetric `[-max, max]` position ranges with rotation `0` and zoom `[1, max]`.
