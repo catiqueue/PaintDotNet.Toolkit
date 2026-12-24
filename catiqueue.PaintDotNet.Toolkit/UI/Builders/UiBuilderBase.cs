@@ -10,6 +10,21 @@ namespace catiqueue.PaintDotNet.Toolkit.UI.Builders;
 /// keys, display names, children, and sources while building, then produce an immutable
 /// <see cref="IUiNode"/> exactly once through <see cref="BuildNode"/>.
 /// </summary>
+/// <remarks>
+/// <para>
+/// Keys become Paint.NET property names and therefore define the configuration
+/// token/serialization schema of the effect. Renaming a key, adding a sibling before an
+/// implicit child, or reordering controls can invalidate saved settings or tokens. Give
+/// every custom user-visible control a stable explicit local key (for example,
+/// <c>root.Int("Seed", ...)</c>) instead of relying on positional implicit keys.
+/// </para>
+/// <para>
+/// Implicit child keys use the child's zero-based position among all children of the same
+/// parent, including siblings that were given explicit keys. An explicit-key sibling still
+/// consumes its position: after <c>root.Int("Seed", ...)</c> at position 0, the next
+/// implicit child is keyed <c>Root.1</c>, not <c>Root.0</c>.
+/// </para>
+/// </remarks>
 public abstract class UiBuilderBase {
   private readonly UiBuildContext _context;
   private int _childCount;
@@ -27,9 +42,12 @@ public abstract class UiBuilderBase {
   }
 
   /// <summary>
-  /// Allocates a child key. Without an explicit local key, the child index (0, 1, 2...)
-  /// is appended to the parent key. With one, the validated local key is appended instead.
-  /// The allocated key is registered globally to catch duplicates.
+  /// Allocates a child key. Without an explicit local key, the child's zero-based position
+  /// among all children of this builder (including siblings with explicit keys) is appended
+  /// to the parent key. With one, the validated local key is appended instead. Every call
+  /// advances the position counter, so an explicit-key sibling still consumes its position
+  /// and later implicit siblings skip that index. The allocated key is registered globally
+  /// to catch duplicates.
   /// </summary>
   protected string AllocateChildKey(string? localKey) {
     ThrowIfBuilt();
@@ -59,10 +77,42 @@ public abstract class UiBuilderBase {
       throw new InvalidOperationException($"UI builder '{Key}' has already been materialized.");
   }
 
-  /// <summary>Validates a full node key (non-empty, non-whitespace).</summary>
+  /// <summary>
+  /// Validates a full node key shared by builders and raw nodes. A full key is a
+  /// dot-separated path whose segments must be non-empty, non-whitespace, and dot-free;
+  /// leading, trailing, repeated, or whitespace-only segments are rejected.
+  /// </summary>
   internal static string ValidateKey(string key) {
     if (string.IsNullOrWhiteSpace(key))
       throw new ArgumentException("A UI node key cannot be null, empty, or whitespace.", nameof(key));
+
+    var segmentStart = 0;
+    while (segmentStart <= key.Length) {
+      var dotIndex = key.IndexOf('.', segmentStart);
+      var segmentEnd = dotIndex < 0 ? key.Length : dotIndex;
+      if (segmentEnd == segmentStart)
+        throw new ArgumentException($"A UI node key cannot contain empty segments: '{key}'.", nameof(key));
+
+      var segment = key[segmentStart..segmentEnd];
+      if (string.IsNullOrWhiteSpace(segment))
+        throw new ArgumentException($"A UI node key cannot contain whitespace-only segments: '{key}'.", nameof(key));
+
+      if (dotIndex < 0)
+        break;
+      segmentStart = dotIndex + 1;
+    }
+    return key;
+  }
+
+  /// <summary>
+  /// Validates a root key. The root is a single path segment, so it follows the same
+  /// dot-free rule as a local key: non-null, non-whitespace, and no dots.
+  /// </summary>
+  internal static string ValidateRootKey(string key) {
+    if (string.IsNullOrWhiteSpace(key))
+      throw new ArgumentException("A root key cannot be null, empty, or whitespace.", nameof(key));
+    if (key.Contains('.'))
+      throw new ArgumentException($"A root key cannot contain '.': '{key}'.", nameof(key));
     return key;
   }
 
@@ -70,10 +120,11 @@ public abstract class UiBuilderBase {
   /// A local key contributes one path segment, so it must be non-empty and cannot itself
   /// contain dots (which would create ambiguous key paths).
   /// </summary>
-  private static void ValidateLocalKey(string localKey) {
+  internal static string ValidateLocalKey(string localKey) {
     if (string.IsNullOrWhiteSpace(localKey))
       throw new ArgumentException("A local key cannot be null, empty, or whitespace.", nameof(localKey));
     if (localKey.Contains('.'))
       throw new ArgumentException($"A local key cannot contain '.': '{localKey}'.", nameof(localKey));
+    return localKey;
   }
 }

@@ -8,14 +8,31 @@ namespace catiqueue.PaintDotNet.Toolkit.UI.Builders;
 /// Entry point for building a UI tree. It creates the single root builder (panel, tab set,
 /// or tool selector) and exposes the materialized root node once the builder is complete.
 /// </summary>
+/// <remarks>
+/// <para>
+/// Keys become Paint.NET property names and therefore define the configuration
+/// token/serialization schema of the effect. Give every custom user-visible control a
+/// stable explicit local key rather than relying on implicit positional segments, whose
+/// numeric suffixes count all siblings (including explicit-key siblings) and shift when
+/// controls are added, removed, or reordered.
+/// </para>
+/// <para>
+/// The root key follows the same dot-free rule as a local key, so it must be non-empty,
+/// non-whitespace, and cannot contain <c>.</c>.
+/// </para>
+/// </remarks>
 public sealed class UiBuilder {
   private readonly UiBuildContext _context = new();
   private UiBuilderBase? _rootBuilder;
 
   /// <summary>Creates a panel as the root node. Panels are only allowed at the root.</summary>
+  /// <param name="key">
+  /// The root key. It must be non-empty, non-whitespace, and dot-free, matching the local-key
+  /// rule. Use a stable root key because it prefixes every property name.
+  /// </param>
   public PanelBuilder Panel(string key = "Root") {
     EnsureRootNotCreated();
-    UiBuilderBase.ValidateKey(key);
+    UiBuilderBase.ValidateRootKey(key);
     _context.Register(key);
     var builder = new PanelBuilder(_context, key);
     _rootBuilder = builder;
@@ -23,9 +40,13 @@ public sealed class UiBuilder {
   }
 
   /// <summary>Creates an enum-valued tab set as the root node.</summary>
+  /// <param name="key">
+  /// The root key. It must be non-empty, non-whitespace, and dot-free, matching the local-key
+  /// rule. Use a stable root key because it prefixes every property name.
+  /// </param>
   public TabsetBuilder<TEnum> Tabset<TEnum>(string key = "Root") where TEnum : struct, Enum {
     EnsureRootNotCreated();
-    UiBuilderBase.ValidateKey(key);
+    UiBuilderBase.ValidateRootKey(key);
     _context.Register(key);
     var builder = new TabsetBuilder<TEnum>(_context, key);
     _rootBuilder = builder;
@@ -33,9 +54,13 @@ public sealed class UiBuilder {
   }
 
   /// <summary>Creates a tool selector as the root node.</summary>
+  /// <param name="key">
+  /// The root key. It must be non-empty, non-whitespace, and dot-free, matching the local-key
+  /// rule. Use a stable root key because it prefixes every property name.
+  /// </param>
   public ToolSelectBuilder<TResult> ToolSelect<TResult>(string key = "Root") {
     EnsureRootNotCreated();
-    UiBuilderBase.ValidateKey(key);
+    UiBuilderBase.ValidateRootKey(key);
     _context.Register(key);
     var builder = new ToolSelectBuilder<TResult>(_context, key);
     _rootBuilder = builder;

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Linq;
+using catiqueue.PaintDotNet.Toolkit.UI.Builders;
 using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Base;
 using PaintDotNet.IndirectUI;
 using PaintDotNet.PropertySystem;
@@ -13,7 +14,12 @@ namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes;
 public sealed class UiPanelNode : UiContainerNodeBase {
   private readonly ControlContainerBuilder<PanelControlInfo, ControlInfo> containerBuilder;
 
+  /// <summary>
+  /// Creates the root panel. Because panels are root-only, the key follows the dot-free
+  /// root-key rule in addition to the full node-key rules.
+  /// </summary>
   public UiPanelNode(string key, params IUiNode[] nodes) : base(key, nodes) {
+    UiBuilderBase.ValidateRootKey(key);
     containerBuilder = new(
       props => new PanelControlInfo(),
       props => ChildNodes.Select(child => BuildChildControl(child, props)),

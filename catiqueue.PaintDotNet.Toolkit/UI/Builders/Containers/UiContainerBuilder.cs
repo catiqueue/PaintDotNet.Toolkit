@@ -15,12 +15,30 @@ namespace catiqueue.PaintDotNet.Toolkit.UI.Builders;
 /// convenience methods for adding the standard value nodes, each returning a builder for
 /// further configuration (for example, a display name).
 /// </summary>
+/// <remarks>
+/// <para>
+/// Every child key is a path segment appended to this builder's key. The parameterless and
+/// explicit-key overloads share one child-position counter: implicit children use their
+/// zero-based position among all children, and an explicit-key child still consumes that
+/// position. For example, adding <c>Int("Seed", ...)</c> as the first child and then an
+/// implicit child produces <c>Root.Seed</c> followed by <c>Root.1</c>.
+/// </para>
+/// <para>
+/// Keys become Paint.NET property names and therefore affect configuration
+/// token/serialization compatibility. Prefer the explicit local-key overloads for custom
+/// user-visible controls so that adding, removing, or reordering other controls does not
+/// silently change their keys. Local keys must be non-empty, non-whitespace, and dot-free.
+/// </para>
+/// </remarks>
 public abstract class UiContainerBuilder : UiBuilderBase {
   private readonly List<UiBuilderBase> _children = new();
 
   internal UiContainerBuilder(UiBuildContext context, string key) : base(context, key) { }
 
-  /// <summary>Adds a child builder to be materialized with this container.</summary>
+  /// <summary>
+  /// Adds a child builder to be materialized with this container. The child's key must
+  /// already have been allocated through this container's child-position sequence.
+  /// </summary>
   protected void AddChild(UiBuilderBase child) {
     ArgumentNullException.ThrowIfNull(child);
     _children.Add(child);

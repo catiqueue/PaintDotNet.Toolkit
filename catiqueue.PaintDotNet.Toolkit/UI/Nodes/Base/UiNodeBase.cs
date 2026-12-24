@@ -1,5 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
+using catiqueue.PaintDotNet.Toolkit.UI.Builders;
 using PaintDotNet.IndirectUI;
 using PaintDotNet.PropertySystem;
 
@@ -13,10 +13,18 @@ public abstract class UiNodeBase : IUiNode {
   /// <summary>The unique key for this node; also used as the property name for value nodes.</summary>
   public string Key { get; }
 
+  /// <summary>
+  /// Validates and stores the node key using the same full-key rules as builders: a
+  /// dot-separated path of non-empty, non-whitespace, dot-free segments.
+  /// </summary>
+  /// <remarks>
+  /// Keys become Paint.NET property names and therefore affect configuration
+  /// token/serialization compatibility. When constructing raw nodes, give user-visible
+  /// controls stable explicit keys instead of positional segments that shift when the tree
+  /// changes.
+  /// </remarks>
   protected UiNodeBase(string key) {
-    if (string.IsNullOrWhiteSpace(key))
-      throw new ArgumentException("A UI node key cannot be null, empty, or whitespace.", nameof(key));
-    Key = key;
+    Key = UiBuilderBase.ValidateKey(key);
   }
 
   /// <summary>Properties contributed by this node and any children.</summary>

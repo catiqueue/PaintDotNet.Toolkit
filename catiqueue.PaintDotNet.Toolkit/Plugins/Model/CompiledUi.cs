@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using catiqueue.PaintDotNet.Toolkit.UI.Builders;
 using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Base;
 using PaintDotNet.IndirectUI;
 using PaintDotNet.PropertySystem;
@@ -12,6 +13,12 @@ namespace catiqueue.PaintDotNet.Toolkit.Plugins;
 /// properties once, ensures property names are unique, and can recreate fresh property
 /// collections/control trees for each configuration request.
 /// </summary>
+/// <remarks>
+/// Property names are the keys of the contributing nodes and become Paint.NET property
+/// names, so this type validates the root key with the dot-free root rule and every
+/// property name with the full node-key rules before exposing them. Changing keys changes
+/// the token/serialization schema; user-visible controls should use stable explicit keys.
+/// </remarks>
 public sealed class CompiledUi {
   private readonly Property[] _properties;
 
@@ -26,12 +33,14 @@ public sealed class CompiledUi {
 
   public CompiledUi(IUiNode root) {
     ArgumentNullException.ThrowIfNull(root);
+    UiBuilderBase.ValidateRootKey(root.Key);
     Root = root;
     _properties = root.Properties.ToArray();
 
     var names = new List<string>(_properties.Length);
     var seen = new HashSet<string>(StringComparer.Ordinal);
     foreach (var property in _properties) {
+      UiBuilderBase.ValidateKey(property.Name);
       if (!seen.Add(property.Name))
         throw new InvalidOperationException($"Duplicate UI property key '{property.Name}'.");
       names.Add(property.Name);

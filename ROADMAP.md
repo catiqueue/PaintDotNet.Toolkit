@@ -46,16 +46,7 @@ completed.
 ## 2. UI builders, nodes, and model architecture
 
 ### 2.1 Make key allocation and persistence semantics explicit — P1
-- Files: `UI/Builders/UiBuilderBase.cs`, `UI/Builders/UiContainerBuilder.cs`,
-  `UI/Nodes/Base/UiNodeBase.cs`, `Plugins/Model/CompiledUi.cs`.
-- **Decision:** Keep implicit suffixes counting **child position** (current behavior:
-  explicit-key siblings still consume positions); document the rule and add tests.
-- Keys become Paint.NET property names and therefore affect token/serialization compatibility.
-  **Decision:** Add a documented warning/guide that custom user-visible controls should use
-  stable explicit local keys, and add a key-schema snapshot test for the examples (defer an
-  analyzer check unless needed later).
-- **Decision:** Root keys follow the same dot-free rule as local keys (reject dots); validate
-  root and raw-node keys through the same rules.
+completed.
 
 ### 2.2 Validate raw-node UI trees as strictly as builder trees — P1
 - Files: `UI/Nodes/Containers/UiContainerNodeBase.cs`,
