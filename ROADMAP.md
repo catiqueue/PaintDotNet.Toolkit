@@ -85,16 +85,7 @@ completed.
 - Add null checks around `props[key]` dereferences in control builders.
 
 ### 2.4 Improve builder configuration guards and customizer determinism — P1
-- Files: `UI/Builders/Tabs/ToolTabBuilder.cs`, `UI/Nodes/Base/ControlCustomizer.cs`,
-  `UI/Nodes/Base/UiValueNodeBase.cs`.
-- **Decision:** `ToolTabBuilder.ApplySource` throws if a source is already assigned (no
-  last-write-wins).
-- **Decision:** `ControlCustomizer<T>` uses an ordered list of `(key, action)` pairs with
-  replace-by-key semantics so insertion order is a real contract; validate null keys/actions.
-- `UiValueNodeBase.controlCustomizer` is a mutable `protected` field; make it `readonly`/
-  protected property if subclasses do not need to replace the instance.
-- `UiValueNodeBase.DisplayName`/`Default` are exposed but the backing `Property` is protected;
-  **Decision:** expose a public `Property` accessor for diagnostics/tests and document it.
+completed.
 
 ### 2.5 Expose a clear extension point for custom UI nodes/builders — P2
 - Files: `UI/Builders/Containers/UiContainerBuilder.cs`, `UI/Builders/UiBuilderBase.cs`,
