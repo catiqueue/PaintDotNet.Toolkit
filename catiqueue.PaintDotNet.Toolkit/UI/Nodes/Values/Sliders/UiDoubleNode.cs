@@ -18,5 +18,5 @@ public sealed class UiDoubleNode : UiSliderNodeBase<double> {
   public UiDoubleNode(string key, InclusiveRange<double> valueRange, string? displayName = null)
     : this(key, valueRange.Min, valueRange, displayName) { }
 
-  protected override Property Property { get; }
+  public override Property Property { get; }
 }

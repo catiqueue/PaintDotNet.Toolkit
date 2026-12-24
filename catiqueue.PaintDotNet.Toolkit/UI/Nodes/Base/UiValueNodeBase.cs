@@ -19,7 +19,7 @@ public abstract class UiValueNodeBase<T> : UiNodeBase, IUiValueNode<T> {
   public string? DisplayName { get; }
 
   /// <summary>Control configuration actions applied when the control is built.</summary>
-  protected ControlCustomizer<PropertyControlInfo> controlCustomizer = new();
+  protected readonly ControlCustomizer<PropertyControlInfo> controlCustomizer = new();
 
   /// <summary>
   /// How a display name is applied to this node's control. Most controls use the standard
@@ -28,8 +28,11 @@ public abstract class UiValueNodeBase<T> : UiNodeBase, IUiValueNode<T> {
   protected virtual Action<PropertyControlInfo, string> DisplayNameAction
     => (control, name) => control.ControlProperties[ControlInfoPropertyNames.DisplayName]!.Value = name;
 
-  /// <summary>The single Paint.NET property backing this node.</summary>
-  protected abstract Property Property { get; }
+  /// <summary>
+  /// The single Paint.NET property backing this node. Exposed publicly for diagnostics
+  /// and tests; node construction still owns the property shape.
+  /// </summary>
+  public abstract Property Property { get; }
 
   /// <summary>A value node contributes exactly its backing property.</summary>
   public override IEnumerable<Property> Properties => [Property];

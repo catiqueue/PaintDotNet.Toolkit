@@ -13,7 +13,8 @@ public sealed class UiSeedNode : UiIntNode {
   public UiSeedNode(string key, string? displayName = null)
     : base(key, 0, new(int.MinValue, int.MaxValue), displayName) {
     // Replace the normal numeric control with an increment button. This customization
-    // runs before DisplayNameAction, which then writes the label into the button bag.
+    // runs after DisplayNameAction; the display-name action handles labeled buttons itself,
+    // while this config ensures unlabeled seed buttons still become increment buttons.
     controlCustomizer.AddConfig("ButtonDisplay", control => ConfigureButton(control, null));
   }
 

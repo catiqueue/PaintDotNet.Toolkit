@@ -40,9 +40,16 @@ public sealed partial class ToolTabBuilder<TResult> : UiContainerBuilder, IBindS
   /// Stores the source produced by the generated <c>Value(...)</c> overloads. The source is
   /// kept as a provider so it can be resolved lazily when values are read.
   /// </summary>
+  /// <exception cref="InvalidOperationException">
+  /// A value source was already assigned to this tool tab; sources are never overwritten.
+  /// </exception>
   internal ToolTabBuilder<TResult> ApplySource(IBindSourceProvider<TResult> source) {
     ArgumentNullException.ThrowIfNull(source);
     ThrowIfBuilt();
+    if (_source is not null) {
+      throw new InvalidOperationException(
+        $"Tool tab '{Key}' already has a value source. Value(...) can only be called once.");
+    }
     _source = source;
     return this;
   }

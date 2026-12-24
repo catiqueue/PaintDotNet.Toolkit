@@ -15,5 +15,5 @@ public sealed class UiColorwheelNode : UiValueNodeBase<ManagedColor> {
     Property = new ManagedColorProperty(key, defaultValue);
   }
 
-  protected override Property Property { get; }
+  public override Property Property { get; }
 }

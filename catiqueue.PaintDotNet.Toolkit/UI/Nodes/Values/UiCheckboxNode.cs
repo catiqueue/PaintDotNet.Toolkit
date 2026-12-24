@@ -12,5 +12,5 @@ public sealed class UiCheckboxNode : UiValueNodeBase<bool> {
     Property = new BooleanProperty(key, defaultValue);
   }
 
-  protected override Property Property { get; }
+  public override Property Property { get; }
 }

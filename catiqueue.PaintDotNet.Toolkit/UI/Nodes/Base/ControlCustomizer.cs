@@ -10,15 +10,28 @@ namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Base;
 /// and other control-specific adjustments without subclassing every control type.
 /// </summary>
 public sealed class ControlCustomizer<T>() where T : ControlInfo {
-  // Dictionary allows a later config with the same key to replace an earlier one.
-  private readonly Dictionary<string, Action<T>> _actions = new(2);
+  // Ordered (key, action) pairs make insertion order part of the contract while still
+  // letting a later config with the same key replace the action in its original slot.
+  private readonly List<(string Key, Action<T> Action)> _actions = new(2);
 
   /// <summary>Registers (or replaces) a configuration action under a diagnostic key.</summary>
-  public void AddConfig(string key, Action<T> configAction) => _actions[key] = configAction;
+  /// <exception cref="ArgumentNullException"><paramref name="key"/> or <paramref name="configAction"/> is null.</exception>
+  public void AddConfig(string key, Action<T> configAction) {
+    ArgumentNullException.ThrowIfNull(key);
+    ArgumentNullException.ThrowIfNull(configAction);
+    for (var index = 0; index < _actions.Count; index++) {
+      if (string.Equals(_actions[index].Key, key, StringComparison.Ordinal)) {
+        _actions[index] = (key, configAction);
+        return;
+      }
+    }
+    _actions.Add((key, configAction));
+  }
 
   /// <summary>Runs all registered configuration actions in insertion order and returns the control.</summary>
   public T ApplyConfig(T control) {
-    foreach (var action in _actions.Values)
+    ArgumentNullException.ThrowIfNull(control);
+    foreach (var (_, action) in _actions)
       action(control);
     return control;
   }

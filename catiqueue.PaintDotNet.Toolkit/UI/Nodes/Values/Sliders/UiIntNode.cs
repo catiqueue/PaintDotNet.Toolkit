@@ -18,5 +18,5 @@ public class UiIntNode : UiSliderNodeBase<int> {
   public UiIntNode(string key, InclusiveRange<int> valueRange, string? displayName = null)
     : this(key, valueRange.Min, valueRange, displayName) { }
 
-  protected override Property Property { get; }
+  public override Property Property { get; }
 }

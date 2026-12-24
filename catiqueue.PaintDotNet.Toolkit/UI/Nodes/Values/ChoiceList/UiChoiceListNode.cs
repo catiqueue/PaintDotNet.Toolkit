@@ -61,5 +61,5 @@ public sealed class UiChoiceListNode<T> : UiValueNodeBase<T> where T : notnull {
     return materialized;
   }
 
-  protected override Property Property { get; }
+  public override Property Property { get; }
 }
