@@ -55,12 +55,26 @@ public abstract class CpuPluginBase<TOptions, TPixel> : PropertyBasedBitmapEffec
   /// </summary>
   protected abstract PluginModel<TOptions> OnModelCreating();
 
-  // TODO: maybe coming later
   /// <summary>
-  /// Called when the first configuration token is applied, and afterwards whenever a tracked UI property changes.
-  /// Receives a clone so the hook can inspect or retain options without mutating the live render options.
+  /// Called when the first configuration token is applied, and afterwards whenever at least one
+  /// tracked UI property changes. <paramref name="changes"/> lets the plugin decide whether
+  /// regeneration is actually needed; the hook still runs for every changed property, including
+  /// camera-only changes, so unrelated controls changing should not trigger expensive rebuilds.
   /// </summary>
-  protected virtual void OnRegenerationRequired(TOptions opts) { }
+  /// <param name="changes">
+  /// The change set produced by <see cref="PluginModel{TOptions}.Apply"/> for this token. On the
+  /// first token <see cref="ChangeSet.IsInitial"/> is <see langword="true"/> and
+  /// <see cref="ChangeSet.ChangedKeys"/> is empty; afterwards <see cref="ChangeSet.ChangedKeys"/>
+  /// contains the keys of tracked properties whose canonical values changed. Use
+  /// <see cref="ChangeSet.Contains"/> or inspect <see cref="ChangeSet.ChangedKeys"/> to skip work
+  /// when unrelated controls (for example, only camera controls) changed.
+  /// </param>
+  /// <param name="opts">
+  /// A clone of the live options after all bindings ran. The clone is provided so the hook can
+  /// inspect or retain an immutable snapshot without mutating the live render options; the base
+  /// class owns the live options object and repopulates it on the next token.
+  /// </param>
+  protected virtual void OnRegenerationRequired(ChangeSet changes, TOptions opts) { }
 
   /// <summary>
   /// Renders the whole drawing area by invoking <see cref="OnPixelRender"/> for each pixel.
@@ -103,12 +117,17 @@ public abstract class CpuPluginBase<TOptions, TPixel> : PropertyBasedBitmapEffec
   /// Applies a new Paint.NET configuration token. Every UI source is copied into the live
   /// options object, change tracking is updated, and <see cref="OnRegenerationRequired"/> runs
   /// both on the first token (initial baseline) and whenever tracked properties differ.
+  /// A null token is ignored defensively, leaving the current options and change-tracking baseline
+  /// untouched: freshly constructed options still contain defaults, and the first non-null token is
+  /// reported as <see cref="ChangeSet.IsInitial"/>. Paint.NET validates non-null tokens before
+  /// calling this override for configurable effects (this base class always creates configurable
+  /// effects), so null is only possible from a direct or non-configurable caller.
   /// </summary>
   protected sealed override void OnSetToken(PropertyBasedEffectConfigToken? newToken) {
     if (newToken is not { } token) return;
     var changes = _model.Apply(token.Properties, _options);
     if (changes.IsInitial || changes.HasChanges)
-      OnRegenerationRequired(_options.CloneT());
+      OnRegenerationRequired(changes, _options.CloneT());
   }
 
   /// <summary>Tells Paint.NET which pixel format this effect writes.</summary>

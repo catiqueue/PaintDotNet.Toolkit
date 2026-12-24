@@ -108,15 +108,7 @@ completed.
   the tree/refresh approach.
 
 ### 2.7 Clean up `OnRegenerationRequired`/token lifecycle documentation — P2
-- File: `Plugins/CpuPluginBase.cs`.
-- Remove `// TODO: maybe coming later` and document why `OnRegenerationRequired` receives a
-  clone (and that it can be called for every changed property, including camera-only changes).
-- **Decision:** Change the hook signature so `OnRegenerationRequired` receives the `ChangeSet`
-  (or changed keys) directly, allowing plugins to skip expensive work when unrelated controls
-  change; update docs/examples accordingly.
-- Verify and document null-token behavior (`OnSetToken` currently returns early for a null
-  token). If Paint.NET can pass a null token initially/reset, confirm options still reflect
-  defaults and the UI/model baseline is correct; otherwise document the contract.
+completed.
 
 ### 2.8 API consistency cleanup — P2
 - **Decision:** Remove the commented-out `IEquatable<TParams>`/`IEquatable<TSelf>` dead text in
