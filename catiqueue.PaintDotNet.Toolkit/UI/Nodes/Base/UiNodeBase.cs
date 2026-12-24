@@ -19,9 +19,9 @@ public abstract class UiNodeBase : IUiNode {
   /// </summary>
   /// <remarks>
   /// Keys become Paint.NET property names and therefore affect configuration
-  /// token/serialization compatibility. When constructing raw nodes, give user-visible
-  /// controls stable explicit keys instead of positional segments that shift when the tree
-  /// changes.
+  /// token/serialization compatibility. Builders normally allocate keys implicitly from
+  /// the hierarchy; raw node construction requires explicit keys, so callers choose the
+  /// persisted names directly.
   /// </remarks>
   protected UiNodeBase(string key) {
     Key = UiBuilderBase.ValidateKey(key);

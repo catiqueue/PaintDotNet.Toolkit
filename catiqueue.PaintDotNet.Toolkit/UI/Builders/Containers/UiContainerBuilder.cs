@@ -25,9 +25,10 @@ namespace catiqueue.PaintDotNet.Toolkit.UI.Builders;
 /// </para>
 /// <para>
 /// Keys become Paint.NET property names and therefore affect configuration
-/// token/serialization compatibility. Prefer the explicit local-key overloads for custom
-/// user-visible controls so that adding, removing, or reordering other controls does not
-/// silently change their keys. Local keys must be non-empty, non-whitespace, and dot-free.
+/// token/serialization compatibility. Builders normally allocate implicit positional keys;
+/// explicit local-key overloads are optional overrides when a specific key is desired.
+/// Because implicit keys depend on child order, inserting, removing, or reordering controls
+/// can change persisted keys. Local keys must be non-empty, non-whitespace, and dot-free.
 /// </para>
 /// </remarks>
 public abstract class UiContainerBuilder : UiBuilderBase {

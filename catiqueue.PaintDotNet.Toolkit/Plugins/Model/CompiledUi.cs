@@ -16,8 +16,9 @@ namespace catiqueue.PaintDotNet.Toolkit.Plugins;
 /// <remarks>
 /// Property names are the keys of the contributing nodes and become Paint.NET property
 /// names, so this type validates the root key with the dot-free root rule and every
-/// property name with the full node-key rules before exposing them. Changing keys changes
-/// the token/serialization schema; user-visible controls should use stable explicit keys.
+/// property name with the full node-key rules before exposing them. Keys derive from the
+/// tree hierarchy and child order, so changing the tree structure can change the
+/// token/serialization schema.
 /// </remarks>
 public sealed class CompiledUi {
   private readonly Property[] _properties;

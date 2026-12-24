@@ -13,10 +13,11 @@ namespace catiqueue.PaintDotNet.Toolkit.UI.Builders;
 /// <remarks>
 /// <para>
 /// Keys become Paint.NET property names and therefore define the configuration
-/// token/serialization schema of the effect. Renaming a key, adding a sibling before an
-/// implicit child, or reordering controls can invalidate saved settings or tokens. Give
-/// every custom user-visible control a stable explicit local key (for example,
-/// <c>root.Int("Seed", ...)</c>) instead of relying on positional implicit keys.
+/// token/serialization schema of the effect. Builders normally allocate keys implicitly
+/// from the hierarchy and child positions so plugin authors do not need to write keys.
+/// Because implicit keys depend on child order, inserting, removing, or reordering controls
+/// can change the persisted schema. Explicit local keys are optional overrides when a
+/// specific key is desired.
 /// </para>
 /// <para>
 /// Implicit child keys use the child's zero-based position among all children of the same
