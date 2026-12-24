@@ -14,7 +14,7 @@ Project guidance for agents working in `catiqueue.PaintDotNet.Toolkit`. Read thi
   Both must finish with **0 warnings and 0 errors**. Release runs ILRepack for the example output.
 - Prefer constructor/build-time fail-fast validation. Use temporary harnesses outside the repository when behavior checks are needed.
 - Preserve unrelated user work and untracked files.
-- `.opencode/` is local/untracked; do not commit it unless asked. `ROADMAP.md` is gitignored: after a roadmap branch merges, keep its header and replace the details beneath it with `completed.`; while unmerged, preserve the details.
+- `.opencode/` is local/untracked; do not commit it unless asked. `ROADMAP.md` is tracked: after a roadmap branch merges, keep its header and replace the details beneath it with `completed.`; while unmerged, preserve the details.
 
 ## Git conventions
 
