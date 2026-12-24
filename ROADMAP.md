@@ -48,23 +48,8 @@ completed.
 ### 2.1 Make key allocation and persistence semantics explicit — P1
 completed.
 
-### 2.2 Validate raw-node UI trees as strictly as builder trees — P1
-- Files: `UI/Nodes/Containers/UiContainerNodeBase.cs`,
-  `UI/Nodes/Tabs/UiPageNode.cs`, `UI/Nodes/Tabs/UiToolSelectNode.cs`,
-  `Plugins/Model/CompiledUi.cs`.
-- Builder paths register keys in `UiBuildContext` and reject duplicate keys immediately. Raw
-  node construction (`new UiPanelNode(...)`, used by the Noise example) bypasses that
-  validation; `CompiledUi` only rejects duplicate property names, so duplicate non-value node
-  keys (panels/tab pages/tool selects sharing a key) can slip through.
-- **Decision:** Add a reusable node-tree validation pass invoked by `CompiledUi` (not eager
-  constructor validation) that checks:
-  - unique keys across all nodes and tab pages;
-  - non-empty key segments and valid hierarchy/key format;
-  - value node property names equal their node keys;
-  - expected child control types for containers/tab pages/tool tabs.
-- Make `CompiledUi.BuildControl(props)` validate that `props` is compatible (contains every
-  required property, especially tab state properties) and throw a clear exception instead of
-  letting `props[Key]!` fail with null dereferences.
+### 2.2 Validate raw-node UI trees as strictly as builder trees - P1
+completed.
 
 ### 2.3 Validate container child control types at build time - P1
 completed.

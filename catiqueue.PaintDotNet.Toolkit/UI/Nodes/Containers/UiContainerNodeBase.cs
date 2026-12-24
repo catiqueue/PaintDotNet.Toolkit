@@ -10,11 +10,14 @@ namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes;
 /// Base for nodes that contain child nodes. Children are materialized at construction time
 /// so the node tree is immutable, and their properties/controls are aggregated recursively.
 /// </summary>
-public abstract class UiContainerNodeBase : UiNodeBase {
+public abstract class UiContainerNodeBase : UiNodeBase, IUiNodeWithChildren {
   private readonly IUiNode[] _nodes;
 
   /// <summary>The immutable list of child nodes passed to the constructor.</summary>
   protected IReadOnlyList<IUiNode> ChildNodes => _nodes;
+
+  /// <summary>Exposes the direct children to the internal tree validator.</summary>
+  IReadOnlyList<IUiNode> IUiNodeWithChildren.ChildNodes => _nodes;
 
   protected UiContainerNodeBase(string key, IEnumerable<IUiNode>? nodes = null) : base(key) {
     if (nodes is null) {

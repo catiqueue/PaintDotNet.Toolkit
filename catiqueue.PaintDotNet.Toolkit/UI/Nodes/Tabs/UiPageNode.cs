@@ -13,7 +13,7 @@ namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Tabs;
 /// Each tab page is built as a <see cref="TabPageControlInfo"/> inside one shared
 /// <see cref="TabContainerStateProperty"/> keyed by this node's key.
 /// </summary>
-public sealed class UiPageNode<T> : UiNodeBase, IUiValueNode<T>
+public sealed class UiPageNode<T> : UiNodeBase, IUiValueNode<T>, IUiNodeWithChildren
   where T : struct, Enum {
   private readonly UiTabPageNode[] _tabs;
   private readonly TabContainerStateHelper stateHelper;
@@ -21,6 +21,9 @@ public sealed class UiPageNode<T> : UiNodeBase, IUiValueNode<T>
 
   /// <summary>The ordered tab pages owned by this container.</summary>
   public IReadOnlyList<UiTabPageNode> Tabs => _tabs;
+
+  /// <summary>Exposes the tab pages to the internal tree validator.</summary>
+  IReadOnlyList<IUiNode> IUiNodeWithChildren.ChildNodes => _tabs;
 
   /// <summary>
   /// Reads the selected tab index from the tab container property and maps it to the

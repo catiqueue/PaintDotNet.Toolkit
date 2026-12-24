@@ -10,8 +10,8 @@ namespace catiqueue.PaintDotNet.Toolkit.Plugins;
 
 /// <summary>
 /// A validated, materialized UI tree. It freezes the root node, collects all owned
-/// properties once, ensures property names are unique, and can recreate fresh property
-/// collections/control trees for each configuration request.
+/// properties once, ensures node keys and property names are unique and structurally valid,
+/// and can recreate fresh property collections/control trees for each configuration request.
 /// </summary>
 /// <remarks>
 /// Property names are the keys of the contributing nodes and become Paint.NET property
@@ -34,7 +34,7 @@ public sealed class CompiledUi {
 
   public CompiledUi(IUiNode root) {
     ArgumentNullException.ThrowIfNull(root);
-    UiBuilderBase.ValidateRootKey(root.Key);
+    UiNodeTreeValidator.Validate(root);
     Root = root;
     _properties = root.Properties.ToArray();
 
@@ -52,6 +52,25 @@ public sealed class CompiledUi {
   /// <summary>Creates a fresh Paint.NET property collection containing the tree's properties.</summary>
   public PropertyCollection CreatePropertyCollection() => new(_properties);
 
-  /// <summary>Builds a fresh control tree bound to the supplied property collection.</summary>
-  public ControlInfo BuildControl(PropertyCollection properties) => Root.BuildControl(properties);
+  /// <summary>
+  /// Builds a fresh control tree bound to the supplied property collection. Validates that
+  /// the collection contains every required property with a compatible type before building,
+  /// so missing tab-state or value properties fail with a descriptive exception.
+  /// </summary>
+  public ControlInfo BuildControl(PropertyCollection properties) {
+    ArgumentNullException.ThrowIfNull(properties);
+    foreach (var property in _properties) {
+      if (!properties.TryGetProperty(property.Name, out var supplied) || supplied is null) {
+        throw new InvalidOperationException(
+          $"Compiled UI for root '{Root.Key}' requires a '{property.GetType().Name}' property named '{property.Name}', " +
+          "but the property collection does not contain that property.");
+      }
+      if (!property.GetType().IsInstanceOfType(supplied)) {
+        throw new InvalidOperationException(
+          $"Compiled UI for root '{Root.Key}' requires property '{property.Name}' to be a '{property.GetType().Name}', " +
+          $"but the property collection contains '{supplied.GetType().Name}'.");
+      }
+    }
+    return Root.BuildControl(properties);
+  }
 }

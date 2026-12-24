@@ -13,13 +13,16 @@ namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Tabs;
 /// type <typeparamref name="T"/>. The selected tab's bind source determines the value
 /// exposed by this node.
 /// </summary>
-public sealed class UiToolSelectNode<T> : UiNodeBase, IUiValueNode<T> {
+public sealed class UiToolSelectNode<T> : UiNodeBase, IUiValueNode<T>, IUiNodeWithChildren {
   private readonly UiTabToolNodeBase<T>[] _tabs;
   private readonly TabContainerStateHelper stateHelper;
   private readonly ControlContainerBuilder<TabContainerControlInfo, TabPageControlInfo> containerBuilder;
 
   /// <summary>The ordered tool tabs available in this selector.</summary>
   public IReadOnlyList<UiTabToolNodeBase<T>> Tabs => _tabs;
+
+  /// <summary>Exposes the tool tabs to the internal tree validator.</summary>
+  IReadOnlyList<IUiNode> IUiNodeWithChildren.ChildNodes => _tabs;
 
   /// <summary>
   /// Reads the selected tab index, validates it against the tab count, and delegates to
