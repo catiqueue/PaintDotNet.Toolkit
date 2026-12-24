@@ -75,16 +75,10 @@ completed.
   required property, especially tab state properties) and throw a clear exception instead of
   letting `props[Key]!` fail with null dereferences.
 
-### 2.3 Validate container child control types at build time — P1
-- Files: `UI/Nodes/Containers/UiPanelNode.cs`, `UI/Nodes/Tabs/UiTabPageNode.cs`,
-  `UI/Nodes/Tabs/UiPageNode.cs`, `UI/Nodes/Tabs/UiToolSelectNode.cs`.
-- `UiPageNode`/`UiToolSelectNode` cast child `BuildControl` results with `as TabPageControlInfo`
-  followed by `!`; a custom/faulty node produces a null cast and an opaque failure from
-  `AddTab`. `UiPanelNode`/`UiTabPageNode` similarly assume child controls are acceptable. Check
-  the built control type and throw a descriptive exception naming the offending child node/key.
-- Add null checks around `props[key]` dereferences in control builders.
+### 2.3 Validate container child control types at build time - P1
+completed.
 
-### 2.4 Improve builder configuration guards and customizer determinism — P1
+### 2.4 Improve builder configuration guards and customizer determinism - P1
 completed.
 
 ### 2.5 Expose a clear extension point for custom UI nodes/builders — P2
