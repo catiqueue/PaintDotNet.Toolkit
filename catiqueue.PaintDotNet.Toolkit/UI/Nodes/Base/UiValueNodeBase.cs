@@ -45,11 +45,28 @@ public abstract class UiValueNodeBase<T> : UiNodeBase, IUiValueNode<T> {
     DisplayName = displayName;
     if (displayName is not null)
       controlCustomizer.AddConfig(nameof(DisplayName), control => DisplayNameAction(control, displayName));
-    // The property name is the node key, so the bind source reads props[Key] lazily.
-    BindSource = new NamedBindSource<T>(Key, BindSource<T>.ForPropertyName(Key));
+    // The property name is the node key, so the bind source reads that property lazily
+    // and reports lookup/type failures with this node's key as the source name.
+    BindSource = NamedBindSource<T>.ForPropertyName(Key);
   }
 
-  /// <summary>Finds the property control for this node and applies any customizations.</summary>
-  public override ControlInfo BuildControl(PropertyCollection props)
-    => controlCustomizer.ApplyConfig(PropertyControlInfo.CreateFor(props[Key]!));
+  /// <summary>
+  /// Finds the property control for this node and applies any customizations. Missing or
+  /// wrong-typed properties throw a descriptive <see cref="InvalidOperationException"/>
+  /// naming this node, its key, the expected property type, and the actual type.
+  /// </summary>
+  public override ControlInfo BuildControl(PropertyCollection props) {
+    ArgumentNullException.ThrowIfNull(props);
+    if (!props.TryGetProperty(Key, out var property) || property is null) {
+      throw new InvalidOperationException(
+        $"Value node '{Key}' requires a '{Property.GetType().Name}' property named '{Key}', " +
+        "but the property collection does not contain that property.");
+    }
+    if (!Property.GetType().IsInstanceOfType(property)) {
+      throw new InvalidOperationException(
+        $"Value node '{Key}' requires a '{Property.GetType().Name}' property named '{Key}', " +
+        $"but the property collection contains '{property.GetType().Name}'.");
+    }
+    return controlCustomizer.ApplyConfig(PropertyControlInfo.CreateFor(property));
+  }
 }

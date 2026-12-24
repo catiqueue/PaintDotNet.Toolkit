@@ -46,9 +46,13 @@ public sealed class NamedBindSource<T> : IBindSourceProvider<T>, INamedBindSourc
 
   public override string ToString() => Name;
 
-  /// <summary>Convenience factory for a source backed by a single UI property.</summary>
+  /// <summary>
+  /// Convenience factory for a source backed by a single UI property. It delegates to
+  /// <see cref="BindSource{T}.ForPropertyName"/> so both factories share the same lookup and
+  /// diagnostic behavior.
+  /// </summary>
   public static NamedBindSource<T> ForPropertyName(string name)
-    => new(name, new(props => (T)props[name]!.Value!));
+    => new(name, BindSource<T>.ForPropertyName(name));
 
   /// <summary>Allows the source to be passed around as a provider without extra wrapping.</summary>
   INamedBindSource<T> IBindSourceProvider<T>.BindSource => this;
