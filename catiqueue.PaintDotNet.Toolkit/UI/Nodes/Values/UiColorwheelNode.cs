@@ -10,10 +10,12 @@ namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Values;
 /// needed to interpret/convert it, rather than a raw pixel format.
 /// </summary>
 public sealed class UiColorwheelNode : UiValueNodeBase<ManagedColor> {
+  /// <summary>Creates a color-wheel node with its key, default color, and optional display name.</summary>
   public UiColorwheelNode(string key, ManagedColor defaultValue, string? displayName = null)
     : base(key, defaultValue, displayName) {
     Property = new ManagedColorProperty(key, defaultValue);
   }
 
+  /// <inheritdoc />
   public override Property Property { get; }
 }

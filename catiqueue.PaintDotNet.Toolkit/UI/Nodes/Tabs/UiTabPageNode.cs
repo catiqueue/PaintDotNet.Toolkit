@@ -18,6 +18,7 @@ public class UiTabPageNode : UiContainerNodeBase {
   /// <summary>The text shown on this tab page, if any.</summary>
   public string? DisplayName { get; }
 
+  /// <summary>Creates a tab page node with its key, optional display name, and child nodes.</summary>
   public UiTabPageNode(string key, string? displayName, params IUiNode[] nodes) : base(key, nodes) {
     DisplayName = displayName;
     if (displayName is not null)
@@ -29,6 +30,7 @@ public class UiTabPageNode : UiContainerNodeBase {
     );
   }
 
+  /// <summary>Creates an unlabeled tab page node with its key and child nodes.</summary>
   public UiTabPageNode(string key, params IUiNode[] nodes) : this(key, null, nodes) { }
 
   /// <summary>

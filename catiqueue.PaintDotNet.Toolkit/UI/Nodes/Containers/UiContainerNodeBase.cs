@@ -19,6 +19,7 @@ public abstract class UiContainerNodeBase : UiNodeBase, IUiNodeWithChildren {
   /// <summary>Exposes the direct children to the internal tree validator.</summary>
   IReadOnlyList<IUiNode> IUiNodeWithChildren.ChildNodes => _nodes;
 
+  /// <summary>Creates a container node with its key and optional immutable child nodes.</summary>
   protected UiContainerNodeBase(string key, IEnumerable<IUiNode>? nodes = null) : base(key) {
     if (nodes is null) {
       _nodes = [];

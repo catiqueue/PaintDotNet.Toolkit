@@ -9,8 +9,10 @@ namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Tabs;
 /// It can contain any child nodes, including the value nodes that the source reads.
 /// </summary>
 public sealed class UiTabToolNode<TResult> : UiTabToolNodeBase<TResult> {
+  /// <summary>The source-derived bind source exposed by this tool tab.</summary>
   public override INamedBindSource<TResult> BindSource { get; }
 
+  /// <summary>Creates a source-backed tool tab with optional display name, source, and child nodes.</summary>
   public UiTabToolNode(string key, string? displayName, IBindSourceProvider<TResult> source, params IUiNode[] nodes)
     : base(key, displayName, nodes) {
     ArgumentNullException.ThrowIfNull(source);

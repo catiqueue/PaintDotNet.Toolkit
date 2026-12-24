@@ -13,13 +13,13 @@ namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Tabs;
 /// type <typeparamref name="T"/>. The selected tab's bind source determines the value
 /// exposed by this node.
 /// </summary>
-public sealed class UiToolSelectNode<T> : UiNodeBase, IUiValueNode<T>, IUiNodeWithChildren {
-  private readonly UiTabToolNodeBase<T>[] _tabs;
+public sealed class UiToolSelectNode<TResult> : UiNodeBase, IUiValueNode<TResult>, IUiNodeWithChildren {
+  private readonly UiTabToolNodeBase<TResult>[] _tabs;
   private readonly TabContainerStateHelper stateHelper;
   private readonly ControlContainerBuilder<TabContainerControlInfo, TabPageControlInfo> containerBuilder;
 
   /// <summary>The ordered tool tabs available in this selector.</summary>
-  public IReadOnlyList<UiTabToolNodeBase<T>> Tabs => _tabs;
+  public IReadOnlyList<UiTabToolNodeBase<TResult>> Tabs => _tabs;
 
   /// <summary>Exposes the tool tabs to the internal tree validator.</summary>
   IReadOnlyList<IUiNode> IUiNodeWithChildren.ChildNodes => _tabs;
@@ -28,9 +28,10 @@ public sealed class UiToolSelectNode<T> : UiNodeBase, IUiValueNode<T>, IUiNodeWi
   /// Reads the selected tab index, validates it against the tab count, and delegates to
   /// that tab's own bind source to obtain the selected tool's value.
   /// </summary>
-  public INamedBindSource<T> BindSource { get; }
+  public INamedBindSource<TResult> BindSource { get; }
 
-  public UiToolSelectNode(string key, params UiTabToolNodeBase<T>[] tabs) : base(key) {
+  /// <summary>Creates a tool selector with its key and ordered tool tabs.</summary>
+  public UiToolSelectNode(string key, params UiTabToolNodeBase<TResult>[] tabs) : base(key) {
     ArgumentNullException.ThrowIfNull(tabs);
     foreach (var tab in tabs)
       ArgumentNullException.ThrowIfNull(tab);
@@ -41,7 +42,7 @@ public sealed class UiToolSelectNode<T> : UiNodeBase, IUiValueNode<T>, IUiNodeWi
     // The helper owns the one shared state property used by bindings, controls, and Properties.
     stateHelper = new TabContainerStateHelper(key, TabContainerNodeKind.ToolSelect, _tabs.Length);
 
-    BindSource = new NamedBindSource<T>(key, new(props => {
+    BindSource = new NamedBindSource<TResult>(key, new(props => {
       var index = stateHelper.GetSelectedTabIndex(props);
       return _tabs[index].BindSource.Get(props);
     }));
@@ -58,7 +59,7 @@ public sealed class UiToolSelectNode<T> : UiNodeBase, IUiValueNode<T>, IUiNodeWi
   /// Builds a tool tab page control and validates its type before it is added to the selector.
   /// Throws a descriptive exception naming the offending tab node when the type is wrong.
   /// </summary>
-  private TabPageControlInfo BuildTabControl(UiTabToolNodeBase<T> tab, PropertyCollection props) {
+  private TabPageControlInfo BuildTabControl(UiTabToolNodeBase<TResult> tab, PropertyCollection props) {
     var control = tab.BuildControl(props);
     if (control is not TabPageControlInfo tabPage) {
       var actual = control is null ? "null" : $"'{control.GetType().Name}'";

@@ -77,19 +77,8 @@ completed.
 ### 2.7 Clean up `OnRegenerationRequired`/token lifecycle documentation — P2
 completed.
 
-### 2.8 API consistency cleanup — P2
-- **Decision:** Remove the commented-out `IEquatable<TParams>`/`IEquatable<TSelf>` dead text in
-  `Plugins/IPluginOptions.cs`, `Plugins/CpuPluginBase.cs`, `Plugins/CpuPluginBase.Bgra32.cs`,
-  and `Examples/XorPlugin/Options.cs`; options remain cloneable runtime snapshots without
-  equality.
-- **Decision:** Standardize small immutable types on `readonly record struct` where
-  appropriate (`Bounds<T>`, `DegreeAngle`, etc.) and **seal `RegionPtrWrapper<T>`** (inheritance
-  is not intended).
-- Standardize generic parameter names in tab nodes/builders (`UiPageNode<T>` vs
-  `TabsetBuilder<TEnum>`/`UiChoiceListNode<TEnum>` where `TEnum : struct, Enum`).
-- Audit XML documentation coverage against the repository's "comment everything" convention:
-  missing docs exist on members such as the `PluginInfoBase` abstract properties and several
-  node constructors; keep comment style consistent.
+### 2.8 API consistency cleanup - P2
+completed.
 
 ---
 

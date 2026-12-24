@@ -10,6 +10,7 @@ namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Values;
 /// changes the property value and therefore triggers regeneration.
 /// </summary>
 public sealed class UiSeedNode : UiIntNode {
+  /// <summary>Creates a seed increment-button node with its key and optional button label.</summary>
   public UiSeedNode(string key, string? displayName = null)
     : base(key, 0, new(int.MinValue, int.MaxValue), displayName) {
     // Replace the normal numeric control with an increment button. This customization

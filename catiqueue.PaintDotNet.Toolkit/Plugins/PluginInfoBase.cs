@@ -50,8 +50,13 @@ public abstract class PluginInfoBase : IPluginSupportInfo, IDisposable {
     _image = new Lazy<Image?>(LoadImage);
   }
 
+  /// <summary>The plugin's display name shown by Paint.NET.</summary>
   public abstract string DisplayName { get; }
+
+  /// <summary>The plugin's author name.</summary>
   public abstract string Author { get; }
+
+  /// <summary>The plugin version as a parseable version string.</summary>
   public abstract string VersionString { get; }
 
   /// <summary>Optional longer help text shown in the plugin's configuration dialog.</summary>

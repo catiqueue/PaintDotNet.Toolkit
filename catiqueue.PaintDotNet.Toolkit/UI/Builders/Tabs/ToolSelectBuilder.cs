@@ -19,6 +19,7 @@ public sealed class ToolSelectBuilder<TResult> : UiBuilderBase, IBindSourceProvi
       ((UiToolSelectNode<TResult>)BuildNode()).BindSource.Get(props)));
   }
 
+  /// <summary>The result-valued bind source exposed by this tool selector builder.</summary>
   public INamedBindSource<TResult> BindSource { get; }
 
   /// <summary>

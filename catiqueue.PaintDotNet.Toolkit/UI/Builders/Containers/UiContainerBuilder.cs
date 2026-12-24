@@ -254,14 +254,14 @@ public abstract class UiContainerBuilder : UiBuilderBase {
     => AddValue<UiSeedNode, int>(null, (key, display) => new UiSeedNode(key, display));
 
   /// <summary>Adds a choice list built from explicit display/value choices and an explicit local key.</summary>
-  public UiValueBuilder<UiChoiceListNode<T>, T> ChoiceList<T>(string localKey, params UiChoiceListNodeChoice<T>[] choices)
-    where T : notnull
-    => AddValue<UiChoiceListNode<T>, T>(localKey, (key, display) => new UiChoiceListNode<T>(key, choices, display));
+  public UiValueBuilder<UiChoiceListNode<TValue>, TValue> ChoiceList<TValue>(string localKey, params UiChoiceListNodeChoice<TValue>[] choices)
+    where TValue : notnull
+    => AddValue<UiChoiceListNode<TValue>, TValue>(localKey, (key, display) => new UiChoiceListNode<TValue>(key, choices, display));
 
   /// <summary>Adds a choice list from explicit choices using the next sequential child key.</summary>
-  public UiValueBuilder<UiChoiceListNode<T>, T> ChoiceList<T>(params UiChoiceListNodeChoice<T>[] choices)
-    where T : notnull
-    => AddValue<UiChoiceListNode<T>, T>(null, (key, display) => new UiChoiceListNode<T>(key, choices, display));
+  public UiValueBuilder<UiChoiceListNode<TValue>, TValue> ChoiceList<TValue>(params UiChoiceListNodeChoice<TValue>[] choices)
+    where TValue : notnull
+    => AddValue<UiChoiceListNode<TValue>, TValue>(null, (key, display) => new UiChoiceListNode<TValue>(key, choices, display));
 
   /// <summary>Adds a choice list populated from an enum, with an explicit local key.</summary>
   public UiValueBuilder<UiChoiceListNode<TEnum>, TEnum> ChoiceListFromEnum<TEnum>(string localKey, Func<TEnum, string>? nameMapper = null)
@@ -274,12 +274,12 @@ public abstract class UiContainerBuilder : UiBuilderBase {
     => AddValue<UiChoiceListNode<TEnum>, TEnum>(null, (key, display) => UiChoiceListNode.FromEnum<TEnum>(key, nameMapper, display));
 
   /// <summary>Adds a choice list populated from values, with an explicit local key.</summary>
-  public UiValueBuilder<UiChoiceListNode<T>, T> ChoiceListFromValues<T>(string localKey, params T[] values)
-    where T : notnull
-    => AddValue<UiChoiceListNode<T>, T>(localKey, (key, display) => UiChoiceListNode.FromValues<T>(key, values, display));
+  public UiValueBuilder<UiChoiceListNode<TValue>, TValue> ChoiceListFromValues<TValue>(string localKey, params TValue[] values)
+    where TValue : notnull
+    => AddValue<UiChoiceListNode<TValue>, TValue>(localKey, (key, display) => UiChoiceListNode.FromValues<TValue>(key, values, display));
 
   /// <summary>Adds a choice list populated from values using the next sequential child key.</summary>
-  public UiValueBuilder<UiChoiceListNode<T>, T> ChoiceListFromValues<T>(params T[] values)
-    where T : notnull
-    => AddValue<UiChoiceListNode<T>, T>(null, (key, display) => UiChoiceListNode.FromValues<T>(key, values, display));
+  public UiValueBuilder<UiChoiceListNode<TValue>, TValue> ChoiceListFromValues<TValue>(params TValue[] values)
+    where TValue : notnull
+    => AddValue<UiChoiceListNode<TValue>, TValue>(null, (key, display) => UiChoiceListNode.FromValues<TValue>(key, values, display));
 }

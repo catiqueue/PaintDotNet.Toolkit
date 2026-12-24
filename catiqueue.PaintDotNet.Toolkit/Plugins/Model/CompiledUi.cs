@@ -32,6 +32,7 @@ public sealed class CompiledUi {
   /// <summary>The unique property names in tree order; used to drive change tracking.</summary>
   public IReadOnlyList<string> PropertyNames { get; }
 
+  /// <summary>Validates the node tree and compiles the root UI node.</summary>
   public CompiledUi(IUiNode root) {
     ArgumentNullException.ThrowIfNull(root);
     UiNodeTreeValidator.Validate(root);

@@ -20,7 +20,7 @@ namespace catiqueue.PaintDotNet.Toolkit.Plugins;
 /// </list>
 /// </summary>
 public abstract class CpuPluginBase<TOptions, TPixel> : PropertyBasedBitmapEffect, IPluginSupportInfoProvider
-  where TOptions : class, IPluginOptions<TOptions>, ICloneable, /* IEquatable<TParams>, */ new()
+  where TOptions : class, IPluginOptions<TOptions>, ICloneable, new()
   where TPixel : unmanaged, INaturalPixelInfo
 {
   /// <summary>
@@ -42,6 +42,7 @@ public abstract class CpuPluginBase<TOptions, TPixel> : PropertyBasedBitmapEffec
     }
   }
 
+  /// <summary>Creates the CPU plugin base with the supplied plugin metadata.</summary>
   protected CpuPluginBase(PluginInfoBase info) : base(info.DisplayName, info.Image!, info.SubMenu, BitmapEffectOptionsFactory.Create() with { IsConfigurable = true }) {
     _info = info;
     var model = OnModelCreating();

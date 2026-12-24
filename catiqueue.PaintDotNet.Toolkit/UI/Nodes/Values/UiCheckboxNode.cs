@@ -7,10 +7,12 @@ namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Values;
 /// A boolean checkbox node backed by a Paint.NET <see cref="BooleanProperty"/>.
 /// </summary>
 public sealed class UiCheckboxNode : UiValueNodeBase<bool> {
+  /// <summary>Creates a checkbox node with its key, default value, and optional display name.</summary>
   public UiCheckboxNode(string key, bool defaultValue, string? displayName = null)
     : base(key, defaultValue, displayName) {
     Property = new BooleanProperty(key, defaultValue);
   }
 
+  /// <inheritdoc />
   public override Property Property { get; }
 }

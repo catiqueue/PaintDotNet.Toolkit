@@ -20,6 +20,7 @@ public sealed class TabsetBuilder<TEnum> : UiBuilderBase, IBindSourceProvider<TE
       ((UiPageNode<TEnum>)BuildNode()).BindSource.Get(props)));
   }
 
+  /// <summary>The enum-valued bind source exposed by this tab set builder.</summary>
   public INamedBindSource<TEnum> BindSource { get; }
 
   /// <summary>

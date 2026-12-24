@@ -77,6 +77,7 @@ namespace catiqueue.PaintDotNet.Toolkit.Generators
           defaultSeverity: DiagnosticSeverity.Warning,
           isEnabledByDefault: true);
 
+      /// <summary>Registers the incremental plugin support-info attribute generator.</summary>
       public void Initialize(IncrementalGeneratorInitializationContext context)
       {
           // The syntax provider performs the semantic candidate check directly from each

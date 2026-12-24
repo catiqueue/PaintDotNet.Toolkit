@@ -44,6 +44,7 @@ public sealed class NamedBindSource<T> : IBindSourceProvider<T>, INamedBindSourc
   public static bool operator !=(NamedBindSource<T>? left, NamedBindSource<T>? right)
     => !(left == right);
 
+  /// <summary>Returns the source name for diagnostics and debugging.</summary>
   public override string ToString() => Name;
 
   /// <summary>

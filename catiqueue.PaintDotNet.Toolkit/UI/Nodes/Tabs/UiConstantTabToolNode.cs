@@ -11,8 +11,10 @@ public sealed class UiConstantTabToolNode<TResult> : UiTabToolNodeBase<TResult> 
   /// <summary>The fixed value returned by this tool tab.</summary>
   public TResult Constant { get; }
 
+  /// <summary>The constant bind source exposed by this tool tab.</summary>
   public override INamedBindSource<TResult> BindSource { get; }
 
+  /// <summary>Creates a childless tool tab that always returns <paramref name="constant"/>.</summary>
   public UiConstantTabToolNode(string key, string? displayName, TResult constant)
     : base(key, displayName) {
     Constant = constant;

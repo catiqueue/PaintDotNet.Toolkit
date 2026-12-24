@@ -13,8 +13,8 @@ namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Tabs;
 /// Each tab page is built as a <see cref="TabPageControlInfo"/> inside one shared
 /// <see cref="TabContainerStateProperty"/> keyed by this node's key.
 /// </summary>
-public sealed class UiPageNode<T> : UiNodeBase, IUiValueNode<T>, IUiNodeWithChildren
-  where T : struct, Enum {
+public sealed class UiPageNode<TEnum> : UiNodeBase, IUiValueNode<TEnum>, IUiNodeWithChildren
+  where TEnum : struct, Enum {
   private readonly UiTabPageNode[] _tabs;
   private readonly TabContainerStateHelper stateHelper;
   private readonly ControlContainerBuilder<TabContainerControlInfo, TabPageControlInfo> containerBuilder;
@@ -29,7 +29,7 @@ public sealed class UiPageNode<T> : UiNodeBase, IUiValueNode<T>, IUiNodeWithChil
   /// Reads the selected tab index from the tab container property and maps it to the
   /// enum value with that numeric value (i.e. enum value N selects tab N).
   /// </summary>
-  public INamedBindSource<T> BindSource { get; }
+  public INamedBindSource<TEnum> BindSource { get; }
 
   /// <summary>
   /// Creates an enum-valued tab container. The enum must be non-empty and use contiguous
@@ -43,17 +43,17 @@ public sealed class UiPageNode<T> : UiNodeBase, IUiValueNode<T>, IUiNodeWithChil
       throw new InvalidOperationException($"Tab container '{key}' must contain at least one tab.");
     _tabs = [.. tabs];
 
-    var enumValues = EnumValidation.GetContiguousValues<T>($"tab container '{key}'");
+    var enumValues = EnumValidation.GetContiguousValues<TEnum>($"tab container '{key}'");
     if (enumValues.Length != _tabs.Length) {
       throw new InvalidOperationException(
-        $"Tab container '{key}' has {_tabs.Length} tab(s), but enum type {typeof(T).Name} has {enumValues.Length} value(s). " +
+        $"Tab container '{key}' has {_tabs.Length} tab(s), but enum type {typeof(TEnum).Name} has {enumValues.Length} value(s). " +
         "Each enum value must have exactly one tab in index order.");
     }
 
     // The helper owns the one shared state property used by bindings, controls, and Properties.
     stateHelper = new TabContainerStateHelper(key, TabContainerNodeKind.TabContainer, _tabs.Length);
 
-    BindSource = new NamedBindSource<T>(key, new(props => {
+    BindSource = new NamedBindSource<TEnum>(key, new(props => {
       var index = stateHelper.GetSelectedTabIndex(props);
       return enumValues[index];
     }));

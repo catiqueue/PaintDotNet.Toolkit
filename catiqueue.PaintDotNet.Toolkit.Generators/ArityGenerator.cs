@@ -23,6 +23,7 @@ public sealed class ArityGenerator : IIncrementalGenerator {
   /// <summary>Only compilations for this assembly receive generated sources.</summary>
   private const string ToolkitAssemblyName = "catiqueue.PaintDotNet.Toolkit";
 
+  /// <summary>Registers the toolkit arity source output when compiling the toolkit assembly.</summary>
   public void Initialize(IncrementalGeneratorInitializationContext context) {
     context.RegisterSourceOutput(context.CompilationProvider, static (spc, compilation) => {
       // Avoid emitting toolkit-internal extension members into plugin/example assemblies.
@@ -52,6 +53,7 @@ public sealed class ArityGenerator : IIncrementalGenerator {
       var typeParameters = TypeParameters(arity);
       var tupleType = TupleType(arity);
       var parameters = Join(arity, ", ", i => $"{ProviderType(i)} p{i}");
+      sb.AppendLine($"  /// <summary>Combines {arity} bind sources into a tuple-valued named source.</summary>");
       sb.AppendLine($"  public static NamedBindSource<{tupleType}> FromProviders<{typeParameters}>({parameters}) {{");
       // Validate arguments before touching any provider.
       for (var i = 1; i <= arity; i++)
@@ -81,6 +83,7 @@ public sealed class ArityGenerator : IIncrementalGenerator {
       var typeParameters = TypeParameters(arity, "TResult");
       var tupleType = TupleType(arity);
       var mapParameters = Join(arity, ", ", i => $"T{i}");
+      sb.AppendLine($"  /// <summary>Maps the tuple produced by {arity} combined sources using the supplied mapping function.</summary>");
       sb.AppendLine($"  public static IBindSourceProvider<TResult> Map<{typeParameters}>(");
       sb.AppendLine($"      this IBindSourceProvider<{tupleType}> provider,");
       sb.AppendLine($"      Func<{mapParameters}, TResult> map) {{");
@@ -118,6 +121,7 @@ public sealed class ArityGenerator : IIncrementalGenerator {
       // Arity 1 can map directly; higher arities first combine sources into a tuple.
       var map = arity == 1 ? "n1.Map(map)" : $"BindSourceGroup.FromProviders({Join(arity, ", ", i => $"n{i}")}).Map(map)";
       var arguments = Join(arity, ", ", i => $"n{i}");
+      sb.AppendLine($"  /// <summary>Creates a tool tab node by mapping {arity} value node source(s).</summary>");
       sb.AppendLine($"  public static UiTabToolNode<TResult> From<{typeParameters}>(");
       sb.AppendLine($"      string key, {nodeParameters}, Func<{mapParameters}, TResult> map)");
       sb.AppendLine($"    => new(key, null, {map}, {arguments});");
@@ -143,6 +147,7 @@ public sealed class ArityGenerator : IIncrementalGenerator {
       var nodeParameters = Join(arity, ", ", i => $"IBindSourceProvider<T{i}> provider{i}");
       var mapParameters = Join(arity, ", ", i => $"T{i}");
       var map = arity == 1 ? "provider1.Map(map)" : $"BindSourceGroup.FromProviders({Join(arity, ", ", i => $"provider{i}")}).Map(map)";
+      sb.AppendLine($"  /// <summary>Assigns a value source mapped from {arity} source provider(s).</summary>");
       sb.AppendLine($"  public ToolTabBuilder<TResult> Value<{typeParameters}>(");
       sb.AppendLine($"      {nodeParameters}, Func<{mapParameters}, TResult> map)");
       sb.AppendLine($"    => ApplySource({map});");
@@ -169,6 +174,7 @@ public sealed class ArityGenerator : IIncrementalGenerator {
       var sourceParameters = Join(arity, ", ", i => $"IBindSourceProvider<T{i}> source{i}");
       var mapParameters = Join(arity, ", ", i => $"T{i}");
       var map = arity == 1 ? "source1.Map(map)" : $"BindSourceGroup.FromProviders({Join(arity, ", ", i => $"source{i}")}).Map(map)";
+      sb.AppendLine($"  /// <summary>Binds a derived value computed from {arity} source provider(s) to an options property.</summary>");
       sb.AppendLine($"  public PluginModelBuilder<TOptions> BindDerived<{typeParameters}>(");
       sb.AppendLine($"      {sourceParameters},");
       sb.AppendLine($"      Func<{mapParameters}, TResult> map,");

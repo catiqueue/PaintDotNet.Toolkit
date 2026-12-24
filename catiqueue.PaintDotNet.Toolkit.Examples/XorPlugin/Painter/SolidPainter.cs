@@ -8,5 +8,7 @@ namespace catiqueue.PaintDotNet.Toolkit.Examples.XorPlugin;
 /// </summary>
 public sealed class SolidPainter(ManagedColor color) : IPainter {
   private ColorBgra32 Color { get; } = color.GetSrgb();
+
+  /// <summary>Returns the configured solid color regardless of the magic value.</summary>
   public ColorBgra32 Paint(int magic) => Color;
 }

@@ -12,6 +12,7 @@ public abstract class UiSliderNodeBase<T> : UiValueNodeBase<T> where T : INumber
   /// <summary>The inclusive valid range for the slider value.</summary>
   public InclusiveRange<T> ValueRange { get; }
 
+  /// <summary>Creates a slider node with the supplied default value and validated range.</summary>
   protected UiSliderNodeBase(string key, T defaultValue, InclusiveRange<T> valueRange, string? displayName = null)
     : base(key, defaultValue, displayName) {
     if (!valueRange.Contains(defaultValue))

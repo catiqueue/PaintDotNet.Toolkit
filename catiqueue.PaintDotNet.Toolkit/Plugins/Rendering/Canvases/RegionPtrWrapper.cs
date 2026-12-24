@@ -8,7 +8,7 @@ namespace catiqueue.PaintDotNet.Toolkit.Plugins.Rendering;
 /// public coordinates start at <c>regionOffset</c>. Reads and writes validate against the
 /// canvas bounds and then translate to region-local indices.
 /// </summary>
-public class RegionPtrWrapper<T>(RegionPtr<T> region, Vector2<int> regionOffset) : ICanvas<T> where T : unmanaged {
+public sealed class RegionPtrWrapper<T>(RegionPtr<T> region, Vector2<int> regionOffset) : ICanvas<T> where T : unmanaged {
   // Capture the bounds once so the per-pixel checks below do not copy the value-type property.
   private readonly Bounds<int> _bounds = new(regionOffset, new Size<int>(region.Width, region.Height));
 

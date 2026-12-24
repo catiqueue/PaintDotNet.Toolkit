@@ -9,6 +9,7 @@ namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Values.Sliders;
 /// The range is validated/default-checked by the slider base class.
 /// </summary>
 public class UiIntNode : UiSliderNodeBase<int> {
+  /// <summary>Creates an integer slider with its key, default value, range, and optional display name.</summary>
   public UiIntNode(string key, int defaultValue, InclusiveRange<int> valueRange, string? displayName = null)
     : base(key, defaultValue, valueRange, displayName) {
     Property = new Int32Property(key, defaultValue, valueRange.Min, valueRange.Max);
@@ -18,5 +19,6 @@ public class UiIntNode : UiSliderNodeBase<int> {
   public UiIntNode(string key, InclusiveRange<int> valueRange, string? displayName = null)
     : this(key, valueRange.Min, valueRange, displayName) { }
 
+  /// <inheritdoc />
   public override Property Property { get; }
 }

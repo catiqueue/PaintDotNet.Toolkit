@@ -56,6 +56,7 @@ public abstract class UiValueNodeBase<T> : UiNodeBase, IUiValueNode<T> {
   /// </summary>
   public INamedBindSource<T> BindSource { get; }
 
+  /// <summary>Creates a leaf value node with its key, initial default value, and optional display name.</summary>
   protected UiValueNodeBase(string key, T defaultValue, string? displayName = null) : base(key) {
     Default = defaultValue;
     DisplayName = displayName;

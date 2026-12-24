@@ -40,5 +40,6 @@ public sealed class NamedBindTarget<TClass, T> : IEquatable<NamedBindTarget<TCla
   public static bool operator !=(NamedBindTarget<TClass, T>? left, NamedBindTarget<TClass, T>? right)
     => !(left == right);
 
+  /// <summary>Returns the target name for diagnostics and debugging.</summary>
   public override string ToString() => Name;
 }

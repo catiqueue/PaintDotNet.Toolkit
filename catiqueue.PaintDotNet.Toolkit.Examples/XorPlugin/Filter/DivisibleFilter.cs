@@ -17,5 +17,6 @@ public sealed class DivisibleFilter : IFilter {
     this.divisor = divisor;
   }
 
+  /// <summary>Returns true when <paramref name="magic"/> is divisible by this filter's divisor.</summary>
   public bool Filter(int magic) => magic % divisor == 0;
 }

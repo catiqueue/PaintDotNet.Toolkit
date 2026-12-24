@@ -11,14 +11,15 @@ namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Values;
 /// Choices are materialized at construction time and must contain at least one item,
 /// because the first choice provides the default property value.
 /// </summary>
-public sealed class UiChoiceListNode<T> : UiValueNodeBase<T> where T : notnull {
+public sealed class UiChoiceListNode<TValue> : UiValueNodeBase<TValue> where TValue : notnull {
   /// <summary>The ordered choices available in the dropdown.</summary>
-  public IReadOnlyList<UiChoiceListNodeChoice<T>> Choices { get; }
+  public IReadOnlyList<UiChoiceListNodeChoice<TValue>> Choices { get; }
 
-  public UiChoiceListNode(string key, IEnumerable<UiChoiceListNodeChoice<T>> choices, string? displayName = null)
+  /// <summary>Creates a choice list node with its key, ordered choices, and optional display name.</summary>
+  public UiChoiceListNode(string key, IEnumerable<UiChoiceListNodeChoice<TValue>> choices, string? displayName = null)
     : this(key, MaterializeChoices(key, choices), displayName) { }
 
-  private UiChoiceListNode(string key, UiChoiceListNodeChoice<T>[] choices, string? displayName)
+  private UiChoiceListNode(string key, UiChoiceListNodeChoice<TValue>[] choices, string? displayName)
     : base(key, choices[0].Value, displayName) {
     Choices = choices;
     // Paint.NET stores choices as objects; the first item is selected by default.
@@ -36,14 +37,14 @@ public sealed class UiChoiceListNode<T> : UiValueNodeBase<T> where T : notnull {
   /// values and labels (using <see cref="EqualityComparer{T}.Default"/> for values and
   /// ordinal comparison for labels).
   /// </summary>
-  private static UiChoiceListNodeChoice<T>[] MaterializeChoices(string key, IEnumerable<UiChoiceListNodeChoice<T>> choices) {
+  private static UiChoiceListNodeChoice<TValue>[] MaterializeChoices(string key, IEnumerable<UiChoiceListNodeChoice<TValue>> choices) {
     ArgumentNullException.ThrowIfNull(choices);
     var materialized = choices.ToArray();
     if (materialized.Length == 0)
       throw new ArgumentException($"Choice list '{key}' must contain at least one choice.", nameof(choices));
     // Paint.NET keys choices by underlying value and display names by value, so duplicates
     // or invalid labels would select ambiguous items or overwrite display text.
-    var seenValues = new HashSet<T>(EqualityComparer<T>.Default);
+    var seenValues = new HashSet<TValue>(EqualityComparer<TValue>.Default);
     var seenDisplays = new HashSet<string>(StringComparer.Ordinal);
     for (var index = 0; index < materialized.Length; index++) {
       var choice = materialized[index];
@@ -61,5 +62,6 @@ public sealed class UiChoiceListNode<T> : UiValueNodeBase<T> where T : notnull {
     return materialized;
   }
 
+  /// <inheritdoc />
   public override Property Property { get; }
 }

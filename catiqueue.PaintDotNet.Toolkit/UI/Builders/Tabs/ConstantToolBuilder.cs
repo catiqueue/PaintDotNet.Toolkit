@@ -24,6 +24,7 @@ public sealed class ConstantToolBuilder<TResult> : UiBuilderBase, IBindSourcePro
   /// <summary>The tab label configured via <see cref="Display"/>.</summary>
   public string? DisplayName => _displayName;
 
+  /// <summary>The constant bind source exposed by this tool tab.</summary>
   public INamedBindSource<TResult> BindSource => _source;
 
   /// <summary>Sets the text shown on the tool tab.</summary>

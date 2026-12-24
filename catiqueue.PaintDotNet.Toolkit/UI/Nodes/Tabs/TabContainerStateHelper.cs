@@ -5,8 +5,8 @@ using PaintDotNet.PropertySystem;
 namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Tabs;
 
 /// <summary>
-/// Shared state and selection logic for tab-container nodes (<see cref="UiPageNode{T}"/> and
-/// <see cref="UiToolSelectNode{T}"/>). It owns the single
+/// Shared state and selection logic for tab-container nodes (<see cref="UiPageNode{TEnum}"/> and
+/// <see cref="UiToolSelectNode{TResult}"/>). It owns the single
 /// <see cref="TabContainerStateProperty"/> instance exposed by the node's properties and
 /// validates collection lookups, property types, and selected-tab indexes before either node
 /// reads a value or builds a control.

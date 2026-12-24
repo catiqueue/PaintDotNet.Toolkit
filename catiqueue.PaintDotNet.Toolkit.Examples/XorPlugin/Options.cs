@@ -8,7 +8,7 @@ namespace catiqueue.PaintDotNet.Toolkit.Examples.XorPlugin;
 /// Runtime options for the XOR example. Each property is populated by a binding from
 /// the UI tree; clone creates an independent snapshot for render/regeneration callbacks.
 /// </summary>
-public sealed class Options : IPluginOptions<Options>, /* IEquatable<ExampleParams>, */ ICloneable {
+public sealed class Options : IPluginOptions<Options>, ICloneable {
   /// <summary>Camera used to map output pixels to pattern coordinates.</summary>
   public ICamera Camera { get; internal set; }
 

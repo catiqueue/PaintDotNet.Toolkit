@@ -26,6 +26,7 @@ public sealed class UiValueBuilder<TNode, TValue> : UiBuilderBase, IBindSourcePr
   /// <summary>The label configured via <see cref="Display"/>.</summary>
   public string? DisplayName => _displayName;
 
+  /// <summary>The value bind source that resolves through the materialized node.</summary>
   public INamedBindSource<TValue> BindSource { get; }
 
   /// <summary>Sets the label shown by Paint.NET for this value control.</summary>

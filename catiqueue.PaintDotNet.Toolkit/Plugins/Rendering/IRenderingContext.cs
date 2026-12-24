@@ -15,7 +15,10 @@ public interface IRenderingContext<TPixel> where TPixel : unmanaged, INaturalPix
   /// <summary>The full source bitmap bounds available for reading.</summary>
   Bounds<int> RealArea => Source.Bounds;
 
+  /// <summary>The full source bitmap canvas available for reading.</summary>
   IReadonlyCanvas<TPixel> Source { get; }
+
+  /// <summary>The output canvas to write rendered pixels into.</summary>
   ICanvas<TPixel> Destination { get; }
 
   /// <summary>Copies the source pixel at this absolute coordinate into the destination.</summary>
