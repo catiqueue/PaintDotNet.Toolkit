@@ -27,18 +27,43 @@ namespace catiqueue.PaintDotNet.Toolkit.UI.Builders;
 /// </para>
 /// </remarks>
 public abstract class UiBuilderBase {
-  private readonly UiBuildContext _context;
+  private UiBuildContext? _context;
   private int _childCount;
   private IUiNode? _builtNode;
 
-  internal UiBuildContext Context => _context;
+  internal UiBuildContext Context
+    => _context
+      ?? throw new InvalidOperationException(
+        $"UI builder '{Key}' is not attached to a build context. Add custom builders through a container's AddBuilder(...) before allocating children.");
 
   /// <summary>The full dot-separated key assigned to this builder's node.</summary>
   public string Key { get; }
 
-  internal UiBuilderBase(UiBuildContext context, string key) {
-    ArgumentNullException.ThrowIfNull(context);
+  /// <summary>
+  /// Creates a custom builder with the supplied full key. Custom builders must be added
+  /// through a container's <c>AddBuilder(...)</c> hook, which attaches the parent build
+  /// context so child allocation and duplicate checks use the shared tree context.
+  /// </summary>
+  protected UiBuilderBase(string key) {
     Key = ValidateKey(key);
+  }
+
+  internal UiBuilderBase(UiBuildContext context, string key) : this(key) {
+    ArgumentNullException.ThrowIfNull(context);
+    _context = context;
+  }
+
+  /// <summary>
+  /// Attaches a custom builder to the parent container's build context. Called by
+  /// <c>UiContainerBuilder.AddBuilder</c> before the builder is exposed to callers.
+  /// </summary>
+  internal void AttachContext(UiBuildContext context) {
+    ArgumentNullException.ThrowIfNull(context);
+    ThrowIfBuilt();
+    if (_context is not null && !ReferenceEquals(_context, context)) {
+      throw new InvalidOperationException(
+        $"UI builder '{Key}' is already attached to a different build context.");
+    }
     _context = context;
   }
 
@@ -62,7 +87,7 @@ public abstract class UiBuilderBase {
 
     _childCount++;
     var childKey = $"{Key}.{segment}";
-    _context.Register(childKey);
+    Context.Register(childKey);
     return childKey;
   }
 

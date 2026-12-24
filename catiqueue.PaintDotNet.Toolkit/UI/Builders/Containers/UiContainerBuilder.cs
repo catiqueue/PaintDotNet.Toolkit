@@ -34,6 +34,12 @@ namespace catiqueue.PaintDotNet.Toolkit.UI.Builders;
 public abstract class UiContainerBuilder : UiBuilderBase {
   private readonly List<UiBuilderBase> _children = new();
 
+  /// <summary>
+  /// Creates a custom container builder with the supplied full key. The builder is attached
+  /// to its parent context by <c>AddBuilder(...)</c>; allocate children after it is attached.
+  /// </summary>
+  protected UiContainerBuilder(string key) : base(key) { }
+
   internal UiContainerBuilder(UiBuildContext context, string key) : base(context, key) { }
 
   /// <summary>
@@ -55,8 +61,86 @@ public abstract class UiContainerBuilder : UiBuilderBase {
   /// </summary>
   private UiValueBuilder<TNode, TValue> AddValue<TNode, TValue>(string? localKey, Func<string, string?, TNode> factory)
     where TNode : IUiValueNode<TValue> {
+    ArgumentNullException.ThrowIfNull(factory);
     var key = AllocateChildKey(localKey);
     var builder = new UiValueBuilder<TNode, TValue>(Context, key, factory);
+    AddChild(builder);
+    return builder;
+  }
+
+  /// <summary>
+  /// Adds a custom value node with an explicit local key. The factory receives the allocated
+  /// full key and optional display name when the node is materialized once, and the returned
+  /// builder supports <c>Display(...)</c> and binding.
+  /// </summary>
+  public UiValueBuilder<TNode, TValue> AddNode<TNode, TValue>(string localKey, Func<string, string?, TNode> factory)
+    where TNode : IUiValueNode<TValue>
+    => AddValue<TNode, TValue>(localKey, factory);
+
+  /// <summary>
+  /// Adds a custom value node using the next sequential child key. The factory receives the
+  /// allocated full key and optional display name when the node is materialized once.
+  /// </summary>
+  public UiValueBuilder<TNode, TValue> AddNode<TNode, TValue>(Func<string, string?, TNode> factory)
+    where TNode : IUiValueNode<TValue>
+    => AddValue<TNode, TValue>(null, factory);
+
+  /// <summary>
+  /// Adds a custom non-value node with an explicit local key. The factory receives the
+  /// allocated full key when the node is materialized once; key allocation and duplicate
+  /// checks use this container's build context.
+  /// </summary>
+  public void AddNode<TNode>(string localKey, Func<string, TNode> factory)
+    where TNode : IUiNode
+    => AddCustomNode(localKey, factory);
+
+  /// <summary>
+  /// Adds a custom non-value node using the next sequential child key. The factory receives
+  /// the allocated full key when the node is materialized once.
+  /// </summary>
+  public void AddNode<TNode>(Func<string, TNode> factory)
+    where TNode : IUiNode
+    => AddCustomNode(null, factory);
+
+  /// <summary>
+  /// Adds a custom builder with an explicit local key. The factory receives the allocated
+  /// full key; its returned builder must use that key, is attached to the shared build context,
+  /// and is materialized once with the rest of the tree.
+  /// </summary>
+  public TBuilder AddBuilder<TBuilder>(string localKey, Func<string, TBuilder> factory)
+    where TBuilder : UiBuilderBase
+    => AddBuilderCore(localKey, factory);
+
+  /// <summary>
+  /// Adds a custom builder using the next sequential child key. The factory receives the
+  /// allocated full key; its returned builder must use that key, is attached to the shared
+  /// build context, and is materialized once with the rest of the tree.
+  /// </summary>
+  public TBuilder AddBuilder<TBuilder>(Func<string, TBuilder> factory)
+    where TBuilder : UiBuilderBase
+    => AddBuilderCore(null, factory);
+
+  /// <summary>Shared implementation for the custom node extension hook.</summary>
+  private void AddCustomNode<TNode>(string? localKey, Func<string, TNode> factory)
+    where TNode : IUiNode {
+    ArgumentNullException.ThrowIfNull(factory);
+    var key = AllocateChildKey(localKey);
+    AddChild(new UiCustomNodeBuilder<TNode>(Context, key, factory));
+  }
+
+  /// <summary>Shared implementation for the custom builder extension hook.</summary>
+  private TBuilder AddBuilderCore<TBuilder>(string? localKey, Func<string, TBuilder> factory)
+    where TBuilder : UiBuilderBase {
+    ArgumentNullException.ThrowIfNull(factory);
+    var key = AllocateChildKey(localKey);
+    var builder = factory(key)
+      ?? throw new InvalidOperationException($"Custom builder factory for key '{key}' returned null.");
+    if (!string.Equals(builder.Key, key, StringComparison.Ordinal)) {
+      throw new InvalidOperationException(
+        $"Custom builder factory for key '{key}' returned builder '{builder.Key}'; " +
+        "the returned builder's key must match the allocated key.");
+    }
+    builder.AttachContext(Context);
     AddChild(builder);
     return builder;
   }

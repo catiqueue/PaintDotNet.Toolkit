@@ -68,10 +68,19 @@ public sealed class UiBuilder {
     return builder;
   }
 
-  /// <summary>Materializes and returns the root UI node; fails if no root was created.</summary>
-  internal IUiNode RootNode
-    => (_rootBuilder ?? throw new InvalidOperationException("No root UI node has been created. Call Panel(...) or Tabset(...) first."))
+  /// <summary>
+  /// Materializes and returns the root UI node; fails if no root was created. Repeated access
+  /// returns the same immutable node.
+  /// </summary>
+  public IUiNode RootNode
+    => (_rootBuilder ?? throw new InvalidOperationException("No root UI node has been created. Call Panel(...), Tabset(...), or ToolSelect(...) first."))
       .BuildNode();
+
+  /// <summary>
+  /// Builds and returns the root UI node. This is an alias for <see cref="RootNode"/> for
+  /// testing, diagnostics, and non-plugin consumers.
+  /// </summary>
+  public IUiNode Build() => RootNode;
 
   /// <summary>Guards against creating two roots in one <see cref="UiBuilder"/>.</summary>
   private void EnsureRootNotCreated() {

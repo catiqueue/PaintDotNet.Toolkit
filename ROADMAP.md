@@ -57,17 +57,8 @@ completed.
 ### 2.4 Improve builder configuration guards and customizer determinism - P1
 completed.
 
-### 2.5 Expose a clear extension point for custom UI nodes/builders — P2
-- Files: `UI/Builders/Containers/UiContainerBuilder.cs`, `UI/Builders/UiBuilderBase.cs`,
-  `UI/Builders/UiBuilder.cs`, `UI/Nodes/Base/`.
-- `UiContainerBuilder.AddChild` is protected and node convenience methods are non-virtual;
-  custom node types require either extension methods that can instantiate builders (limited by
-  internal constructors/context) or falling back to raw nodes.
-- **Decision:** Add a documented public `AddNode`/`AddBuilder` extension hook for custom
-  `IUiNode`/`IUiValueNode<T>` implementations while preserving key allocation,
-  materialization-once, and duplicate checks.
-- **Decision:** Expose a public `Build()`/`RootNode` accessor on `UiBuilder` for testing,
-  diagnostics, and non-plugin consumers.
+### 2.5 Expose a clear extension point for custom UI nodes/builders - P2
+completed.
 
 ### 2.6 Resolve dynamic document-size invalidation — P0/P1 design issue
 - Files: `Plugins/CpuPluginBase.cs`, `Examples/Extensions/PixelCameraUtils.cs`,
