@@ -29,13 +29,14 @@ public sealed partial class Plugin() : CpuPluginBase<Options>(new Info()) {
   }
 
   /// <summary>
-  /// Renders the drawing area. Full quality uses the per-pixel base path; reduced qualities
+  /// Renders the drawing area. Full quality uses the base row path; reduced qualities
   /// evaluate one sample per block and fill the block, which is a low-resolution proxy whose
-  /// cost drops with the block area. Blocks are aligned to absolute document coordinates so
+  /// cost drops with the block area. A reduced mode whose block does not fit the full document
+  /// size falls back to full resolution. Blocks are aligned to absolute document coordinates so
   /// adjacent output tiles agree on every block value.
   /// </summary>
   protected override void OnRender(IRenderingContext<ColorBgra32> ctx, Options opts) {
-    var blockSize = GetBlockSize(opts.Quality);
+    var blockSize = GetEffectiveBlockSize(opts.Quality, ctx.DocumentSize);
     if (blockSize == 1) {
       base.OnRender(ctx, opts);
       return;
@@ -60,13 +61,28 @@ public sealed partial class Plugin() : CpuPluginBase<Options>(new Info()) {
     }
   }
 
-  /// <summary>Maps a quality setting to its block width/height in pixels.</summary>
+  /// <summary>Maps a quality setting to its requested block width/height in pixels.</summary>
   private static int GetBlockSize(RenderQuality quality) => quality switch {
     RenderQuality.Full => 1,
     RenderQuality.Half => 2,
     RenderQuality.Quarter => 4,
+    RenderQuality.Eighth => 8,
+    RenderQuality.Sixteenth => 16,
+    RenderQuality.ThirtySecond => 32,
     _ => throw new ArgumentOutOfRangeException(nameof(quality), quality, "Unknown render quality.")
   };
+
+  /// <summary>
+  /// Returns the block size to use for the document, falling back to full resolution when the
+  /// requested block would exceed the full document width or height. The check uses the full
+  /// document size, never an individual output tile, so tiles stay consistent.
+  /// </summary>
+  private static int GetEffectiveBlockSize(RenderQuality quality, Size<int> documentSize) {
+    var blockSize = GetBlockSize(quality);
+    if (blockSize > 1 && (documentSize.Width < blockSize || documentSize.Height < blockSize))
+      return 1;
+    return blockSize;
+  }
 
   /// <summary>Finds the absolute block start at or below the supplied document coordinate.</summary>
   private static int AlignToBlockStart(int coordinate, int blockSize) {
@@ -112,6 +128,9 @@ public sealed partial class Plugin() : CpuPluginBase<Options>(new Info()) {
         RenderQuality.Full => "Full resolution",
         RenderQuality.Half => "Half resolution (2x2 block proxy)",
         RenderQuality.Quarter => "Quarter resolution (4x4 block proxy)",
+        RenderQuality.Eighth => "1/8 resolution (8x8 block proxy)",
+        RenderQuality.Sixteenth => "1/16 resolution (16x16 block proxy)",
+        RenderQuality.ThirtySecond => "1/32 resolution (32x32 block proxy)",
         _ => value.ToString()
       }).Display("Quality (reduced quality samples blocks faster)");
     var weightPreset = root.ChoiceListFromEnum<ExpressionWeightPreset>(
