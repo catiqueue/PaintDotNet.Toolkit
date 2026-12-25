@@ -1,5 +1,6 @@
 ﻿using System;
 using catiqueue.PaintDotNet.Toolkit.Binding;
+using catiqueue.PaintDotNet.Toolkit.UI;
 using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Base;
 using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Tabs;
 
@@ -15,7 +16,7 @@ public sealed partial class ToolTabBuilder<TResult> : UiContainerBuilder, IBindS
   private string? _displayName;
   private IBindSourceProvider<TResult>? _source;
 
-  internal ToolTabBuilder(UiBuildContext context, string key) : base(context, key) { }
+  internal ToolTabBuilder(UiBuildContext context, UiKey key) : base(context, key) { }
 
   /// <summary>The tab label configured via <see cref="Display"/>.</summary>
   public string? DisplayName => _displayName;

@@ -1,5 +1,6 @@
 ﻿using System.Numerics;
 using catiqueue.PaintDotNet.Toolkit.Math;
+using catiqueue.PaintDotNet.Toolkit.UI;
 
 namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Base;
 
@@ -13,7 +14,7 @@ public abstract class UiSliderNodeBase<T> : UiValueNodeBase<T> where T : INumber
   public InclusiveRange<T> ValueRange { get; }
 
   /// <summary>Creates a slider node with the supplied default value and validated range.</summary>
-  protected UiSliderNodeBase(string key, T defaultValue, InclusiveRange<T> valueRange, string? displayName = null)
+  protected UiSliderNodeBase(UiKey key, T defaultValue, InclusiveRange<T> valueRange, string? displayName = null)
     : base(key, defaultValue, displayName) {
     if (!valueRange.Contains(defaultValue))
       throw new System.ArgumentOutOfRangeException(
@@ -22,6 +23,6 @@ public abstract class UiSliderNodeBase<T> : UiValueNodeBase<T> where T : INumber
   }
 
   /// <summary>Creates a slider that defaults to the lower bound of its range.</summary>
-  protected UiSliderNodeBase(string key, InclusiveRange<T> valueRange, string? displayName = null)
+  protected UiSliderNodeBase(UiKey key, InclusiveRange<T> valueRange, string? displayName = null)
     : this(key, valueRange.Min, valueRange, displayName) { }
 }

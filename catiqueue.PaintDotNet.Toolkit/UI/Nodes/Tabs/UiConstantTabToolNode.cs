@@ -1,4 +1,5 @@
 ﻿using catiqueue.PaintDotNet.Toolkit.Binding;
+using catiqueue.PaintDotNet.Toolkit.UI;
 
 namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Tabs;
 
@@ -15,10 +16,10 @@ public sealed class UiConstantTabToolNode<TResult> : UiTabToolNodeBase<TResult> 
   public override INamedBindSource<TResult> BindSource { get; }
 
   /// <summary>Creates a childless tool tab that always returns <paramref name="constant"/>.</summary>
-  public UiConstantTabToolNode(string key, string? displayName, TResult constant)
+  public UiConstantTabToolNode(UiKey key, string? displayName, TResult constant)
     : base(key, displayName) {
     Constant = constant;
     // Constant sources ignore the property collection and simply return the stored value.
-    BindSource = new GraphBindSource<TResult>(key, new GetterNode<TResult>(key, () => constant));
+    BindSource = new GraphBindSource<TResult>(new BindName(key.Value), new GetterNode<TResult>(key.Value, () => constant));
   }
 }

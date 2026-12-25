@@ -8,7 +8,7 @@ internal sealed class PropertyNode<T> : ProviderNode<T> {
   private readonly BindSource<T> _reader;
 
   /// <summary>Creates a property leaf node for the supplied property key.</summary>
-  public PropertyNode(string name, string key) : base(name) {
+  public PropertyNode(BindName name, BindName key) : base(name.Value) {
     _reader = BindSource<T>.ForPropertyName(key);
   }
 

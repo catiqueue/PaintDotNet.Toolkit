@@ -1,5 +1,6 @@
 using System;
 using catiqueue.PaintDotNet.Toolkit.Binding;
+using catiqueue.PaintDotNet.Toolkit.UI;
 using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Base;
 using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Tabs;
 
@@ -15,10 +16,10 @@ public sealed class ConstantToolBuilder<TResult> : UiBuilderBase, IBindSourcePro
   private readonly INamedBindSource<TResult> _source;
   private string? _displayName;
 
-  internal ConstantToolBuilder(UiBuildContext context, string key, TResult constant) : base(context, key) {
+  internal ConstantToolBuilder(UiBuildContext context, UiKey key, TResult constant) : base(context, key) {
     _constant = constant;
     // The source is available immediately because constants do not depend on properties.
-    _source = new GraphBindSource<TResult>(key, new GetterNode<TResult>(key, () => _constant));
+    _source = new GraphBindSource<TResult>(new BindName(key.Value), new GetterNode<TResult>(key.Value, () => _constant));
   }
 
   /// <summary>The tab label configured via <see cref="Display"/>.</summary>

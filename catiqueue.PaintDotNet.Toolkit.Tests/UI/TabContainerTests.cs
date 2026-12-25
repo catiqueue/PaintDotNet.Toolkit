@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using catiqueue.PaintDotNet.Toolkit.Math;
+using catiqueue.PaintDotNet.Toolkit.UI;
 using catiqueue.PaintDotNet.Toolkit.Plugins;
 using catiqueue.PaintDotNet.Toolkit.UI.Builders;
 using catiqueue.PaintDotNet.Toolkit.UI.Nodes;
@@ -22,9 +23,9 @@ public sealed class TabContainerTests {
   /// <summary>Tab containers cache one state property and validate selection indexes and property shape.</summary>
   [Fact]
   public void PageNodeStateAndIndexValidation() {
-    var page = new UiPageNode<TestTabs>("Root.Pages",
-      new UiTabPageNode("Root.Pages.0", "First"),
-      new UiTabPageNode("Root.Pages.1", "Second"));
+    var page = new UiPageNode<TestTabs>(new UiKey("Root.Pages"),
+      new UiTabPageNode(new UiKey("Root.Pages.0"), "First"),
+      new UiTabPageNode(new UiKey("Root.Pages.1"), "Second"));
     var properties1 = page.Properties.ToArray();
     var properties2 = page.Properties.ToArray();
     var state1 = properties1.OfType<TabContainerStateProperty>().Single();
@@ -32,7 +33,7 @@ public sealed class TabContainerTests {
     Assert.Same(state1, state2);
     Assert.Equal("Root.Pages", state1.Name);
 
-    var compiledPage = new CompiledUi(new UiPanelNode("Root", page));
+    var compiledPage = new CompiledUi(new UiPanelNode(new UiKey("Root"), page));
     var compiledState = compiledPage.Properties.OfType<TabContainerStateProperty>().Single();
     Assert.Same(state1, compiledState);
 
@@ -59,7 +60,7 @@ public sealed class TabContainerTests {
     Assert.Throws<InvalidOperationException>(() => page.BindSource.Get(empty));
     Assert.Throws<InvalidOperationException>(() => page.BuildControl(empty));
 
-    var wrongNode = new UiIntNode("Root.Pages", new InclusiveRange<int>(0, 10));
+    var wrongNode = new UiIntNode(new UiKey("Root.Pages"), new InclusiveRange<int>(0, 10));
     var wrongCollection = new PropertyCollection(wrongNode.Properties);
     Assert.Throws<InvalidOperationException>(() => page.BindSource.Get(wrongCollection));
     Assert.Throws<InvalidOperationException>(() => page.BuildControl(wrongCollection));
@@ -68,11 +69,11 @@ public sealed class TabContainerTests {
   /// <summary>Tool selectors resolve source-backed and constant tools and validate their state property.</summary>
   [Fact]
   public void ToolSelectStateAndValueResolution() {
-    var toolValue = new UiIntNode("Root.Tools.0.Value", 7, new InclusiveRange<int>(0, 100));
-    var toolSelect = new UiToolSelectNode<int>("Root.Tools",
-      new UiTabToolNode<int>("Root.Tools.0", "Number", toolValue, toolValue),
-      new UiConstantTabToolNode<int>("Root.Tools.1", "Forty", 40),
-      new UiConstantTabToolNode<int>("Root.Tools.2", "Fifty", 50));
+    var toolValue = new UiIntNode(new UiKey("Root.Tools.0.Value"), 7, new InclusiveRange<int>(0, 100));
+    var toolSelect = new UiToolSelectNode<int>(new UiKey("Root.Tools"),
+      new UiTabToolNode<int>(new UiKey("Root.Tools.0"), "Number", toolValue, toolValue),
+      new UiConstantTabToolNode<int>(new UiKey("Root.Tools.1"), "Forty", 40),
+      new UiConstantTabToolNode<int>(new UiKey("Root.Tools.2"), "Fifty", 50));
     var state1 = toolSelect.Properties.OfType<TabContainerStateProperty>().Single();
     var state2 = toolSelect.Properties.OfType<TabContainerStateProperty>().Single();
     Assert.Same(state1, state2);
@@ -108,16 +109,16 @@ public sealed class TabContainerTests {
     Assert.Throws<InvalidOperationException>(() => toolSelect.BindSource.Get(empty));
     Assert.Throws<InvalidOperationException>(() => toolSelect.BuildControl(empty));
 
-    var wrongNode = new UiIntNode("Root.Tools", new InclusiveRange<int>(0, 10));
+    var wrongNode = new UiIntNode(new UiKey("Root.Tools"), new InclusiveRange<int>(0, 10));
     var wrongCollection = new PropertyCollection(wrongNode.Properties);
     Assert.Throws<InvalidOperationException>(() => toolSelect.BindSource.Get(wrongCollection));
     Assert.Throws<InvalidOperationException>(() => toolSelect.BuildControl(wrongCollection));
 
     var builderUi = new UiBuilder();
     var builderRoot = builderUi.Panel();
-    var selector = builderRoot.ToolSelect<int>("Tools");
-    selector.ConstantTool("A", 10);
-    selector.ConstantTool("B", 20);
+    var selector = builderRoot.ToolSelect<int>(new UiLocalKey("Tools"));
+    selector.ConstantTool(new UiLocalKey("A"), 10);
+    selector.ConstantTool(new UiLocalKey("B"), 20);
     var compiled = new CompiledUi(builderUi.Build());
     Assert.Equal(["Root.Tools"], compiled.PropertyNames);
   }

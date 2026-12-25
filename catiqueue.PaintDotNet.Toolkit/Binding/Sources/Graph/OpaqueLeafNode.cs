@@ -9,7 +9,7 @@ internal sealed class OpaqueLeafNode<T> : ProviderNode<T> {
   private readonly INamedBindSource<T> _source;
 
   /// <summary>Wraps an arbitrary named bind source as an opaque leaf node.</summary>
-  public OpaqueLeafNode(INamedBindSource<T> source) : base(source.Name) {
+  public OpaqueLeafNode(INamedBindSource<T> source) : base(source.Name.Value) {
     _source = source;
   }
 

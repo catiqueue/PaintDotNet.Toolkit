@@ -1,5 +1,6 @@
 using System;
 using catiqueue.PaintDotNet.Toolkit.Binding;
+using catiqueue.PaintDotNet.Toolkit.UI;
 using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Base;
 
 namespace catiqueue.PaintDotNet.Toolkit.UI.Builders;
@@ -11,15 +12,15 @@ namespace catiqueue.PaintDotNet.Toolkit.UI.Builders;
 /// </summary>
 public sealed class UiValueBuilder<TNode, TValue> : UiBuilderBase, IBindSourceProvider<TValue>
   where TNode : IUiValueNode<TValue> {
-  private readonly Func<string, string?, TNode> _factory;
+  private readonly Func<UiKey, string?, TNode> _factory;
   private string? _displayName;
 
-  internal UiValueBuilder(UiBuildContext context, string key, Func<string, string?, TNode> factory)
+  internal UiValueBuilder(UiBuildContext context, UiKey key, Func<UiKey, string?, TNode> factory)
     : base(context, key) {
     ArgumentNullException.ThrowIfNull(factory);
     _factory = factory;
     // Delegate to the node's bind source so node-specific value extraction stays in one place.
-    BindSource = new GraphBindSource<TValue>(key, new CompositeNode<TValue>(key, runtime => {
+    BindSource = new GraphBindSource<TValue>(new BindName(key.Value), new CompositeNode<TValue>(key.Value, runtime => {
       var node = GraphBindSource<TValue>.ResolveNode(((IUiValueNode<TValue>)BuildNode()).BindSource);
       return runtime.Evaluate(node);
     }));

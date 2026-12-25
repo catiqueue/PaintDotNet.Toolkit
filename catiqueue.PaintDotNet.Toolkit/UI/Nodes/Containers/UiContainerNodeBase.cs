@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using catiqueue.PaintDotNet.Toolkit.UI;
 using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Base;
 using PaintDotNet.PropertySystem;
 
@@ -20,7 +21,7 @@ public abstract class UiContainerNodeBase : UiNodeBase, IUiNodeWithChildren {
   IReadOnlyList<IUiNode> IUiNodeWithChildren.ChildNodes => _nodes;
 
   /// <summary>Creates a container node with its key and optional immutable child nodes.</summary>
-  protected UiContainerNodeBase(string key, IEnumerable<IUiNode>? nodes = null) : base(key) {
+  protected UiContainerNodeBase(UiKey key, IEnumerable<IUiNode>? nodes = null) : base(key) {
     if (nodes is null) {
       _nodes = [];
       return;

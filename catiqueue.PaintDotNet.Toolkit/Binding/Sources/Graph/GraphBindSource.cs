@@ -9,15 +9,15 @@ namespace catiqueue.PaintDotNet.Toolkit.Binding;
 /// </summary>
 internal sealed class GraphBindSource<T> : IBindSourceProvider<T>, INamedBindSource<T>, IGraphBindSource {
   /// <summary>Creates a graph-aware named source around an immutable provider node.</summary>
-  internal GraphBindSource(string name, ProviderNode<T> node) {
-    ArgumentException.ThrowIfNullOrWhiteSpace(name);
-    ArgumentNullException.ThrowIfNull(node);
+  internal GraphBindSource(BindName name, ProviderNode<T> node) {
+    Guard.ArgumentNull(name);
+    Guard.ArgumentNull(node);
     Name = name;
     Node = node;
   }
 
   /// <summary>The diagnostic name of this source.</summary>
-  public string Name { get; }
+  public BindName Name { get; }
 
   /// <summary>The immutable graph node evaluated by the model.</summary>
   internal ProviderNode<T> Node { get; }
@@ -36,7 +36,7 @@ internal sealed class GraphBindSource<T> : IBindSourceProvider<T>, INamedBindSou
   INamedBindSource<T> IBindSourceProvider<T>.BindSource => this;
 
   /// <summary>Returns the source name for diagnostics.</summary>
-  public override string ToString() => Name;
+  public override string ToString() => Name.Value;
 
   /// <summary>
   /// Resolves a named source to its graph node, wrapping custom/legacy sources as opaque leaves.
@@ -50,7 +50,7 @@ internal sealed class GraphBindSource<T> : IBindSourceProvider<T>, INamedBindSou
       // Covariant interface conversion: GraphBindSource<Derived> exposed as Base.
       // Adapter preserves the underlying node's identity/cache through the runtime.
       return new CompositeNode<T>(
-        source.Name,
+        source.Name.Value,
         runtime => (T)runtime.EvaluateUntyped(graph.UntypedNode)!);
     }
 

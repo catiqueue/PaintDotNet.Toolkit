@@ -9,13 +9,15 @@ namespace catiqueue.PaintDotNet.Toolkit.Binding;
 /// </summary>
 public sealed class NamedBindTarget<TClass, T> : IEquatable<NamedBindTarget<TClass, T>> {
   /// <summary>Creates an immutable named target wrapper around a setter.</summary>
-  public NamedBindTarget(string name, BindTarget<TClass, T> target) {
+  public NamedBindTarget(BindName name, BindTarget<TClass, T> target) {
+    Guard.ArgumentNull(name);
+    Guard.ArgumentNull(target);
     Name = name;
     Target = target;
   }
 
   /// <summary>The stable diagnostic and identity name of this target.</summary>
-  public string Name { get; }
+  public BindName Name { get; }
 
   /// <summary>The underlying setter; intentionally ignored by equality and hashing.</summary>
   public BindTarget<TClass, T> Target { get; }
@@ -41,5 +43,5 @@ public sealed class NamedBindTarget<TClass, T> : IEquatable<NamedBindTarget<TCla
     => !(left == right);
 
   /// <summary>Returns the target name for diagnostics and debugging.</summary>
-  public override string ToString() => Name;
+  public override string ToString() => Name.Value;
 }

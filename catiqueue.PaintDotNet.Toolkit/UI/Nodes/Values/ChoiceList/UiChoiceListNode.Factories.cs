@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using catiqueue.PaintDotNet.Toolkit.UI;
 using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Base;
 
 namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Values;
@@ -14,7 +15,7 @@ public static class UiChoiceListNode {
   /// optional mapper supplies display text; by default the enum member name is used.
   /// </summary>
   public static UiChoiceListNode<TEnum> FromEnum<TEnum>(
-      string key,
+      UiKey key,
       Func<TEnum, string>? nameMapper = null,
       string? displayName = null)
     where TEnum : struct, Enum {
@@ -30,20 +31,18 @@ public static class UiChoiceListNode {
   /// falling back to the item index if ToString returns null.
   /// </summary>
   public static UiChoiceListNode<TValue> FromValues<TValue>(
-      string key,
+      UiKey key,
       IEnumerable<TValue> values,
       string? displayName = null)
     where TValue : notnull {
     ArgumentNullException.ThrowIfNull(values);
     var materialized = values.ToArray();
-    if (materialized.Length == 0)
-      throw new ArgumentException($"The values for choice list '{key}' are empty.", nameof(values));
+    Guard.Argument(materialized.Length > 0, $"The values for choice list '{key}' are empty.", nameof(values));
     // Reject null items before ToString() so malformed input fails with a descriptive error
     // instead of a NullReferenceException; the node constructor validates the resulting
     // display labels and duplicate values.
     for (var index = 0; index < materialized.Length; index++) {
-      if (materialized[index] is null)
-        throw new ArgumentException($"Choice list '{key}' contains a null value at index {index}.", nameof(values));
+      Guard.Argument(materialized[index] is not null, $"Choice list '{key}' contains a null value at index {index}.", nameof(values));
     }
     return new(key, materialized.Select((value, index) =>
       new UiChoiceListNodeChoice<TValue>(value, value.ToString() ?? index.ToString(CultureInfo.InvariantCulture))), displayName);

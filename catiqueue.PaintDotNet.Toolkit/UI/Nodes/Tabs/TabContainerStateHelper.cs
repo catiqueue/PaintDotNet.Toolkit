@@ -1,4 +1,5 @@
 ﻿using System;
+using catiqueue.PaintDotNet.Toolkit.UI;
 using PaintDotNet.IndirectUI;
 using PaintDotNet.PropertySystem;
 
@@ -25,13 +26,13 @@ internal sealed class TabContainerStateHelper {
   /// Creates shared tab-container state logic for a node with at least one tab.
   /// <paramref name="nodeKind"/> labels the node in diagnostics.
   /// </summary>
-  public TabContainerStateHelper(string key, TabContainerNodeKind nodeKind, int tabCount) {
-    ArgumentException.ThrowIfNullOrWhiteSpace(key);
+  public TabContainerStateHelper(UiKey key, TabContainerNodeKind nodeKind, int tabCount) {
+    Guard.ArgumentNull(key);
     if (tabCount <= 0)
       throw new ArgumentOutOfRangeException(nameof(tabCount), tabCount, "A tab container must have at least one tab.");
     _nodeKind = nodeKind;
     _tabCount = tabCount;
-    StateProperty = new TabContainerStateProperty(key);
+    StateProperty = new TabContainerStateProperty(key.Value);
   }
 
   /// <summary>Maps the node kind to the human-readable label used in diagnostics.</summary>

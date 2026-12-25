@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using catiqueue.PaintDotNet.Toolkit.UI;
 using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Base;
 using PaintDotNet.IndirectUI;
 using PaintDotNet.PropertySystem;
@@ -19,7 +20,7 @@ public class UiTabPageNode : UiContainerNodeBase {
   public string? DisplayName { get; }
 
   /// <summary>Creates a tab page node with its key, optional display name, and child nodes.</summary>
-  public UiTabPageNode(string key, string? displayName, params IUiNode[] nodes) : base(key, nodes) {
+  public UiTabPageNode(UiKey key, string? displayName, params IUiNode[] nodes) : base(key, nodes) {
     DisplayName = displayName;
     if (displayName is not null)
       controlCustomizer.AddConfig(nameof(DisplayName), control => control.Text = displayName);
@@ -31,7 +32,7 @@ public class UiTabPageNode : UiContainerNodeBase {
   }
 
   /// <summary>Creates an unlabeled tab page node with its key and child nodes.</summary>
-  public UiTabPageNode(string key, params IUiNode[] nodes) : this(key, null, nodes) { }
+  public UiTabPageNode(UiKey key, params IUiNode[] nodes) : this(key, null, nodes) { }
 
   /// <summary>
   /// Builds a child control and validates that it is a control type a tab page may contain.

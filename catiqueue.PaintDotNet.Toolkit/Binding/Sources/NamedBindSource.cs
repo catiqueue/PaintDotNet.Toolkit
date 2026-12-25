@@ -13,13 +13,15 @@ namespace catiqueue.PaintDotNet.Toolkit.Binding;
 /// </summary>
 public sealed class NamedBindSource<T> : IBindSourceProvider<T>, INamedBindSource<T>, IEquatable<NamedBindSource<T>> {
   /// <summary>Creates an immutable named source wrapper around a reader.</summary>
-  public NamedBindSource(string name, BindSource<T> source) {
+  public NamedBindSource(BindName name, BindSource<T> source) {
+    Guard.ArgumentNull(name);
+    Guard.ArgumentNull(source);
     Name = name;
     Source = source;
   }
 
   /// <summary>The stable diagnostic and identity name of this source.</summary>
-  public string Name { get; }
+  public BindName Name { get; }
 
   /// <summary>The underlying reader; intentionally ignored by equality and hashing.</summary>
   public BindSource<T> Source { get; }
@@ -45,15 +47,17 @@ public sealed class NamedBindSource<T> : IBindSourceProvider<T>, INamedBindSourc
     => !(left == right);
 
   /// <summary>Returns the source name for diagnostics and debugging.</summary>
-  public override string ToString() => Name;
+  public override string ToString() => Name.Value;
 
   /// <summary>
   /// Convenience factory for a source backed by a single UI property. It delegates to
   /// <see cref="BindSource{T}.ForPropertyName"/> so both factories share the same lookup and
   /// diagnostic behavior.
   /// </summary>
-  public static NamedBindSource<T> ForPropertyName(string name)
-    => new(name, BindSource<T>.ForPropertyName(name));
+  public static NamedBindSource<T> ForPropertyName(BindName name) {
+    Guard.ArgumentNull(name);
+    return new(name, BindSource<T>.ForPropertyName(name));
+  }
 
   /// <summary>Allows the source to be passed around as a provider without extra wrapping.</summary>
   INamedBindSource<T> IBindSourceProvider<T>.BindSource => this;

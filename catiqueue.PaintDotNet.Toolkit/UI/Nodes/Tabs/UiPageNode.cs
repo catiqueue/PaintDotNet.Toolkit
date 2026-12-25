@@ -1,7 +1,8 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using catiqueue.PaintDotNet.Toolkit.Binding;
+using catiqueue.PaintDotNet.Toolkit.UI;
 using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Base;
 using PaintDotNet.IndirectUI;
 using PaintDotNet.PropertySystem;
@@ -9,7 +10,7 @@ using PaintDotNet.PropertySystem;
 namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Tabs;
 
 /// <summary>
-/// A tab container whose selected tab index determines the value of an enum <typeparamref name="T"/>.
+/// A tab container whose selected tab index determines the value of an enum <typeparamref name="TEnum"/>.
 /// Each tab page is built as a <see cref="TabPageControlInfo"/> inside one shared
 /// <see cref="TabContainerStateProperty"/> keyed by this node's key.
 /// </summary>
@@ -35,26 +36,26 @@ public sealed class UiPageNode<TEnum> : UiNodeBase, IUiValueNode<TEnum>, IUiNode
   /// Creates an enum-valued tab container. The enum must be non-empty and use contiguous
   /// numeric values starting at 0, with exactly one tab for each enum value in index order.
   /// </summary>
-  public UiPageNode(string key, params UiTabPageNode[] tabs) : base(key) {
+  public UiPageNode(UiKey key, params UiTabPageNode[] tabs) : base(key) {
     ArgumentNullException.ThrowIfNull(tabs);
     foreach (var tab in tabs)
       ArgumentNullException.ThrowIfNull(tab);
-    if (tabs.Length == 0)
-      throw new InvalidOperationException($"Tab container '{key}' must contain at least one tab.");
+    Guard.State(tabs.Length > 0, $"Tab container '{key}' must contain at least one tab.");
     _tabs = [.. tabs];
 
     var enumValues = EnumValidation.GetContiguousValues<TEnum>($"tab container '{key}'");
-    if (enumValues.Length != _tabs.Length) {
-      throw new InvalidOperationException(
-        $"Tab container '{key}' has {_tabs.Length} tab(s), but enum type {typeof(TEnum).Name} has {enumValues.Length} value(s). " +
-        "Each enum value must have exactly one tab in index order.");
-    }
+    Guard.State(
+      enumValues.Length == _tabs.Length,
+      $"Tab container '{key}' has {_tabs.Length} tab(s), but enum type {typeof(TEnum).Name} has {enumValues.Length} value(s). " +
+      "Each enum value must have exactly one tab in index order.");
 
     // The helper owns the one shared state property used by bindings, controls, and Properties.
     stateHelper = new TabContainerStateHelper(key, TabContainerNodeKind.TabContainer, _tabs.Length);
 
-    var indexNode = new TabIndexNode(key, stateHelper);
-    BindSource = new GraphBindSource<TEnum>(key, new DerivedNode<int, TEnum>(key, indexNode, index => enumValues[index]));
+    var indexNode = new TabIndexNode(key.Value, stateHelper);
+    BindSource = new GraphBindSource<TEnum>(
+      new BindName(key.Value),
+      new DerivedNode<int, TEnum>(key.Value, indexNode, index => enumValues[index]));
 
     containerBuilder = new(
       // Bind the control to the property collection's validated state property instance.

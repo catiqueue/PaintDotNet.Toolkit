@@ -1,4 +1,5 @@
-﻿using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Base;
+﻿using catiqueue.PaintDotNet.Toolkit.UI;
+using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Base;
 using PaintDotNet.Imaging;
 using PaintDotNet.PropertySystem;
 
@@ -11,9 +12,9 @@ namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Values;
 /// </summary>
 public sealed class UiColorwheelNode : UiValueNodeBase<ManagedColor> {
   /// <summary>Creates a color-wheel node with its key, default color, and optional display name.</summary>
-  public UiColorwheelNode(string key, ManagedColor defaultValue, string? displayName = null)
+  public UiColorwheelNode(UiKey key, ManagedColor defaultValue, string? displayName = null)
     : base(key, defaultValue, displayName) {
-    Property = new ManagedColorProperty(key, defaultValue);
+    Property = new ManagedColorProperty(key.Value, defaultValue);
   }
 
   /// <inheritdoc />

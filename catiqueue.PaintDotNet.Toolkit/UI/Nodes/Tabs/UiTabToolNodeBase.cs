@@ -1,4 +1,5 @@
 ﻿using catiqueue.PaintDotNet.Toolkit.Binding;
+using catiqueue.PaintDotNet.Toolkit.UI;
 using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Base;
 
 namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Tabs;
@@ -13,6 +14,6 @@ public abstract class UiTabToolNodeBase<TResult> : UiTabPageNode, IBindSourcePro
   public abstract INamedBindSource<TResult> BindSource { get; }
 
   /// <summary>Creates a tool tab base with its key, optional display name, and child nodes.</summary>
-  protected UiTabToolNodeBase(string key, string? displayName, params IUiNode[] nodes)
+  protected UiTabToolNodeBase(UiKey key, string? displayName, params IUiNode[] nodes)
     : base(key, displayName, nodes) { }
 }

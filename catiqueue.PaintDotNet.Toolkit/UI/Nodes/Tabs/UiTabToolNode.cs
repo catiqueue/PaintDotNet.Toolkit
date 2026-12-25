@@ -1,5 +1,6 @@
 ﻿using System;
 using catiqueue.PaintDotNet.Toolkit.Binding;
+using catiqueue.PaintDotNet.Toolkit.UI;
 using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Base;
 
 namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Tabs;
@@ -13,7 +14,7 @@ public sealed class UiTabToolNode<TResult> : UiTabToolNodeBase<TResult> {
   public override INamedBindSource<TResult> BindSource { get; }
 
   /// <summary>Creates a source-backed tool tab with optional display name, source, and child nodes.</summary>
-  public UiTabToolNode(string key, string? displayName, IBindSourceProvider<TResult> source, params IUiNode[] nodes)
+  public UiTabToolNode(UiKey key, string? displayName, IBindSourceProvider<TResult> source, params IUiNode[] nodes)
     : base(key, displayName, nodes) {
     ArgumentNullException.ThrowIfNull(source);
     BindSource = source.BindSource;

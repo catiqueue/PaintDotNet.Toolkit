@@ -26,9 +26,9 @@ public readonly union BindSource<T>(Func<PropertyCollection, T>, Func<T>) {
   /// <see cref="InvalidOperationException"/> naming this source, the property key, the expected
   /// type, and the actual type.
   /// </remarks>
-  public static BindSource<T> ForPropertyName(string name) {
-    ArgumentException.ThrowIfNullOrWhiteSpace(name);
-    return new(props => ReadPropertyValue(props, name, name));
+  public static BindSource<T> ForPropertyName(BindName name) {
+    Guard.ArgumentNull(name);
+    return new(props => ReadPropertyValue(props, name));
   }
 
   /// <summary>
@@ -36,8 +36,10 @@ public readonly union BindSource<T>(Func<PropertyCollection, T>, Func<T>) {
   /// Existence is checked before reading <see cref="Property.Value"/> so missing keys fail
   /// with a diagnostic instead of a null dereference or invalid cast.
   /// </summary>
-  private static T ReadPropertyValue(PropertyCollection props, string key, string sourceName) {
+  private static T ReadPropertyValue(PropertyCollection props, BindName name) {
     ArgumentNullException.ThrowIfNull(props);
+    var key = name.Value;
+    var sourceName = name.Value;
     if (!props.TryGetProperty(key, out var property) || property is null) {
       throw new InvalidOperationException(
         $"Bind source '{sourceName}' requires a property named '{key}' with a value of type '{typeof(T)}', " +

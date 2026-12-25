@@ -1,4 +1,5 @@
 ﻿using System;
+using catiqueue.PaintDotNet.Toolkit.UI;
 using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Values.Sliders;
 using PaintDotNet.IndirectUI;
 
@@ -11,7 +12,7 @@ namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Values;
 /// </summary>
 public sealed class UiSeedNode : UiIntNode {
   /// <summary>Creates a seed increment-button node with its key and optional button label.</summary>
-  public UiSeedNode(string key, string? displayName = null)
+  public UiSeedNode(UiKey key, string? displayName = null)
     : base(key, 0, new(int.MinValue, int.MaxValue), displayName) {
     // Replace the normal numeric control with an increment button. This customization
     // runs after DisplayNameAction; the display-name action handles labeled buttons itself,

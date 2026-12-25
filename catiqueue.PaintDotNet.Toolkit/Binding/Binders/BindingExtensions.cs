@@ -19,9 +19,9 @@ public static partial class BindingExtensions {
     ArgumentNullException.ThrowIfNull(provider);
     ArgumentNullException.ThrowIfNull(map);
     var resolved = provider.BindSource;
-    var name = $"{resolved.Name} -> {typeof(TResult).Name}";
+    var name = new BindName($"{resolved.Name.Value} -> {typeof(TResult).Name}");
     var input = GraphBindSource<T>.ResolveNode(resolved);
-    return new GraphBindSource<TResult>(name, new DerivedNode<T, TResult>(name, input, map));
+    return new GraphBindSource<TResult>(name, new DerivedNode<T, TResult>(name.Value, input, map));
   }
 
   /// <summary>Alternative call order for creating a binder from a target and a source.</summary>

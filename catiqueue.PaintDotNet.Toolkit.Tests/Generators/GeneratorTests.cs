@@ -51,7 +51,7 @@ public sealed class GeneratorTests {
     Assert.Contains("public static IBindSourceProvider<(T1, T2)> FromProviders<T1, T2>", bindSourceGroup, StringComparison.Ordinal);
     Assert.Contains("public static IBindSourceProvider<(T1, T2, T3, T4, T5)> FromProviders<T1, T2, T3, T4, T5>", bindSourceGroup, StringComparison.Ordinal);
     Assert.DoesNotContain("FromProviders<T1>(", bindSourceGroup, StringComparison.Ordinal);
-    Assert.Contains("var name = $\"{s1.Name}, {s2.Name}\";", bindSourceGroup, StringComparison.Ordinal);
+    Assert.Contains("var name = new BindName($\"{s1.Name.Value}, {s2.Name.Value}\");", bindSourceGroup, StringComparison.Ordinal);
 
     var extensions = Text("Arity.BindingExtensions.g.cs");
     Assert.Contains("public static IBindSourceProvider<TResult> Map<T1, T2, TResult>", extensions, StringComparison.Ordinal);

@@ -1,5 +1,6 @@
 ﻿using System;
 
+using catiqueue.PaintDotNet.Toolkit.UI;
 using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Base;
 
 namespace catiqueue.PaintDotNet.Toolkit.UI.Builders;
@@ -26,42 +27,42 @@ public sealed class UiBuilder {
   private readonly UiBuildContext _context = new();
   private UiBuilderBase? _rootBuilder;
 
-  /// <summary>Creates a panel as the root node. Panels are only allowed at the root.</summary>
-  /// <param name="key">
-  /// The root key. It must be non-empty, non-whitespace, and dot-free, matching the local-key
-  /// rule. Use a stable root key because it prefixes every property name.
-  /// </param>
-  public PanelBuilder Panel(string key = "Root") {
+  /// <summary>Creates a panel with the default <c>Root</c> key. Panels are only allowed at the root.</summary>
+  public PanelBuilder Panel() => Panel(UiLocalKey.Root);
+
+  /// <summary>Creates a panel as the root node using a validated dot-free root key.</summary>
+  public PanelBuilder Panel(UiLocalKey rootKey) {
+    Guard.ArgumentNull(rootKey);
     EnsureRootNotCreated();
-    UiBuilderBase.ValidateRootKey(key);
+    var key = new UiKey(rootKey.Value);
     _context.Register(key);
     var builder = new PanelBuilder(_context, key);
     _rootBuilder = builder;
     return builder;
   }
 
-  /// <summary>Creates an enum-valued tab set as the root node.</summary>
-  /// <param name="key">
-  /// The root key. It must be non-empty, non-whitespace, and dot-free, matching the local-key
-  /// rule. Use a stable root key because it prefixes every property name.
-  /// </param>
-  public TabsetBuilder<TEnum> Tabset<TEnum>(string key = "Root") where TEnum : struct, Enum {
+  /// <summary>Creates an enum-valued tab set with the default <c>Root</c> key.</summary>
+  public TabsetBuilder<TEnum> Tabset<TEnum>() where TEnum : struct, Enum => Tabset<TEnum>(UiLocalKey.Root);
+
+  /// <summary>Creates an enum-valued tab set as the root node using a validated dot-free root key.</summary>
+  public TabsetBuilder<TEnum> Tabset<TEnum>(UiLocalKey rootKey) where TEnum : struct, Enum {
+    Guard.ArgumentNull(rootKey);
     EnsureRootNotCreated();
-    UiBuilderBase.ValidateRootKey(key);
+    var key = new UiKey(rootKey.Value);
     _context.Register(key);
     var builder = new TabsetBuilder<TEnum>(_context, key);
     _rootBuilder = builder;
     return builder;
   }
 
-  /// <summary>Creates a tool selector as the root node.</summary>
-  /// <param name="key">
-  /// The root key. It must be non-empty, non-whitespace, and dot-free, matching the local-key
-  /// rule. Use a stable root key because it prefixes every property name.
-  /// </param>
-  public ToolSelectBuilder<TResult> ToolSelect<TResult>(string key = "Root") {
+  /// <summary>Creates a tool selector with the default <c>Root</c> key.</summary>
+  public ToolSelectBuilder<TResult> ToolSelect<TResult>() => ToolSelect<TResult>(UiLocalKey.Root);
+
+  /// <summary>Creates a tool selector as the root node using a validated dot-free root key.</summary>
+  public ToolSelectBuilder<TResult> ToolSelect<TResult>(UiLocalKey rootKey) {
+    Guard.ArgumentNull(rootKey);
     EnsureRootNotCreated();
-    UiBuilderBase.ValidateRootKey(key);
+    var key = new UiKey(rootKey.Value);
     _context.Register(key);
     var builder = new ToolSelectBuilder<TResult>(_context, key);
     _rootBuilder = builder;

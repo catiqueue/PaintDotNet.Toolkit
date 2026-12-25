@@ -207,73 +207,7 @@ Items identified while implementing earlier roadmap work rather than from the in
 pass.
 
 ### 8.1 Add shared validation guard helpers — P2
-- **Context:** Several validation sites repeat verbose `if (...) throw ...` blocks with
-  null/key/range/collection checks, especially in constructors and materialization helpers
-  added by §1.5/§1.6. The detailed messages and fail-fast behavior are useful, but the
-  vertical footprint and duplicated patterns are becoming noisy.
-- **Goal:** short, consistent one-line guard calls without losing descriptive diagnostics or
-  exception categories.
-- **Decision:** add internal one-line `Guard`/`Require` helpers (for example
-  `Guard.Argument(condition, message)` -> `ArgumentException`,
-  `Guard.State(condition, message)` -> `InvalidOperationException`, plus null/whitespace/range
-  helpers) and use them for repeated validation patterns only.
-  - Do **not** name or model them as debug/test asserts: release builds must still throw, and
-    `Assert` suggests a check stripped in Release or a test-only assertion.
-  - Prefer BCL helpers (`ArgumentNullException.ThrowIfNull`,
-    `ArgumentException.ThrowIfNullOrWhiteSpace`, range throw helpers) when their default
-    message is sufficient.
-  - Keep domain validators/materializers (such as `MaterializeChoices`, enum validation, and
-    `TabContainerStateHelper` lookup/type validation) responsible for multi-step invariants;
-    do not mechanically wrap every one-off condition in a generic guard if that hides intent.
-  - Preserve exception contracts: `ArgumentException`/`ArgumentNullException`/
-    `ArgumentOutOfRangeException` for invalid inputs, `InvalidOperationException` for invalid
-    state or missing/wrong-typed collection entries. Keep contextual messages (node kind, key,
-    expected type, index). `[CallerArgumentExpression]` can remove `nameof` noise where it
-    does not hide the parameter name.
-- **Scope to audit during implementation:** repeated null/key checks in `UiBuilderBase`,
-  `UiNodeBase`, tab/container nodes and helpers, `UiChoiceListNode`/factories,
-  `NamedBindSource`/`NamedBindTarget`, `ClassPropertySelector`, binding/model constructors,
-  and `ChangeTracker`/`CompiledUi`. UI construction is not a hot path, so eager message
-  construction is acceptable.
+completed.
 
 ### 8.2 Validate node/builder keys once with public key types — P2
-- **Context:** Full node keys are validated as strings at multiple boundaries
-  (`UiBuilderBase.ValidateKey`, `UiNodeBase`, tab/container node constructors and
-  `TabContainerStateHelper`), while builders allocate child keys and nodes revalidate them
-  after materialization. Raw node constructors and factories also accept public strings, so
-  validation cannot simply move to builders. Local child keys have an additional no-`.` rule.
-- **Decision:** make key validation a public, one-time validated value type instead of plain
-  strings. Public APIs intentionally switch from `string` keys to public key types:
-  - `UiKey` for full node keys (non-null/non-whitespace; dot-separated path semantics).
-  - `UiLocalKey` for dot-free builder child/local keys (non-null/non-whitespace and no `.`).
-  - The two types are non-interchangeable public types sharing internal validation helpers,
-    so the compiler prevents passing a local key where a full key is required and vice versa.
-  - Both are immutable sealed classes/records (not defaultable structs, since
-    `default(UiKey)` would bypass validation), use ordinal equality/hash/`ToString`, and expose
-    the raw string (for example `.Value`) for Paint.NET `Property` names.
-  - Key syntax validity is separate from tree uniqueness: `UiBuildContext` still owns
-    duplicate-key rejection and `CompiledUi` still rejects duplicate property names from the
-    resulting property collection.
-- **Migration surface:** `UiNodeBase.Key`, node constructors and static factories, builder
-  root/local parameters (`UiBuilder`, `UiBuilderBase`, `UiContainerBuilder`, tab/tool builders,
-  `UiValueBuilder`), `UiBuildContext.Register`, and all examples/XML docs. Builders create
-  keys at their public boundary, context registration receives validated keys, and nodes trust
-  them. `UiNodeBase.Key` exposes `UiKey`, builder local-key parameters take `UiLocalKey`, and
-  default root-key behavior (`"Root"`) is preserved through parameterless overloads or a
-  default `UiKey` factory rather than string optional parameters.
-- **Binding names are a separate concept:** `NamedBindSource.Name` and `NamedBindTarget.Name`
-  are diagnostic/composed identities (`selector.ToString()`, derived names such as
-  `"({resolved.Name} to {Type})"`), not UI node keys. Do not apply `UiKey`/dot/local rules to
-  them.
-  - **Decision:** introduce a public immutable `BindName` validated once for non-null/
-    non-whitespace only. Use it in `NamedBindSource(…)`, `NamedBindTarget(…)`,
-    `INamedBindSource.Name`, `NamedBindSource.ForPropertyName`, `BindSource.ForPropertyName`
-    where applicable, binding extensions/composed names, selectors, and examples. `BindName`
-    exposes the raw string for `PropertyCollection` lookups and diagnostics; binding equality
-    remains name-only via `BindName` ordinal equality/hash.
-- **Decision:** omit implicit conversions from `string` so call sites always make key/bind-name
-  creation visible and validation cannot be bypassed accidentally. Group `UiKey`/`UiLocalKey`
-  and `BindName` with their respective UI/binding concepts following the repository layout,
-  and migrate toolkit code, examples, generated factories, and skill/XML docs together.
-- Validation should verify invalid/empty keys, local-key dots, duplicate registration,
-  property-name compatibility, binding equality behavior, and Debug/Release builds.
+completed.

@@ -1,4 +1,5 @@
-﻿using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Base;
+﻿using catiqueue.PaintDotNet.Toolkit.UI;
+using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Base;
 using PaintDotNet.PropertySystem;
 
 namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Values;
@@ -8,9 +9,9 @@ namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Values;
 /// </summary>
 public sealed class UiCheckboxNode : UiValueNodeBase<bool> {
   /// <summary>Creates a checkbox node with its key, default value, and optional display name.</summary>
-  public UiCheckboxNode(string key, bool defaultValue, string? displayName = null)
+  public UiCheckboxNode(UiKey key, bool defaultValue, string? displayName = null)
     : base(key, defaultValue, displayName) {
-    Property = new BooleanProperty(key, defaultValue);
+    Property = new BooleanProperty(key.Value, defaultValue);
   }
 
   /// <inheritdoc />

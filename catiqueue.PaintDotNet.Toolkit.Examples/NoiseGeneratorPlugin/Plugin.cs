@@ -1,6 +1,7 @@
 using catiqueue.PaintDotNet.Toolkit.Math;
 using catiqueue.PaintDotNet.Toolkit.Plugins;
 using catiqueue.PaintDotNet.Toolkit.Plugins.Rendering;
+using catiqueue.PaintDotNet.Toolkit.UI;
 using catiqueue.PaintDotNet.Toolkit.UI.Nodes;
 using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Tabs;
 using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Values;
@@ -25,12 +26,12 @@ public sealed class Plugin() : CpuPluginBase<Options>(new Info()) {
     // The same UI can be built directly from node constructors without using the builder layer.
     // Keys mirror the hierarchy that the builder layer would have generated:
     // Root -> NoiseGen (tab set) -> Default (tab page) -> seed/colored, plus precision at Root.
-    var precision = new UiIntNode("Root.Precision", new InclusiveRange<int>(2, 255), "Color depth");
-    var seed = new UiSeedNode("Root.NoiseGen.Default.Seed", "Reseed");
-    var colored = new UiCheckboxNode("Root.NoiseGen.Default.Colored", false, "Color?");
-    var defaultNoiseGenTab = new UiTabPageNode("Root.NoiseGen.Default", "Default", seed, colored);
-    var noiseGen = new UiPageNode<NoiseGenTabs>("Root.NoiseGen", defaultNoiseGenTab);
-    var root = new UiPanelNode("Root", precision, noiseGen);
+    var precision = new UiIntNode(new UiKey("Root.Precision"), new InclusiveRange<int>(2, 255), "Color depth");
+    var seed = new UiSeedNode(new UiKey("Root.NoiseGen.Default.Seed"), "Reseed");
+    var colored = new UiCheckboxNode(new UiKey("Root.NoiseGen.Default.Colored"), false, "Color?");
+    var defaultNoiseGenTab = new UiTabPageNode(new UiKey("Root.NoiseGen.Default"), "Default", seed, colored);
+    var noiseGen = new UiPageNode<NoiseGenTabs>(new UiKey("Root.NoiseGen"), defaultNoiseGenTab);
+    var root = new UiPanelNode(new UiKey("Root"), precision, noiseGen);
 
     var model = new PluginModelBuilder<Options>(root);
     // Precision maps directly; seed + colored are combined into a new NoiseGenerator.

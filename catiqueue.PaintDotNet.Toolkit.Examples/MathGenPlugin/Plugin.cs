@@ -117,7 +117,7 @@ public sealed partial class Plugin() : CpuPluginBase<Options>(new Info()) {
       }).Display("Interpreter (grayscale only reads the alpha channel)");
 
     // Capture the document-size getter; it is evaluated on token apply and render refresh.
-    var documentSize = BindSource.From("DocumentSize", GetDocumentSize);
+    var documentSize = BindSource.From(new BindName("DocumentSize"), GetDocumentSize);
     // Reuse the same symmetric camera controls as the Xor example.
     var cameraNodes = root.AddSymmetricPixelCamera(ushort.MaxValue, ushort.MaxValue, 512);
     var cameraSource = cameraNodes.ToPixelCameraSource(documentSize);

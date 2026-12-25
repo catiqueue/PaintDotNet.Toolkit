@@ -1,4 +1,5 @@
 ﻿using System;
+using catiqueue.PaintDotNet.Toolkit.UI;
 using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Base;
 using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Tabs;
 
@@ -11,7 +12,7 @@ namespace catiqueue.PaintDotNet.Toolkit.UI.Builders;
 public sealed class TabPageBuilder : UiContainerBuilder {
   private string? _displayName;
 
-  internal TabPageBuilder(UiBuildContext context, string key) : base(context, key) { }
+  internal TabPageBuilder(UiBuildContext context, UiKey key) : base(context, key) { }
 
   /// <summary>The tab label configured via <see cref="Display"/>.</summary>
   public string? DisplayName => _displayName;

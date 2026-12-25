@@ -1,4 +1,5 @@
 using System;
+using catiqueue.PaintDotNet.Toolkit.UI;
 using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Base;
 
 namespace catiqueue.PaintDotNet.Toolkit.UI.Builders;
@@ -10,10 +11,10 @@ namespace catiqueue.PaintDotNet.Toolkit.UI.Builders;
 /// </summary>
 internal sealed class UiCustomNodeBuilder<TNode> : UiBuilderBase
   where TNode : IUiNode {
-  private readonly Func<string, TNode> _factory;
+  private readonly Func<UiKey, TNode> _factory;
 
   /// <summary>Creates a wrapper for the allocated key and node factory.</summary>
-  public UiCustomNodeBuilder(UiBuildContext context, string key, Func<string, TNode> factory)
+  public UiCustomNodeBuilder(UiBuildContext context, UiKey key, Func<UiKey, TNode> factory)
     : base(context, key) {
     ArgumentNullException.ThrowIfNull(factory);
     _factory = factory;

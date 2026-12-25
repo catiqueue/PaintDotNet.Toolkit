@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using catiqueue.PaintDotNet.Toolkit.UI;
 using catiqueue.PaintDotNet.Toolkit.UI.Builders;
 using PaintDotNet.IndirectUI;
 using PaintDotNet.PropertySystem;
@@ -6,16 +7,16 @@ using PaintDotNet.PropertySystem;
 namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Base;
 
 /// <summary>
-/// Common base for UI nodes: validates and stores the node key, and leaves property
-/// enumeration and control construction to concrete node types.
+/// Common base for UI nodes: stores the validated node key and leaves property enumeration
+/// and control construction to concrete node types.
 /// </summary>
 public abstract class UiNodeBase : IUiNode {
-  /// <summary>The unique key for this node; also used as the property name for value nodes.</summary>
-  public string Key { get; }
+  /// <summary>The unique validated key for this node; also used as the property name for value nodes.</summary>
+  public UiKey Key { get; }
 
   /// <summary>
-  /// Validates and stores the node key using the same full-key rules as builders: a
-  /// dot-separated path of non-empty, non-whitespace, dot-free segments.
+  /// Stores an already-validated full node key. Raw node construction requires callers to
+  /// create a <see cref="UiKey"/> explicitly; builders allocate keys at their public boundary.
   /// </summary>
   /// <remarks>
   /// Keys become Paint.NET property names and therefore affect configuration
@@ -23,8 +24,9 @@ public abstract class UiNodeBase : IUiNode {
   /// the hierarchy; raw node construction requires explicit keys, so callers choose the
   /// persisted names directly.
   /// </remarks>
-  protected UiNodeBase(string key) {
-    Key = UiBuilderBase.ValidateKey(key);
+  protected UiNodeBase(UiKey key) {
+    Guard.ArgumentNull(key);
+    Key = key;
   }
 
   /// <summary>Properties contributed by this node and any children.</summary>

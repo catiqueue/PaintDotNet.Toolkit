@@ -49,10 +49,10 @@ public sealed partial class PluginModelBuilder<TOptions>
       IBindSourceProvider<T> source,
       Expression<Func<TOptions, T>> selector) {
     ThrowIfBuilt();
-    ArgumentNullException.ThrowIfNull(source);
-    ArgumentNullException.ThrowIfNull(selector);
+    Guard.ArgumentNull(source);
+    Guard.ArgumentNull(selector);
     var target = ClassPropertySelector<TOptions, T>.CreateSetter(selector);
-    var propertyName = target.Name;
+    var propertyName = target.Name.Value;
     if (_boundTargets.Contains(propertyName))
       throw new InvalidOperationException(
         $"Options property '{typeof(TOptions).Name}.{propertyName}' is already bound.");
@@ -73,8 +73,8 @@ public sealed partial class PluginModelBuilder<TOptions>
       IBindSourceProvider<T> source,
       Action<T, TOptions> reaction) {
     ThrowIfBuilt();
-    ArgumentNullException.ThrowIfNull(source);
-    ArgumentNullException.ThrowIfNull(reaction);
+    Guard.ArgumentNull(source);
+    Guard.ArgumentNull(reaction);
     _reactions.Add(new ReactionBinding<TOptions, T>(source.BindSource, reaction));
     return this;
   }

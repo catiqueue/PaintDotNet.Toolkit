@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using catiqueue.PaintDotNet.Toolkit.UI;
 using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Base;
 using PaintDotNet.PropertySystem;
 
@@ -16,14 +17,14 @@ public sealed class UiChoiceListNode<TValue> : UiValueNodeBase<TValue> where TVa
   public IReadOnlyList<UiChoiceListNodeChoice<TValue>> Choices { get; }
 
   /// <summary>Creates a choice list node with its key, ordered choices, and optional display name.</summary>
-  public UiChoiceListNode(string key, IEnumerable<UiChoiceListNodeChoice<TValue>> choices, string? displayName = null)
+  public UiChoiceListNode(UiKey key, IEnumerable<UiChoiceListNodeChoice<TValue>> choices, string? displayName = null)
     : this(key, MaterializeChoices(key, choices), displayName) { }
 
-  private UiChoiceListNode(string key, UiChoiceListNodeChoice<TValue>[] choices, string? displayName)
+  private UiChoiceListNode(UiKey key, UiChoiceListNodeChoice<TValue>[] choices, string? displayName)
     : base(key, choices[0].Value, displayName) {
     Choices = choices;
     // Paint.NET stores choices as objects; the first item is selected by default.
-    Property = new StaticListChoiceProperty(key, [.. choices.Select(c => (object)c.Value)], 0);
+    Property = new StaticListChoiceProperty(key.Value, [.. choices.Select(c => (object)c.Value)], 0);
     // Map each underlying value to the display text supplied by the choice record.
     controlCustomizer.AddConfig("ValueDisplays", control => {
       foreach (var choice in choices)
@@ -37,27 +38,21 @@ public sealed class UiChoiceListNode<TValue> : UiValueNodeBase<TValue> where TVa
   /// values and labels (using <see cref="EqualityComparer{T}.Default"/> for values and
   /// ordinal comparison for labels).
   /// </summary>
-  private static UiChoiceListNodeChoice<TValue>[] MaterializeChoices(string key, IEnumerable<UiChoiceListNodeChoice<TValue>> choices) {
+  private static UiChoiceListNodeChoice<TValue>[] MaterializeChoices(UiKey key, IEnumerable<UiChoiceListNodeChoice<TValue>> choices) {
     ArgumentNullException.ThrowIfNull(choices);
     var materialized = choices.ToArray();
-    if (materialized.Length == 0)
-      throw new ArgumentException($"Choice list '{key}' must contain at least one choice.", nameof(choices));
+    Guard.Argument(materialized.Length > 0, $"Choice list '{key}' must contain at least one choice.", nameof(choices));
     // Paint.NET keys choices by underlying value and display names by value, so duplicates
     // or invalid labels would select ambiguous items or overwrite display text.
     var seenValues = new HashSet<TValue>(EqualityComparer<TValue>.Default);
     var seenDisplays = new HashSet<string>(StringComparer.Ordinal);
     for (var index = 0; index < materialized.Length; index++) {
       var choice = materialized[index];
-      if (choice is null)
-        throw new ArgumentException($"Choice list '{key}' contains a null choice at index {index}.", nameof(choices));
-      if (choice.Value is null)
-        throw new ArgumentException($"Choice list '{key}' choice at index {index} has a null value.", nameof(choices));
-      if (string.IsNullOrWhiteSpace(choice.Display))
-        throw new ArgumentException($"Choice list '{key}' choice at index {index} has a null or whitespace display label.", nameof(choices));
-      if (!seenValues.Add(choice.Value))
-        throw new ArgumentException($"Choice list '{key}' contains duplicate value '{choice.Value}' at index {index}.", nameof(choices));
-      if (!seenDisplays.Add(choice.Display))
-        throw new ArgumentException($"Choice list '{key}' contains duplicate display label '{choice.Display}' at index {index}.", nameof(choices));
+      Guard.Argument(choice is not null, $"Choice list '{key}' contains a null choice at index {index}.", nameof(choices));
+      Guard.Argument(choice!.Value is not null, $"Choice list '{key}' choice at index {index} has a null value.", nameof(choices));
+      Guard.Argument(!string.IsNullOrWhiteSpace(choice.Display), $"Choice list '{key}' choice at index {index} has a null or whitespace display label.", nameof(choices));
+      Guard.Argument(seenValues.Add(choice.Value!), $"Choice list '{key}' contains duplicate value '{choice.Value}' at index {index}.", nameof(choices));
+      Guard.Argument(seenDisplays.Add(choice.Display), $"Choice list '{key}' contains duplicate display label '{choice.Display}' at index {index}.", nameof(choices));
     }
     return materialized;
   }

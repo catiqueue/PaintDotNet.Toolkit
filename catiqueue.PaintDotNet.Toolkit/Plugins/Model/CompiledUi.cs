@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using catiqueue.PaintDotNet.Toolkit.UI;
 using catiqueue.PaintDotNet.Toolkit.UI.Builders;
 using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Base;
 using PaintDotNet.IndirectUI;
@@ -42,7 +43,7 @@ public sealed class CompiledUi {
     var names = new List<string>(_properties.Length);
     var seen = new HashSet<string>(StringComparer.Ordinal);
     foreach (var property in _properties) {
-      UiBuilderBase.ValidateKey(property.Name);
+      UiKeyValidation.ValidateFullKey(property.Name);
       if (!seen.Add(property.Name))
         throw new InvalidOperationException($"Duplicate UI property key '{property.Name}'.");
       names.Add(property.Name);

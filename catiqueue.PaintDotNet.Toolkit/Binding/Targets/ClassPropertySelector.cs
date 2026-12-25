@@ -12,6 +12,7 @@ namespace catiqueue.PaintDotNet.Toolkit.Binding;
 public static class ClassPropertySelector<TClass, TProperty> {
   /// <summary>Validates that the expression is a direct, writable property access.</summary>
   private static void ValidateSelector(Expression<Func<TClass, TProperty>> selector, out PropertyInfo propertyInfo) {
+    Guard.ArgumentNull(selector);
     if (selector.Body is not MemberExpression memberExpression)
       throw new ArgumentException("The expression must be a simple property access", nameof(selector));
     if (memberExpression.Member is not PropertyInfo { CanWrite: true } checkedPropertyInfo)
@@ -34,6 +35,6 @@ public static class ClassPropertySelector<TClass, TProperty> {
       valueParam);
 
     // The property name is the stable diagnostic and duplicate-detection identity of the target.
-    return new NamedBindTarget<TClass, TProperty>(propertyInfo.Name, setterExpression.Compile());
+    return new NamedBindTarget<TClass, TProperty>(new BindName(propertyInfo.Name), setterExpression.Compile());
   }
 }

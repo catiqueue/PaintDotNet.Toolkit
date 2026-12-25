@@ -1,7 +1,8 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using catiqueue.PaintDotNet.Toolkit.Binding;
+using catiqueue.PaintDotNet.Toolkit.UI;
 using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Base;
 using PaintDotNet.IndirectUI;
 using PaintDotNet.PropertySystem;
@@ -10,7 +11,7 @@ namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Tabs;
 
 /// <summary>
 /// A tool selector: a tab container where each tab is a tool that produces a result of
-/// type <typeparamref name="T"/>. The selected tab's bind source determines the value
+/// type <typeparamref name="TResult"/>. The selected tab's bind source determines the value
 /// exposed by this node.
 /// </summary>
 public sealed class UiToolSelectNode<TResult> : UiNodeBase, IUiValueNode<TResult>, IUiNodeWithChildren {
@@ -31,25 +32,26 @@ public sealed class UiToolSelectNode<TResult> : UiNodeBase, IUiValueNode<TResult
   public INamedBindSource<TResult> BindSource { get; }
 
   /// <summary>Creates a tool selector with its key and ordered tool tabs.</summary>
-  public UiToolSelectNode(string key, params UiTabToolNodeBase<TResult>[] tabs) : base(key) {
+  public UiToolSelectNode(UiKey key, params UiTabToolNodeBase<TResult>[] tabs) : base(key) {
     ArgumentNullException.ThrowIfNull(tabs);
     foreach (var tab in tabs)
       ArgumentNullException.ThrowIfNull(tab);
-    if (tabs.Length == 0)
-      throw new InvalidOperationException($"Tool select '{key}' must contain at least one tool tab.");
+    Guard.State(tabs.Length > 0, $"Tool select '{key}' must contain at least one tool tab.");
     _tabs = [.. tabs];
 
     // The helper owns the one shared state property used by bindings, controls, and Properties.
     stateHelper = new TabContainerStateHelper(key, TabContainerNodeKind.ToolSelect, _tabs.Length);
 
-    var indexNode = new TabIndexNode(key, stateHelper);
+    var indexNode = new TabIndexNode(key.Value, stateHelper);
     var tabNodes = new ProviderNode<TResult>[_tabs.Length];
     for (var index = 0; index < _tabs.Length; index++)
       tabNodes[index] = GraphBindSource<TResult>.ResolveNode(_tabs[index].BindSource);
-    BindSource = new GraphBindSource<TResult>(key, new CompositeNode<TResult>(key, runtime => {
-      var selectedIndex = runtime.Evaluate(indexNode);
-      return runtime.Evaluate(tabNodes[selectedIndex]);
-    }));
+    BindSource = new GraphBindSource<TResult>(
+      new BindName(key.Value),
+      new CompositeNode<TResult>(key.Value, runtime => {
+        var selectedIndex = runtime.Evaluate(indexNode);
+        return runtime.Evaluate(tabNodes[selectedIndex]);
+      }));
 
     containerBuilder = new(
       // Bind the control to the property collection's validated state property instance.

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using catiqueue.PaintDotNet.Toolkit.Binding;
+using catiqueue.PaintDotNet.Toolkit.UI;
 using PaintDotNet.IndirectUI;
 using PaintDotNet.PropertySystem;
 
@@ -57,14 +58,15 @@ public abstract class UiValueNodeBase<T> : UiNodeBase, IUiValueNode<T> {
   public INamedBindSource<T> BindSource { get; }
 
   /// <summary>Creates a leaf value node with its key, initial default value, and optional display name.</summary>
-  protected UiValueNodeBase(string key, T defaultValue, string? displayName = null) : base(key) {
+  protected UiValueNodeBase(UiKey key, T defaultValue, string? displayName = null) : base(key) {
     Default = defaultValue;
     DisplayName = displayName;
     if (displayName is not null)
       controlCustomizer.AddConfig(nameof(DisplayName), control => DisplayNameAction(control, displayName));
     // The property name is the node key, so the bind source reads that property lazily
     // and reports lookup/type failures with this node's key as the source name.
-    BindSource = new GraphBindSource<T>(Key, new PropertyNode<T>(Key, Key));
+    var bindName = new BindName(Key.Value);
+    BindSource = new GraphBindSource<T>(bindName, new PropertyNode<T>(bindName, bindName));
   }
 
   /// <summary>
@@ -74,14 +76,14 @@ public abstract class UiValueNodeBase<T> : UiNodeBase, IUiValueNode<T> {
   /// </summary>
   public override ControlInfo BuildControl(PropertyCollection props) {
     ArgumentNullException.ThrowIfNull(props);
-    if (!props.TryGetProperty(Key, out var property) || property is null) {
+    if (!props.TryGetProperty(Key.Value, out var property) || property is null) {
       throw new InvalidOperationException(
-        $"Value node '{Key}' requires a '{Property.GetType().Name}' property named '{Key}', " +
+        $"Value node '{Key.Value}' requires a '{Property.GetType().Name}' property named '{Key.Value}', " +
         "but the property collection does not contain that property.");
     }
     if (!Property.GetType().IsInstanceOfType(property)) {
       throw new InvalidOperationException(
-        $"Value node '{Key}' requires a '{Property.GetType().Name}' property named '{Key}', " +
+        $"Value node '{Key.Value}' requires a '{Property.GetType().Name}' property named '{Key.Value}', " +
         $"but the property collection contains '{property.GetType().Name}'.");
     }
     return controlCustomizer.ApplyConfig(PropertyControlInfo.CreateFor(property));

@@ -2,6 +2,7 @@ using catiqueue.PaintDotNet.Toolkit.Examples.Extensions;
 using catiqueue.PaintDotNet.Toolkit.Math;
 using catiqueue.PaintDotNet.Toolkit.Plugins;
 using catiqueue.PaintDotNet.Toolkit.Plugins.Rendering;
+using catiqueue.PaintDotNet.Toolkit.UI;
 using catiqueue.PaintDotNet.Toolkit.UI.Builders;
 using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Base;
 using PaintDotNet.Imaging;
@@ -39,22 +40,22 @@ public sealed partial class Plugin() : CpuPluginBase<Options>(new Info()) {
     var camera = root.AddZeroBasedPixelCamera(ushort.MaxValue, ushort.MaxValue, 512);
 
     // Filter tool selector: one constant tool (Prime) and one configurable tool (Divisible).
-    var filter = root.ToolSelect<IFilter>("Filter");
-    filter.ConstantTool("Prime", PrimeFilter.Instance).Display("Prime");
-    var divisibleTab = filter.Tool("Divisible").Display("Divisible");
-    var divisor = divisibleTab.Int("Divisor", new InclusiveRange<int>(1, 512)).Display("Divisor");
+    var filter = root.ToolSelect<IFilter>(new UiLocalKey("Filter"));
+    filter.ConstantTool(new UiLocalKey("Prime"), PrimeFilter.Instance).Display("Prime");
+    var divisibleTab = filter.Tool(new UiLocalKey("Divisible")).Display("Divisible");
+    var divisor = divisibleTab.Int(new UiLocalKey("Divisor"), new InclusiveRange<int>(1, 512)).Display("Divisor");
     // Derived binding rebuilds the DivisibleFilter whenever the divisor value changes.
     divisibleTab.Value(divisor, d => new DivisibleFilter(d));
 
     // Enum-backed choice list for the bitwise operation.
-    var operation = root.ChoiceListFromEnum<Operation>("Operation").Display("Operation");
+    var operation = root.ChoiceListFromEnum<Operation>(new UiLocalKey("Operation")).Display("Operation");
 
     // Painter tool selector: constant HSV painter and a solid-color painter driven by a color wheel.
-    var painter = root.ToolSelect<IPainter>("Painter");
-    painter.ConstantTool("HSV", HsvPainter.Instance).Display("HSV");
-    var solidTab = painter.Tool("Solid").Display("Solid Color");
+    var painter = root.ToolSelect<IPainter>(new UiLocalKey("Painter"));
+    painter.ConstantTool(new UiLocalKey("HSV"), HsvPainter.Instance).Display("HSV");
+    var solidTab = painter.Tool(new UiLocalKey("Solid")).Display("Solid Color");
     // The color wheel's value is ManagedColor; the painter converts it to BGRA32 at render setup.
-    var color = solidTab.Colorwheel("Color", ManagedColor.Create(SrgbColors.Black)).Display("Color");
+    var color = solidTab.Colorwheel(new UiLocalKey("Color"), ManagedColor.Create(SrgbColors.Black)).Display("Color");
     solidTab.Value(color, c => new SolidPainter(c));
 
     var model = new PluginModelBuilder<Options>(ui);

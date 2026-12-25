@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using catiqueue.PaintDotNet.Toolkit.UI;
 using catiqueue.PaintDotNet.Toolkit.UI.Builders;
 using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Tabs;
 using PaintDotNet.PropertySystem;
@@ -17,16 +18,13 @@ internal static class UiNodeTreeValidator {
   public static void Validate(IUiNode root) {
     ArgumentNullException.ThrowIfNull(root);
     // The root key is a single dot-free path segment, matching the builder root rule.
-    UiBuilderBase.ValidateRootKey(root.Key);
-    var seenKeys = new HashSet<string>(StringComparer.Ordinal);
+    UiKeyValidation.ValidateRootKey(root.Key.Value);
+    var seenKeys = new HashSet<UiKey>();
     ValidateNode(root, parent: null, seenKeys);
   }
 
   /// <summary>Recursively validates one node and its children.</summary>
-  private static void ValidateNode(IUiNode node, IUiNode? parent, HashSet<string> seenKeys) {
-    // Re-check the full key format so custom IUiNode implementations receive the same rules
-    // as built-in nodes constructed through UiNodeBase.
-    UiBuilderBase.ValidateKey(node.Key);
+  private static void ValidateNode(IUiNode node, IUiNode? parent, HashSet<UiKey> seenKeys) {
     if (!seenKeys.Add(node.Key)) {
       var parentContext = parent is null
         ? "the root"
@@ -37,13 +35,13 @@ internal static class UiNodeTreeValidator {
 
     if (parent is not null) {
       // Every direct child key must add exactly one path segment to its parent key.
-      var expectedPrefix = parent.Key + ".";
-      if (!node.Key.StartsWith(expectedPrefix, StringComparison.Ordinal)) {
+      var expectedPrefix = parent.Key.Value + ".";
+      if (!node.Key.Value.StartsWith(expectedPrefix, StringComparison.Ordinal)) {
         throw new InvalidOperationException(
           $"UI node '{node.Key}' ({node.GetType().Name}) is a child of '{parent.Key}' ({parent.GetType().Name}) " +
           $"but its key must start with '{expectedPrefix}'.");
       }
-      var segment = node.Key[expectedPrefix.Length..];
+      var segment = node.Key.Value[expectedPrefix.Length..];
       if (segment.Length == 0 || string.IsNullOrWhiteSpace(segment) || segment.Contains('.')) {
         throw new InvalidOperationException(
           $"UI node '{node.Key}' ({node.GetType().Name}) is a child of '{parent.Key}' ({parent.GetType().Name}) " +
@@ -58,7 +56,7 @@ internal static class UiNodeTreeValidator {
           $"Value node '{node.Key}' ({node.GetType().Name}) must own exactly one property named '{node.Key}', " +
           $"but it owns {properties.Length} properties.");
       }
-      if (properties[0].Name != node.Key) {
+      if (properties[0].Name != node.Key.Value) {
         throw new InvalidOperationException(
           $"Value node '{node.Key}' ({node.GetType().Name}) must own a property named '{node.Key}', " +
           $"but its property is named '{properties[0].Name}'.");

@@ -5,6 +5,7 @@ using System.Reflection;
 using catiqueue.PaintDotNet.Toolkit.Binding;
 using catiqueue.PaintDotNet.Toolkit.Examples.Extensions;
 using catiqueue.PaintDotNet.Toolkit.Math;
+using catiqueue.PaintDotNet.Toolkit.UI;
 using catiqueue.PaintDotNet.Toolkit.Plugins;
 using catiqueue.PaintDotNet.Toolkit.UI.Builders;
 using catiqueue.PaintDotNet.Toolkit.UI.Nodes;
@@ -59,14 +60,14 @@ public sealed class ProviderGraphTests {
     var a = 1;
     var b = 2;
     var mapCalls = 0;
-    var sourceA = BindSource.From("A", () => a);
-    var sourceB = BindSource.From("B", () => b);
+    var sourceA = BindSource.From(new BindName("A"), () => a);
+    var sourceB = BindSource.From(new BindName("B"), () => b);
     var sumSource = BindSourceGroup.FromProviders(sourceA, sourceB)
       .Map((x, y) => {
         mapCalls++;
         return new Box(x + y);
       });
-    var model = new PluginModelBuilder<TestOptions>(new UiPanelNode("Root"))
+    var model = new PluginModelBuilder<TestOptions>(new UiPanelNode(new UiKey("Root")))
       .Bind(sumSource, o => o.Box)
       .Build();
     var options = new TestOptions();
@@ -94,8 +95,8 @@ public sealed class ProviderGraphTests {
 
     var ui = new UiBuilder();
     var root = ui.Panel();
-    var controlA = root.Int("A", 1, 0, 100);
-    var controlB = root.Int("B", 2, 0, 100);
+    var controlA = root.Int(new UiLocalKey("A"), 1, 0, 100);
+    var controlB = root.Int(new UiLocalKey("B"), 2, 0, 100);
     var propertyMapCalls = 0;
     var propertySum = BindSourceGroup.FromProviders(controlA, controlB)
       .Map((x, y) => {
@@ -125,8 +126,8 @@ public sealed class ProviderGraphTests {
     var external = 5;
     var documentSize = new Size<int>(100, 50);
     var refreshCalls = 0;
-    var externalSource = BindSource.From("External", () => external);
-    var documentSource = BindSource.From("DocumentSize", () => documentSize);
+    var externalSource = BindSource.From(new BindName("External"), () => external);
+    var documentSource = BindSource.From(new BindName("DocumentSize"), () => documentSize);
     var refreshSource = BindSourceGroup.FromProviders(externalSource, documentSource)
       .Map((value, size) => {
         refreshCalls++;
@@ -134,7 +135,7 @@ public sealed class ProviderGraphTests {
       });
     var reactionValues = new List<int>();
     var reactionSnapshots = new List<TestOptions>();
-    var model = new PluginModelBuilder<TestOptions>(new UiPanelNode("Root"))
+    var model = new PluginModelBuilder<TestOptions>(new UiPanelNode(new UiKey("Root")))
       .Bind(refreshSource, o => o.RefreshBox)
       .BindReaction<Box>(refreshSource, (value, opts) => {
         reactionValues.Add(value.Value);
@@ -173,8 +174,8 @@ public sealed class ProviderGraphTests {
 
     var reactionInput = 1;
     var reactionFired = new List<int>();
-    var reactionModel = new PluginModelBuilder<TestOptions>(new UiPanelNode("Root"))
-      .BindReaction(BindSource.From("ReactionInput", () => reactionInput), (int value, TestOptions _) => reactionFired.Add(value))
+    var reactionModel = new PluginModelBuilder<TestOptions>(new UiPanelNode(new UiKey("Root")))
+      .BindReaction(BindSource.From(new BindName("ReactionInput"), () => reactionInput), (int value, TestOptions _) => reactionFired.Add(value))
       .Build();
     var reactionOptions = new TestOptions();
     reactionModel.Apply(empty, reactionOptions);
@@ -184,7 +185,7 @@ public sealed class ProviderGraphTests {
     Assert.Equal([1, 2], reactionFired);
 
     var viewportWidth = 100;
-    var viewportSource = BindSource.From("DocumentSize", () => new Size<int>(viewportWidth, 50));
+    var viewportSource = BindSource.From(new BindName("DocumentSize"), () => new Size<int>(viewportWidth, 50));
     var cameraUi = new UiBuilder();
     var cameraNodes = cameraUi.Panel().AddZeroBasedPixelCamera(100, 100, 10);
     var cameraModel = new PluginModelBuilder<TestOptions>(cameraUi)
@@ -208,9 +209,9 @@ public sealed class ProviderGraphTests {
   public void ToolSelectionAndValueTypeSnapshots() {
     var toolUi = new UiBuilder();
     var toolRoot = toolUi.Panel();
-    var selector = toolRoot.ToolSelect<int>("Tools");
-    selector.ConstantTool("A", 10);
-    selector.ConstantTool("B", 20);
+    var selector = toolRoot.ToolSelect<int>(new UiLocalKey("Tools"));
+    selector.ConstantTool(new UiLocalKey("A"), 10);
+    selector.ConstantTool(new UiLocalKey("B"), 20);
     var toolModel = new PluginModelBuilder<TestOptions>(toolUi)
       .Bind(selector, o => o.Value)
       .Build();
@@ -223,23 +224,23 @@ public sealed class ProviderGraphTests {
     toolModel.Apply(toolProps, toolOptions);
     Assert.Equal(20, toolOptions.Value);
 
-    var checkbox = new UiCheckboxNode("Root.Flag", true);
+    var checkbox = new UiCheckboxNode(new UiKey("Root.Flag"), true);
     var checkboxProps = new PropertyCollection([checkbox.Property]);
     Assert.True(checkbox.BindSource.Get(checkboxProps));
-    var page = new UiPageNode<TestTabs>("Root.Page",
-      new UiTabPageNode("Root.Page.First"),
-      new UiTabPageNode("Root.Page.Second"));
+    var page = new UiPageNode<TestTabs>(new UiKey("Root.Page"),
+      new UiTabPageNode(new UiKey("Root.Page.First")),
+      new UiTabPageNode(new UiKey("Root.Page.Second")));
     var pageProps = new PropertyCollection(page.Properties);
     Assert.Equal(TestTabs.First, page.BindSource.Get(pageProps));
 
     var color = ManagedColor.Create(SrgbColors.Black);
-    var colorSource = BindSource.From("Color", () => color);
+    var colorSource = BindSource.From(new BindName("Color"), () => color);
     var colorMapCalls = 0;
     var colorMap = colorSource.Map(value => {
       colorMapCalls++;
       return value;
     });
-    var colorModel = new PluginModelBuilder<TestOptions>(new UiPanelNode("Root"))
+    var colorModel = new PluginModelBuilder<TestOptions>(new UiPanelNode(new UiKey("Root")))
       .Bind(colorMap, o => o.Color)
       .Build();
     var colorOptions = new TestOptions();
@@ -263,17 +264,17 @@ public sealed class ProviderGraphTests {
   /// <summary>Generated provider-group and BindDerived arities compose up to five sources.</summary>
   [Fact]
   public void DerivedMapAritiesComposeSources() {
-    var a = BindSource.From("A", () => 1);
-    var b = BindSource.From("B", () => 2);
-    var c = BindSource.From("C", () => 3);
-    var d = BindSource.From("D", () => 4);
-    var e = BindSource.From("E", () => 5);
+    var a = BindSource.From(new BindName("A"), () => 1);
+    var b = BindSource.From(new BindName("B"), () => 2);
+    var c = BindSource.From(new BindName("C"), () => 3);
+    var d = BindSource.From(new BindName("D"), () => 4);
+    var e = BindSource.From(new BindName("E"), () => 5);
     var sum5 = BindSourceGroup.FromProviders(a, b, c, d, e)
       .Map((v1, v2, v3, v4, v5) => v1 + v2 + v3 + v4 + v5);
     var sum3 = BindSourceGroup.FromProviders(a, b, c)
       .Map((v1, v2, v3) => v1 + v2 + v3);
     var options = new TestOptions();
-    var model = new PluginModelBuilder<TestOptions>(new UiPanelNode("Root"))
+    var model = new PluginModelBuilder<TestOptions>(new UiPanelNode(new UiKey("Root")))
       .Bind(sum5, o => o.Value)
       .Bind(sum3, o => o.A)
       .Build();
@@ -283,7 +284,7 @@ public sealed class ProviderGraphTests {
 
     var ui = new UiBuilder();
     var root = ui.Panel();
-    var controls = Enumerable.Range(0, 5).Select(i => root.Int(i.ToString(), i + 1, 0, 10)).ToArray();
+    var controls = Enumerable.Range(0, 5).Select(i => root.Int(new UiLocalKey(i.ToString()), i + 1, 0, 10)).ToArray();
     var derivedModel = new PluginModelBuilder<TestOptions>(ui)
       .BindDerived(controls[0], controls[1], controls[2], controls[3], controls[4],
         (v1, v2, v3, v4, v5) => v1 + v2 + v3 + v4 + v5, o => o.B)

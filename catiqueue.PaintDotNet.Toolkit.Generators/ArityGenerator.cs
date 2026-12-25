@@ -66,10 +66,10 @@ public sealed class ArityGenerator : IIncrementalGenerator {
         sb.AppendLine($"    var n{i} = GraphBindSource<T{i}>.ResolveNode(s{i});");
       // The combined source name lists all component names without extra parentheses so nested
       // compositions remain readable; reading composes a tuple lazily.
-      var interpolatedNames = Join(arity, ", ", i => $"{{s{i}.Name}}");
+      var interpolatedNames = Join(arity, ", ", i => $"{{s{i}.Name.Value}}");
       var values = Join(arity, ", ", i => $"runtime.Evaluate(n{i})");
-      sb.AppendLine($"    var name = $\"{interpolatedNames}\";");
-      sb.AppendLine($"    var node = new CompositeNode<{tupleType}>(name, runtime => ({values}));");
+      sb.AppendLine($"    var name = new BindName($\"{interpolatedNames}\");");
+      sb.AppendLine($"    var node = new CompositeNode<{tupleType}>(name.Value, runtime => ({values}));");
       sb.AppendLine($"    return new GraphBindSource<{tupleType}>(name, node);");
       sb.AppendLine("  }");
       sb.AppendLine();
@@ -112,6 +112,7 @@ public sealed class ArityGenerator : IIncrementalGenerator {
       "catiqueue.PaintDotNet.Toolkit.UI.Nodes.Tabs",
       "System",
       "catiqueue.PaintDotNet.Toolkit.Binding",
+      "catiqueue.PaintDotNet.Toolkit.UI",
       "catiqueue.PaintDotNet.Toolkit.UI.Nodes.Base");
     sb.AppendLine("public static partial class UiTabToolNode {");
     for (var arity = 1; arity <= MaxArity; arity++) {
@@ -123,7 +124,7 @@ public sealed class ArityGenerator : IIncrementalGenerator {
       var arguments = Join(arity, ", ", i => $"n{i}");
       sb.AppendLine($"  /// <summary>Creates a tool tab node by mapping {arity} value node source(s).</summary>");
       sb.AppendLine($"  public static UiTabToolNode<TResult> From<{typeParameters}>(");
-      sb.AppendLine($"      string key, {nodeParameters}, Func<{mapParameters}, TResult> map)");
+      sb.AppendLine($"      UiKey key, {nodeParameters}, Func<{mapParameters}, TResult> map)");
       sb.AppendLine($"    => new(key, null, {map}, {arguments});");
       sb.AppendLine();
     }
