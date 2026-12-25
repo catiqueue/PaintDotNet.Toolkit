@@ -21,9 +21,18 @@
   <Target Name="CopyPaintDotNetRuntime" AfterTargets="Build" Condition="Exists('$(PaintDotNetRuntimeDir)')">
     <ItemGroup>
       <PaintDotNetRuntimeFiles Include="$(PaintDotNetRuntimeDir)\PaintDotNet*.dll" Exclude="$(PaintDotNetRuntimeDir)\paintdotnet.ni.dll" />
+      <PaintDotNetRuntimeFiles Include="$(PaintDotNetRuntimeDir)\paintdotnet.dll" />
       <PaintDotNetRuntimeFiles Include="$(PaintDotNetRuntimeDir)\TerraFX.Interop.Windows.dll" />
       <PaintDotNetRuntimeFiles Include="$(PaintDotNetRuntimeDir)\PointerToolkit*.dll" />
       <PaintDotNetRuntimeFiles Include="$(PaintDotNetRuntimeDir)\CommunityToolkit.HighPerformance.dll" />
+      <PaintDotNetRuntimeFiles Include="$(PaintDotNetRuntimeDir)\SauceControl.Blake2Fast.dll" />
+      <PaintDotNetRuntimeFiles Include="$(PaintDotNetRuntimeDir)\K4os.Compression.LZ4.dll" />
+      <PaintDotNetRuntimeFiles Include="$(PaintDotNetRuntimeDir)\ComputeSharp.Core.dll" />
+      <PaintDotNetRuntimeFiles Include="$(PaintDotNetRuntimeDir)\ComputeSharp.D2D1.dll" />
+      <PaintDotNetRuntimeFiles Include="$(PaintDotNetRuntimeDir)\Microsoft.Windows.SDK.NET.dll" />
+      <PaintDotNetRuntimeFiles Include="$(PaintDotNetRuntimeDir)\System.Reflection.MetadataLoadContext.dll" />
+      <PaintDotNetRuntimeFiles Include="$(PaintDotNetRuntimeDir)\PhotoSauce.MagicScaler.dll" />
+      <PaintDotNetRuntimeFiles Include="$(PaintDotNetRuntimeDir)\WinRT.Runtime.dll" />
     </ItemGroup>
     <Copy SourceFiles="@(PaintDotNetRuntimeFiles)" DestinationFolder="$(OutputPath)" SkipUnchangedFiles="true" />
   </Target>

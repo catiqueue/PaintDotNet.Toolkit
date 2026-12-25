@@ -140,29 +140,7 @@ completed.
 ## 6. Engineering infrastructure, tests, and build hygiene
 
 ### 6.1 Add a real test project — P0/P1
-- There is currently no test project; validation has relied on temporary harnesses and clean
-  builds. **Decision:** Use **xUnit**. Add a test project (e.g.
-  `catiqueue.PaintDotNet.Toolkit.Tests`, `net11.0-windows`, referencing the toolkit and
-  Paint.NET SDK) covering:
-  - math: `InclusiveRange` ascending/descending/projection/clamping/midpoint/operators,
-    `MathHelpers` rounding/scaling/precision/safe divide, `PixelCamera` transforms/zoom
-    validation, angles and conversions, geometry bounds;
-  - UI: enum validation rejection cases (empty, offset, gap, alias), builder key allocation and
-    duplicate detection, materialization-once/mutation-after-build errors, tab/tool select
-    validation, control building and property uniqueness, raw-node validation;
-  - binding/model: source/target equality, property missing/type errors, derived map arities,
-    duplicate targets, change tracking initial/change/reset/missing key, `ManagedColor`/
-    value-type snapshots;
-  - rendering: `RegionPtrWrapper` bounds and offset translation, tiled output consistency,
-    cancellation, pixel format/alpha behavior;
-  - examples/expression engine: deterministic generation, all operations finite, range
-    normalization invariants, colorizer outputs for all `InterpreterKind`s, HashByteGenerator
-    sequence, DivisibleFilter validation;
-  - generators: compile sample inputs with `CSharpCompilation` + driver and assert generated
-    source shapes (arity overloads, plugin attribute for arity 1/2, intermediate bases,
-    generic/nested/constraint cases, existing attribute skip).
-- Add tests for each exception message/contract fixed in §1–§2 and keep tests independent of
-  machine state.
+completed.
 
 ### 6.2 Build, package, and CI automation — P1
 - **Decision:** Centralize shared build properties via `Directory.Build.props`/

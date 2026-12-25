@@ -6,13 +6,13 @@ Project guidance for agents working in `catiqueue.PaintDotNet.Toolkit`. Read thi
 
 - Check `git status --short --branch` and `git log --oneline -5` before starting.
 - There is no remote configured; do not push or create PRs unless the user asks or adds one.
-- There is a rendering xUnit test project (`catiqueue.PaintDotNet.Toolkit.Tests`) and a BenchmarkDotNet project (`catiqueue.PaintDotNet.Toolkit.Benchmarks`). Validate changes with:
+- There is an xUnit test project (`catiqueue.PaintDotNet.Toolkit.Tests`) and a BenchmarkDotNet project (`catiqueue.PaintDotNet.Toolkit.Benchmarks`). Validate changes with:
   ```powershell
   dotnet build PaintDotNet.Toolkit.slnx -c Debug --no-restore
   dotnet build PaintDotNet.Toolkit.slnx -c Release --no-restore
   dotnet test catiqueue.PaintDotNet.Toolkit.Tests/catiqueue.PaintDotNet.Toolkit.Tests.csproj -c Debug --no-build
   ```
-  Both builds must finish with **0 warnings and 0 errors**. Release runs ILRepack for the example output. Run benchmarks optionally with `dotnet run --project catiqueue.PaintDotNet.Toolkit.Benchmarks/catiqueue.PaintDotNet.Toolkit.Benchmarks.csproj -c Release -- --filter "*"` or `run-benchmarks.bat` (discovers Paint.NET and forwards benchmark arguments).
+  Both builds must finish with **0 warnings and 0 errors**. Release runs ILRepack for the example output. Run tests with `run-tests.bat` (discovers Paint.NET, sets `PaintDotNetRuntimeDir`, and forwards test arguments) or manually with `dotnet test catiqueue.PaintDotNet.Toolkit.Tests/catiqueue.PaintDotNet.Toolkit.Tests.csproj -c Debug --no-build`. Run benchmarks optionally with `dotnet run --project catiqueue.PaintDotNet.Toolkit.Benchmarks/catiqueue.PaintDotNet.Toolkit.Benchmarks.csproj -c Release -- --filter "*"` or `run-benchmarks.bat` (discovers Paint.NET and forwards benchmark arguments).
 - The Paint.NET SDK package supplies reference assemblies only; test/benchmark projects copy runtime assemblies from a local Paint.NET install. Override `PaintDotNetRuntimeDir` with an environment variable or MSBuild property (`-p:PaintDotNetRuntimeDir=...`); `scripts/Find-PaintDotNet.ps1` discovers the install directory from registry/common paths (for example, `$env:PaintDotNetRuntimeDir = ./scripts/Find-PaintDotNet.ps1`). The test runsettings disables ReadyToRun for the test host. Prefer constructor/build-time fail-fast validation. Use temporary harnesses outside the repository when additional behavior checks are needed.
 - Preserve unrelated user work and untracked files.
 - `.opencode/` is local/untracked; do not commit it unless asked. `ROADMAP.md` is tracked: after a roadmap branch merges, keep its header and replace the details beneath it with `completed.`; while unmerged, preserve the details.

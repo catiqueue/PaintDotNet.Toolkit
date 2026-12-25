@@ -13,6 +13,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.9.0" />
     <PackageReference Include="xunit" Version="2.9.2" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2">
       <PrivateAssets>all</PrivateAssets>
@@ -23,13 +24,33 @@
       <IncludeAssets>compile; build; native; analyzers</IncludeAssets>
     </PackageReference>
     <ProjectReference Include="..\catiqueue.PaintDotNet.Toolkit\catiqueue.PaintDotNet.Toolkit.csproj" />
+    <ProjectReference Include="..\catiqueue.PaintDotNet.Toolkit.Generators\catiqueue.PaintDotNet.Toolkit.Generators.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Compile the example sources under test directly so Debug/Release test builds are independent of the merged example plugin output. -->
+    <Compile Include="..\catiqueue.PaintDotNet.Toolkit.Examples\Base\ExampleInfoBase.cs" Link="ExamplesSource\Base\ExampleInfoBase.cs" />
+    <Compile Include="..\catiqueue.PaintDotNet.Toolkit.Examples\Extensions\*.cs" Link="ExamplesSource\Extensions\%(Filename)%(Extension)" />
+    <Compile Include="..\catiqueue.PaintDotNet.Toolkit.Examples\MathGenPlugin\**\*.cs" Link="ExamplesSource\MathGenPlugin\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\catiqueue.PaintDotNet.Toolkit.Examples\NoiseGeneratorPlugin\ByteGenerator\*.cs" Link="ExamplesSource\Noise\ByteGenerator\%(Filename)%(Extension)" />
+    <Compile Include="..\catiqueue.PaintDotNet.Toolkit.Examples\Randomness\DeterministicRandom.cs" Link="ExamplesSource\Randomness\DeterministicRandom.cs" />
+    <Compile Include="..\catiqueue.PaintDotNet.Toolkit.Examples\XorPlugin\Filter\IFilter.cs" Link="ExamplesSource\Xor\Filter\IFilter.cs" />
+    <Compile Include="..\catiqueue.PaintDotNet.Toolkit.Examples\XorPlugin\Filter\DivisibleFilter.cs" Link="ExamplesSource\Xor\Filter\DivisibleFilter.cs" />
   </ItemGroup>
   <Target Name="CopyPaintDotNetRuntime" AfterTargets="Build" Condition="Exists('$(PaintDotNetRuntimeDir)')">
     <ItemGroup>
       <PaintDotNetRuntimeFiles Include="$(PaintDotNetRuntimeDir)\PaintDotNet*.dll" Exclude="$(PaintDotNetRuntimeDir)\paintdotnet.ni.dll" />
+      <PaintDotNetRuntimeFiles Include="$(PaintDotNetRuntimeDir)\paintdotnet.dll" />
       <PaintDotNetRuntimeFiles Include="$(PaintDotNetRuntimeDir)\TerraFX.Interop.Windows.dll" />
       <PaintDotNetRuntimeFiles Include="$(PaintDotNetRuntimeDir)\PointerToolkit*.dll" />
       <PaintDotNetRuntimeFiles Include="$(PaintDotNetRuntimeDir)\CommunityToolkit.HighPerformance.dll" />
+      <PaintDotNetRuntimeFiles Include="$(PaintDotNetRuntimeDir)\SauceControl.Blake2Fast.dll" />
+      <PaintDotNetRuntimeFiles Include="$(PaintDotNetRuntimeDir)\K4os.Compression.LZ4.dll" />
+      <PaintDotNetRuntimeFiles Include="$(PaintDotNetRuntimeDir)\ComputeSharp.Core.dll" />
+      <PaintDotNetRuntimeFiles Include="$(PaintDotNetRuntimeDir)\ComputeSharp.D2D1.dll" />
+      <PaintDotNetRuntimeFiles Include="$(PaintDotNetRuntimeDir)\Microsoft.Windows.SDK.NET.dll" />
+      <PaintDotNetRuntimeFiles Include="$(PaintDotNetRuntimeDir)\System.Reflection.MetadataLoadContext.dll" />
+      <PaintDotNetRuntimeFiles Include="$(PaintDotNetRuntimeDir)\PhotoSauce.MagicScaler.dll" />
+      <PaintDotNetRuntimeFiles Include="$(PaintDotNetRuntimeDir)\WinRT.Runtime.dll" />
     </ItemGroup>
     <Copy SourceFiles="@(PaintDotNetRuntimeFiles)" DestinationFolder="$(OutputPath)" SkipUnchangedFiles="true" />
   </Target>
