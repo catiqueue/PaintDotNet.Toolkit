@@ -86,18 +86,8 @@ completed.
 
 ## 4. Rendering and performance
 
-### 4.1 Expand `IRenderingContext` for row/span fast paths — P1
-- Files: `Plugins/Rendering/IRenderingContext.cs`, `CpuRenderingContext.cs`,
-  `Canvases/RegionPtrWrapper.cs`, `Plugins/CpuPluginBase.cs`.
-- Remove the `// TODO :)` comment in `CpuRenderingContext.cs` and document the coordinate
-  contract (source anchored at document origin, destination anchored at output block offset).
-- **Decision:** Add row/span fast-path APIs and optimize the default `OnRender` loop using row
-  spans/pointers where valid, while keeping the safe absolute-coordinate API.
-- **Decision:** Check `IsCancelRequested` per row and periodically inside long rows so wide
-  rows cancel promptly; document cancellation semantics.
-- Verify `RegionPtr` stride/offset behavior for source/destination locks and add tests for
-  non-zero output block offsets and clipped regions. Improve `ArgumentOutOfRangeException`
-  messages with the invalid coordinate and bounds.
+### 4.1 Expand `IRenderingContext` for row/span fast paths - P1
+completed.
 
 ### 4.2 Add rendering benchmarks and correctness tests — P1
 - **Decision:** Add a dedicated **BenchmarkDotNet benchmark project** for rendering plus a

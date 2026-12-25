@@ -16,7 +16,7 @@ namespace catiqueue.PaintDotNet.Toolkit.Plugins;
 /// <list type="bullet">
 /// <item>The model (UI tree, provider graph, bindings, and reactions) is built once in the constructor.</item>
 /// <item>Incoming configuration tokens update the internal options object.</item>
-/// <item>Rendering runs over the drawing area, calling <see cref="OnPixelRender"/> per pixel by default.</item>
+/// <item>Rendering walks the drawing area row by row, using row spans when available and falling back to <see cref="OnPixelRender"/> otherwise.</item>
 /// <item>The output pixel format is exposed to Paint.NET based on <typeparamref name="TPixel"/>.</item>
 /// </list>
 /// </summary>
@@ -24,6 +24,12 @@ public abstract class CpuPluginBase<TOptions, TPixel> : PropertyBasedBitmapEffec
   where TOptions : class, IPluginOptions<TOptions>, ICloneable, new()
   where TPixel : unmanaged, INaturalPixelInfo
 {
+  /// <summary>
+  /// Maximum number of pixels processed between cancellation checks inside a row. Row hooks
+  /// receive spans no larger than this so cancellation remains prompt even on wide images.
+  /// </summary>
+  private const int CancellationCheckInterval = 1024;
+
   /// <summary>
   /// Extracts the Paint.NET pixel format from a default pixel value. <typeparamref name="TPixel"/>
   /// implements <see cref="IPixelInfo"/>, so the cast lets us report the effect's output format
@@ -69,16 +75,44 @@ public abstract class CpuPluginBase<TOptions, TPixel> : PropertyBasedBitmapEffec
   protected abstract PluginModel<TOptions> OnModelCreating();
 
   /// <summary>
-  /// Renders the whole drawing area by invoking <see cref="OnPixelRender"/> for each pixel.
-  /// Stops early when Paint.NET requests cancellation. Override this for row-based or
-  /// block-based rendering optimizations.
+  /// Renders the whole drawing area by fetching each destination row span and passing it to
+  /// <see cref="OnRowRender"/> in segments of at most 1024 pixels. Cancellation is checked at
+  /// every row and before every segment, stopping immediately when Paint.NET requests
+  /// cancellation. Overrides must preserve prompt cancellation.
   /// </summary>
   protected virtual void OnRender(IRenderingContext<TPixel> ctx, TOptions opts) {
-    // Capture the value-type bounds once instead of copying them on every loop condition check.
     var drawingArea = ctx.DrawingArea;
-    for (int y = drawingArea.Top; y < drawingArea.Bottom && !IsCancelRequested; y++)
-      for (int x = drawingArea.Left; x < drawingArea.Right; x++)
-        OnPixelRender(ctx, opts, new Vector2<int>(x, y));
+    if (drawingArea.Size.Width <= 0 || drawingArea.Size.Height <= 0)
+      return;
+
+    for (var y = drawingArea.Top; y < drawingArea.Bottom && !IsCancelRequested; y++) {
+      var destinationRow = ctx.GetDestinationRowSpan(y);
+      for (var offset = 0; offset < destinationRow.Length; ) {
+        if (IsCancelRequested)
+          return;
+        var length = System.Math.Min(CancellationCheckInterval, destinationRow.Length - offset);
+        OnRowRender(ctx, opts, y, drawingArea.Left + offset, destinationRow.Slice(offset, length));
+        offset += length;
+      }
+    }
+  }
+
+  /// <summary>
+  /// Renders one contiguous segment of a destination row directly into
+  /// <paramref name="destinationRow"/>. Element <c>k</c> maps to absolute pixel
+  /// <c>(startX + k, y)</c>. The base implementation calls <see cref="OnPixelRender"/> for each
+  /// pixel; override this to write the span directly when the effect can compute pixels row-wise.
+  /// The base renderer limits each call to at most 1024 pixels and checks cancellation between
+  /// segments, so implementations must not perform unbounded work in a single call.
+  /// </summary>
+  protected virtual void OnRowRender(
+      IRenderingContext<TPixel> ctx,
+      TOptions opts,
+      int y,
+      int startX,
+      Span<TPixel> destinationRow) {
+    for (var offset = 0; offset < destinationRow.Length; offset++)
+      OnPixelRender(ctx, opts, new Vector2<int>(startX + offset, y));
   }
 
   /// <summary>Renders a single absolute pixel coordinate. The default implementation does nothing.</summary>

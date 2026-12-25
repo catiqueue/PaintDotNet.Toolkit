@@ -1,3 +1,4 @@
+using System;
 using catiqueue.PaintDotNet.Toolkit.Math;
 
 namespace catiqueue.PaintDotNet.Toolkit.Plugins.Rendering;
@@ -12,4 +13,12 @@ public interface ICanvas<T> : IReadonlyCanvas<T> {
 
   /// <summary>Writes a pixel value at the supplied absolute coordinate.</summary>
   void Draw(Vector2<int> pos, T value);
+
+  /// <summary>
+  /// Returns a writable span over the contiguous row at the supplied absolute Y coordinate.
+  /// The span covers the full width of <see cref="IReadonlyCanvas{T}.Bounds"/> and is indexed
+  /// from its left edge.
+  /// </summary>
+  /// <exception cref="ArgumentOutOfRangeException">The row is outside the canvas bounds.</exception>
+  Span<T> GetRowSpan(int y);
 }
