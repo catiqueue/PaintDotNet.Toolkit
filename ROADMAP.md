@@ -61,18 +61,7 @@ completed.
 completed.
 
 ### 2.6 Resolve dynamic document-size invalidation — P0/P1 design issue
-- Files: `Plugins/CpuPluginBase.cs`, `Examples/Extensions/PixelCameraUtils.cs`,
-  `Examples/PaintDotGenPlugin/Plugin.cs`.
-- Both the pixel camera and PaintDotGen's `ExpressionSampler` read `DynamicDocumentSize` inside
-  bindings, which only run in `OnSetToken`/`PluginModel.Apply`. If Paint.NET changes the
-  document size (resize/crop, etc.) without delivering a token/property change, the bound
-  camera viewport and sampler bounds remain stale: camera centering and normalized coordinate
-  ranges are wrong, which can cause seams/wrong scaling on the next render. Verify the actual
-  Paint.NET lifecycle (does resize always call `OnSetToken` with changed properties?).
-- **Decision (on hold — brainstorm later):** The user agrees the camera and sampler should
-  ideally be built in the render path (not per pixel), but the mechanism isn't settled yet.
-  Keep §2.6 open as a design discussion; do not implement a refresh hook until we brainstorm
-  the tree/refresh approach.
+completed.
 
 ### 2.7 Clean up `OnRegenerationRequired`/token lifecycle documentation — P2
 completed.
@@ -84,23 +73,8 @@ completed.
 
 ## 3. Binding and model runtime
 
-### 3.1 Stop rebuilding expensive derived objects on every token apply — P0 performance/UX
-- Files: `Plugins/Model/PluginModel.cs`, `Examples/PaintDotGenPlugin/Plugin.cs`,
-  `Examples/Extensions/PixelCameraUtils.cs`, `Examples/XorPlugin/Plugin.cs`.
-- `PluginModel.Apply` executes all bindings first and then `ChangeTracker.Update`; derived
-  sources are recomputed on every `Apply` regardless of which property changed. In
-  PaintDotGen, `generatorSource` constructs a new `ExpressionGenerator` (random expression
-  trees for four channels and range computation) on every token apply, even when only camera
-  or unrelated controls changed; `cameraSource` also rebuilds a `PixelCamera` and sampler on
-  every apply. Xor similarly rebuilds `DivisibleFilter`/`SolidPainter`/camera on every apply.
-- **Decision:** Build a dependency/index graph that allows traversing from the final bound
-  provider down to its defining property-reader providers; when at least one defining property
-  changes, rebuild the derived object, otherwise reuse the cached version. Combine this with
-  the dirty-property tracking (i.e. track dirty properties and memoize unaffected derived
-  sources). At minimum in PaintDotGen, separate/cache the compiled generator from
-  camera/document-size sampling so camera moves do not regenerate expression trees.
-- Add measurements (allocation count/time) for dragging a slider and moving the camera; ensure
-  stable controls do not regenerate unchanged derived objects.
+### 3.1 Stop rebuilding expensive derived objects on every token apply - P0 performance/UX
+completed.
 
 ### 3.2 Bound expression complexity before evaluating — P0/P1
 - Files: `Examples/PaintDotGenPlugin/Expressions/ExpressionFactory.cs`,

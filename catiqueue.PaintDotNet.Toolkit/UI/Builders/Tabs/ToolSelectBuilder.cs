@@ -15,8 +15,10 @@ public sealed class ToolSelectBuilder<TResult> : UiBuilderBase, IBindSourceProvi
 
   internal ToolSelectBuilder(UiBuildContext context, string key) : base(context, key) {
     // Delegate value extraction to the materialized selector node.
-    BindSource = new NamedBindSource<TResult>(key, new(props =>
-      ((UiToolSelectNode<TResult>)BuildNode()).BindSource.Get(props)));
+    BindSource = new GraphBindSource<TResult>(key, new CompositeNode<TResult>(key, runtime => {
+      var node = GraphBindSource<TResult>.ResolveNode(((UiToolSelectNode<TResult>)BuildNode()).BindSource);
+      return runtime.Evaluate(node);
+    }));
   }
 
   /// <summary>The result-valued bind source exposed by this tool selector builder.</summary>

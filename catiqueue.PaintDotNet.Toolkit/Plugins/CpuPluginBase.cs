@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using catiqueue.PaintDotNet.Toolkit.Math;
 using catiqueue.PaintDotNet.Toolkit.Plugins.Rendering;
 using PaintDotNet;
@@ -13,7 +14,7 @@ namespace catiqueue.PaintDotNet.Toolkit.Plugins;
 /// Base class for CPU-only property-based bitmap effects. It connects the toolkit's
 /// UI/model pipeline to Paint.NET's effect lifecycle:
 /// <list type="bullet">
-/// <item>The model (UI tree, bindings, change tracker) is built once in the constructor.</item>
+/// <item>The model (UI tree, provider graph, bindings, and reactions) is built once in the constructor.</item>
 /// <item>Incoming configuration tokens update the internal options object.</item>
 /// <item>Rendering runs over the drawing area, calling <see cref="OnPixelRender"/> per pixel by default.</item>
 /// <item>The output pixel format is exposed to Paint.NET based on <typeparamref name="TPixel"/>.</item>
@@ -33,14 +34,25 @@ public abstract class CpuPluginBase<TOptions, TPixel> : PropertyBasedBitmapEffec
   private readonly PluginInfoBase _info;
   private readonly PluginModel<TOptions> _model;
   private readonly TOptions _options = new();
+  private readonly AsyncLocal<Size<int>?> _renderDocumentSize = new();
 
-  /// <summary>The current document size as the toolkit's integer size type; useful for camera/viewport bindings.</summary>
-  protected Size<int> DynamicDocumentSize {
+  /// <summary>
+  /// The current document size as the toolkit's integer size type. During token apply this
+  /// reads the Paint.NET environment document; during render snapshot refresh it reads the
+  /// full source bounds from the active rendering context. Prefer capturing this getter in a
+  /// provider rather than storing the value once.
+  /// </summary>
+  protected Size<int> DocumentSize {
     get {
+      if (_renderDocumentSize.Value is { } renderSize)
+        return renderSize;
       var size = Environment.Document.Size;
       return new(size.Width, size.Height);
     }
   }
+
+  /// <summary>Returns the current document size; useful for capturing as a getter provider.</summary>
+  protected Size<int> GetDocumentSize() => DocumentSize;
 
   /// <summary>Creates the CPU plugin base with the supplied plugin metadata.</summary>
   protected CpuPluginBase(PluginInfoBase info) : base(info.DisplayName, info.Image!, info.SubMenu, BitmapEffectOptionsFactory.Create() with { IsConfigurable = true }) {
@@ -51,31 +63,10 @@ public abstract class CpuPluginBase<TOptions, TPixel> : PropertyBasedBitmapEffec
   }
 
   /// <summary>
-  /// Builds the plugin's UI, bindings, and change tracking model. Called once during construction;
-  /// the returned model owns the options object's update pipeline.
+  /// Builds the plugin's UI and model. Called once during construction; the returned model owns
+  /// the provider graph, options bindings, and token-apply reactions.
   /// </summary>
   protected abstract PluginModel<TOptions> OnModelCreating();
-
-  /// <summary>
-  /// Called when the first configuration token is applied, and afterwards whenever at least one
-  /// tracked UI property changes. <paramref name="changes"/> lets the plugin decide whether
-  /// regeneration is actually needed; the hook still runs for every changed property, including
-  /// camera-only changes, so unrelated controls changing should not trigger expensive rebuilds.
-  /// </summary>
-  /// <param name="changes">
-  /// The change set produced by <see cref="PluginModel{TOptions}.Apply"/> for this token. On the
-  /// first token <see cref="ChangeSet.IsInitial"/> is <see langword="true"/> and
-  /// <see cref="ChangeSet.ChangedKeys"/> is empty; afterwards <see cref="ChangeSet.ChangedKeys"/>
-  /// contains the keys of tracked properties whose canonical values changed. Use
-  /// <see cref="ChangeSet.Contains"/> or inspect <see cref="ChangeSet.ChangedKeys"/> to skip work
-  /// when unrelated controls (for example, only camera controls) changed.
-  /// </param>
-  /// <param name="opts">
-  /// A clone of the live options after all bindings ran. The clone is provided so the hook can
-  /// inspect or retain an immutable snapshot without mutating the live render options; the base
-  /// class owns the live options object and repopulates it on the next token.
-  /// </param>
-  protected virtual void OnRegenerationRequired(ChangeSet changes, TOptions opts) { }
 
   /// <summary>
   /// Renders the whole drawing area by invoking <see cref="OnPixelRender"/> for each pixel.
@@ -95,8 +86,8 @@ public abstract class CpuPluginBase<TOptions, TPixel> : PropertyBasedBitmapEffec
 
   /// <summary>
   /// Paint.NET render entry point: locks the source bitmap and output surface, wraps them in
-  /// a toolkit rendering context, and delegates to <see cref="OnRender(IRenderingContext{TPixel}, TOptions)"/>
-  /// with a cloned options snapshot.
+  /// a toolkit rendering context, refreshes token-untracked provider inputs into a cloned
+  /// options snapshot, and delegates to <see cref="OnRender(IRenderingContext{TPixel}, TOptions)"/>.
   /// </summary>
   protected sealed override void OnRender(IBitmapEffectOutput output) {
     using var source = Environment.GetSourceBitmap<TPixel>();
@@ -107,28 +98,30 @@ public abstract class CpuPluginBase<TOptions, TPixel> : PropertyBasedBitmapEffec
     using var outputLock = output.Lock<TPixel>();
     var outputRegion = outputLock.AsRegionPtr();
 
-    OnRender(new CpuRenderingContext<TPixel>(
+    var context = new CpuRenderingContext<TPixel>(
       sourceRegion,
       outputRegion,
-      new Vector2<int>(outputLocation.X, outputLocation.Y)),
-      _options.CloneT());
+      new Vector2<int>(outputLocation.X, outputLocation.Y));
+
+    // Getter providers such as document size read the active render size while refreshing.
+    var previousRenderDocumentSize = _renderDocumentSize.Value;
+    _renderDocumentSize.Value = context.DocumentSize;
+    try {
+      OnRender(context, _model.CreateRenderOptions(_options));
+    } finally {
+      _renderDocumentSize.Value = previousRenderDocumentSize;
+    }
   }
 
   /// <summary>
-  /// Applies a new Paint.NET configuration token. Every UI source is copied into the live
-  /// options object, change tracking is updated, and <see cref="OnRegenerationRequired"/> runs
-  /// both on the first token (initial baseline) and whenever tracked properties differ.
-  /// A null token is ignored defensively, leaving the current options and change-tracking baseline
-  /// untouched: freshly constructed options still contain defaults, and the first non-null token is
-  /// reported as <see cref="ChangeSet.IsInitial"/>. Paint.NET validates non-null tokens before
-  /// calling this override for configurable effects (this base class always creates configurable
-  /// effects), so null is only possible from a direct or non-configurable caller.
+  /// Applies a new Paint.NET configuration token. Provider bindings and reactions update the
+  /// live options object; reactions fire on the initial token and when a bound provider output
+  /// changes. A null token is ignored defensively, leaving the current options and provider
+  /// state untouched.
   /// </summary>
   protected sealed override void OnSetToken(PropertyBasedEffectConfigToken? newToken) {
     if (newToken is not { } token) return;
-    var changes = _model.Apply(token.Properties, _options);
-    if (changes.IsInitial || changes.HasChanges)
-      OnRegenerationRequired(changes, _options.CloneT());
+    _model.Apply(token.Properties, _options);
   }
 
   /// <summary>Tells Paint.NET which pixel format this effect writes.</summary>

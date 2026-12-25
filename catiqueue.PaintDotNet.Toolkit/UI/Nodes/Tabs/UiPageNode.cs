@@ -53,10 +53,8 @@ public sealed class UiPageNode<TEnum> : UiNodeBase, IUiValueNode<TEnum>, IUiNode
     // The helper owns the one shared state property used by bindings, controls, and Properties.
     stateHelper = new TabContainerStateHelper(key, TabContainerNodeKind.TabContainer, _tabs.Length);
 
-    BindSource = new NamedBindSource<TEnum>(key, new(props => {
-      var index = stateHelper.GetSelectedTabIndex(props);
-      return enumValues[index];
-    }));
+    var indexNode = new TabIndexNode(key, stateHelper);
+    BindSource = new GraphBindSource<TEnum>(key, new DerivedNode<int, TEnum>(key, indexNode, index => enumValues[index]));
 
     containerBuilder = new(
       // Bind the control to the property collection's validated state property instance.

@@ -64,7 +64,7 @@ public abstract class UiValueNodeBase<T> : UiNodeBase, IUiValueNode<T> {
       controlCustomizer.AddConfig(nameof(DisplayName), control => DisplayNameAction(control, displayName));
     // The property name is the node key, so the bind source reads that property lazily
     // and reports lookup/type failures with this node's key as the source name.
-    BindSource = NamedBindSource<T>.ForPropertyName(Key);
+    BindSource = new GraphBindSource<T>(Key, new PropertyNode<T>(Key, Key));
   }
 
   /// <summary>

@@ -58,7 +58,7 @@ public sealed partial class Plugin() : CpuPluginBase<Options>(new Info()) {
     solidTab.Value(color, c => new SolidPainter(c));
 
     var model = new PluginModelBuilder<Options>(ui);
-    model.BindPixelCamera(camera, () => DynamicDocumentSize, s => s.Camera);
+    model.BindPixelCamera(camera, () => DocumentSize, s => s.Camera);
     model.Bind(filter, s => s.Filter);
     model.Bind(operation, s => s.Operation);
     model.Bind(painter, s => s.Painter);

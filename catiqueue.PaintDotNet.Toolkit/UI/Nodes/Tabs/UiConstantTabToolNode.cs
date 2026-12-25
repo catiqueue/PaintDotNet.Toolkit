@@ -19,6 +19,6 @@ public sealed class UiConstantTabToolNode<TResult> : UiTabToolNodeBase<TResult> 
     : base(key, displayName) {
     Constant = constant;
     // Constant sources ignore the property collection and simply return the stored value.
-    BindSource = new NamedBindSource<TResult>(key, new(() => constant));
+    BindSource = new GraphBindSource<TResult>(key, new GetterNode<TResult>(key, () => constant));
   }
 }

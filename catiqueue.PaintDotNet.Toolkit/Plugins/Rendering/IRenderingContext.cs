@@ -15,6 +15,9 @@ public interface IRenderingContext<TPixel> where TPixel : unmanaged, INaturalPix
   /// <summary>The full source bitmap bounds available for reading.</summary>
   Bounds<int> RealArea => Source.Bounds;
 
+  /// <summary>The full document size in pixels; never the size of an individual output tile.</summary>
+  Size<int> DocumentSize => RealArea.Size;
+
   /// <summary>The full source bitmap canvas available for reading.</summary>
   IReadonlyCanvas<TPixel> Source { get; }
 

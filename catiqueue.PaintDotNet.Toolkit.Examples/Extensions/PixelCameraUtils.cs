@@ -76,23 +76,33 @@ public static class PixelCameraUtils {
 
   /// <summary>
   /// Creates a bind source that rebuilds a <see cref="PixelCamera"/> from the four camera
-  /// controls and reads the current viewport size when evaluated. Returning the source lets
-  /// callers bind it directly or feed the same camera into another derived binding.
+  /// controls and a document-size getter provider. The source is memoized: the camera rebuilds
+  /// only when a camera control or the document size changes.
   /// </summary>
   public static IBindSourceProvider<ICamera> ToPixelCameraSource(
       this PixelCameraNodes nodes, Func<Size<int>> viewportReader) {
-    ArgumentNullException.ThrowIfNull(nodes);
     ArgumentNullException.ThrowIfNull(viewportReader);
-    return BindSourceGroup.FromProviders(nodes.X, nodes.Y, nodes.Zoom, nodes.Rotation)
-      .Map((x, y, zoom, rotation) => new PixelCamera(new Vector2<float>(x, y), viewportReader()) {
+    return nodes.ToPixelCameraSource(BindSource.From("DocumentSize", viewportReader));
+  }
+
+  /// <summary>
+  /// Creates a bind source that rebuilds a <see cref="PixelCamera"/> from the four camera
+  /// controls and the supplied document-size provider.
+  /// </summary>
+  public static IBindSourceProvider<ICamera> ToPixelCameraSource(
+      this PixelCameraNodes nodes, IBindSourceProvider<Size<int>> viewport) {
+    ArgumentNullException.ThrowIfNull(nodes);
+    ArgumentNullException.ThrowIfNull(viewport);
+    return BindSourceGroup.FromProviders(nodes.X, nodes.Y, nodes.Zoom, nodes.Rotation, viewport)
+      .Map((x, y, zoom, rotation, size) => new PixelCamera(new Vector2<float>(x, y), size) {
         Zoom = (float) zoom,
         Rotation = (Radian) new DegreeAngle(rotation)
       });
   }
 
   /// <summary>
-  /// Binds all camera controls to a single options property. The derived binding recreates
-  /// the camera and reads the current viewport whenever the model applies properties.
+  /// Binds all camera controls to a single options property using a document-size getter. The
+  /// getter is evaluated on token apply and render refresh rather than captured once.
   /// </summary>
   public static PluginModelBuilder<TOptions> BindPixelCamera<TOptions>(
       this PluginModelBuilder<TOptions> model,
@@ -101,6 +111,17 @@ public static class PixelCameraUtils {
       Expression<Func<TOptions, ICamera>> selector)
       where TOptions : class, IPluginOptions<TOptions>, ICloneable, new()
     => model.Bind(nodes.ToPixelCameraSource(viewportReader), selector);
+
+  /// <summary>
+  /// Binds all camera controls to a single options property using a document-size provider.
+  /// </summary>
+  public static PluginModelBuilder<TOptions> BindPixelCamera<TOptions>(
+      this PluginModelBuilder<TOptions> model,
+      PixelCameraNodes nodes,
+      IBindSourceProvider<Size<int>> viewport,
+      Expression<Func<TOptions, ICamera>> selector)
+      where TOptions : class, IPluginOptions<TOptions>, ICloneable, new()
+    => model.Bind(nodes.ToPixelCameraSource(viewport), selector);
 
   /// <summary>Convenience wrapper returning integer world coordinates for example pixel loops.</summary>
   public static Vector2<int> ScreenToWorldInt(this ICamera camera, Vector2<int> screenVec)

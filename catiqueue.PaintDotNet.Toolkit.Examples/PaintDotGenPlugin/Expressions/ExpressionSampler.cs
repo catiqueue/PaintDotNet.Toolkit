@@ -7,7 +7,7 @@ namespace catiqueue.PaintDotNet.Toolkit.Examples.PaintDotGenPlugin;
 /// Prepared sampling state for a generated expression set. It evaluates camera-mapped world
 /// coordinates, computes channel ranges once for the document size and camera transform, and
 /// normalizes each evaluated channel safely to [0, 1]. The sampler is built in the plugin
-/// binding from the same <c>DynamicDocumentSize</c> source used by the pixel camera, so every
+/// binding from the same document-size getter provider used by the pixel camera, so every
 /// pixel and output tile shares identical coordinates and normalization.
 /// </summary>
 internal sealed class ExpressionSampler {

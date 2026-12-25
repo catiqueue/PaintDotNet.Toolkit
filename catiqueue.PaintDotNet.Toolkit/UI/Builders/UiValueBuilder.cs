@@ -19,8 +19,10 @@ public sealed class UiValueBuilder<TNode, TValue> : UiBuilderBase, IBindSourcePr
     ArgumentNullException.ThrowIfNull(factory);
     _factory = factory;
     // Delegate to the node's bind source so node-specific value extraction stays in one place.
-    BindSource = new NamedBindSource<TValue>(key, new(props =>
-      ((IUiValueNode<TValue>)BuildNode()).BindSource.Get(props)));
+    BindSource = new GraphBindSource<TValue>(key, new CompositeNode<TValue>(key, runtime => {
+      var node = GraphBindSource<TValue>.ResolveNode(((IUiValueNode<TValue>)BuildNode()).BindSource);
+      return runtime.Evaluate(node);
+    }));
   }
 
   /// <summary>The label configured via <see cref="Display"/>.</summary>

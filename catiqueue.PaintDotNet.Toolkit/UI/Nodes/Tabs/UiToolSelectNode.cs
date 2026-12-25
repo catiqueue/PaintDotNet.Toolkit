@@ -42,9 +42,13 @@ public sealed class UiToolSelectNode<TResult> : UiNodeBase, IUiValueNode<TResult
     // The helper owns the one shared state property used by bindings, controls, and Properties.
     stateHelper = new TabContainerStateHelper(key, TabContainerNodeKind.ToolSelect, _tabs.Length);
 
-    BindSource = new NamedBindSource<TResult>(key, new(props => {
-      var index = stateHelper.GetSelectedTabIndex(props);
-      return _tabs[index].BindSource.Get(props);
+    var indexNode = new TabIndexNode(key, stateHelper);
+    var tabNodes = new ProviderNode<TResult>[_tabs.Length];
+    for (var index = 0; index < _tabs.Length; index++)
+      tabNodes[index] = GraphBindSource<TResult>.ResolveNode(_tabs[index].BindSource);
+    BindSource = new GraphBindSource<TResult>(key, new CompositeNode<TResult>(key, runtime => {
+      var selectedIndex = runtime.Evaluate(indexNode);
+      return runtime.Evaluate(tabNodes[selectedIndex]);
     }));
 
     containerBuilder = new(

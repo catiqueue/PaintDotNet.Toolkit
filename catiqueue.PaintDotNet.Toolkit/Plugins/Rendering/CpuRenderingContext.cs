@@ -18,6 +18,9 @@ public sealed class CpuRenderingContext<TPixel>(
   /// <summary>The read-only source canvas, anchored at the origin.</summary>
   public IReadonlyCanvas<TPixel> Source { get; } = new RegionPtrWrapper<TPixel>(sourceRegion, Vector2<int>.Zero);
 
+  /// <summary>The full document size in pixels; never the size of an individual output tile.</summary>
+  public Size<int> DocumentSize => Source.Bounds.Size;
+
   /// <summary>The writable destination canvas, anchored at the output block's document offset.</summary>
   public ICanvas<TPixel> Destination { get; } = new RegionPtrWrapper<TPixel>(destinationRegion, outputBlockOffset);
 

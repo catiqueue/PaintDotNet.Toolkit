@@ -16,8 +16,10 @@ public sealed class TabsetBuilder<TEnum> : UiBuilderBase, IBindSourceProvider<TE
 
   internal TabsetBuilder(UiBuildContext context, string key) : base(context, key) {
     // Resolve through the materialized node so the node remains the authority on value extraction.
-    BindSource = new NamedBindSource<TEnum>(key, new(props =>
-      ((UiPageNode<TEnum>)BuildNode()).BindSource.Get(props)));
+    BindSource = new GraphBindSource<TEnum>(key, new CompositeNode<TEnum>(key, runtime => {
+      var node = GraphBindSource<TEnum>.ResolveNode(((UiPageNode<TEnum>)BuildNode()).BindSource);
+      return runtime.Evaluate(node);
+    }));
   }
 
   /// <summary>The enum-valued bind source exposed by this tab set builder.</summary>

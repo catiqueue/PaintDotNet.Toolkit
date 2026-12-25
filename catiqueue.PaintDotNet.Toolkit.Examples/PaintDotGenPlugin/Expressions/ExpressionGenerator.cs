@@ -7,7 +7,7 @@ namespace catiqueue.PaintDotNet.Toolkit.Examples.PaintDotGenPlugin;
 /// Immutable compiled expression generator built from the plugin's UI settings. Construction
 /// is deterministic for a given seed, settings, and weight table. The generator is combined
 /// with the current document size and camera in the plugin's binding, mirroring how the pixel
-/// camera reads <c>DynamicDocumentSize</c>.
+/// camera reads the document-size getter provider.
 /// </summary>
 public sealed class ExpressionGenerator {
   /// <summary>The default generator matching the example's initial UI settings.</summary>

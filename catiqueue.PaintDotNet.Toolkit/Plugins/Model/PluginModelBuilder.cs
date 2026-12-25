@@ -21,7 +21,8 @@ public sealed partial class PluginModelBuilder<TOptions>
   where TOptions : class, IPluginOptions<TOptions>, ICloneable, new() {
   private readonly UiBuilder? _ui;
   private readonly IUiNode? _rootNode;
-  private readonly List<IBinder<TOptions>> _binders = new();
+  private readonly List<IBinding<TOptions>> _bindings = new();
+  private readonly List<IReactionBinding<TOptions>> _reactions = new();
 
   /// <summary>Starts a model backed by a UI builder tree.</summary>
   public PluginModelBuilder(UiBuilder ui) {
@@ -45,7 +46,22 @@ public sealed partial class PluginModelBuilder<TOptions>
     ArgumentNullException.ThrowIfNull(source);
     ArgumentNullException.ThrowIfNull(selector);
     var target = ClassPropertySelector<TOptions, T>.CreateSetter(selector);
-    _binders.Add(source.BindTo(target));
+    _bindings.Add(new BindingDefinition<TOptions, T>(source.BindSource, target));
+    return this;
+  }
+
+  /// <summary>
+  /// Registers a local action that observes a provider output. The action runs on the initial
+  /// token apply and whenever the provider output changes, receiving the new value and a fresh
+  /// cloned options snapshot. It is not an event subscription and does not run during render
+  /// refresh.
+  /// </summary>
+  public PluginModelBuilder<TOptions> BindReaction<T>(
+      IBindSourceProvider<T> source,
+      Action<T, TOptions> reaction) {
+    ArgumentNullException.ThrowIfNull(source);
+    ArgumentNullException.ThrowIfNull(reaction);
+    _reactions.Add(new ReactionBinding<TOptions, T>(source.BindSource, reaction));
     return this;
   }
 
@@ -57,6 +73,6 @@ public sealed partial class PluginModelBuilder<TOptions>
     var root = _rootNode ?? _ui?.RootNode
       ?? throw new InvalidOperationException("No UI source has been provided to the model builder.");
     var compiled = new CompiledUi(root);
-    return new PluginModel<TOptions>(compiled, _binders);
+    return new PluginModel<TOptions>(compiled, _bindings, _reactions);
   }
 }

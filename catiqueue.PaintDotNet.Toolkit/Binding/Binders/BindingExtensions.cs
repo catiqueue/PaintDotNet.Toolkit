@@ -12,17 +12,16 @@ public static partial class BindingExtensions {
     => new(provider.BindSource, target);
 
   /// <summary>
-  /// Wraps a source with a value transformation. The mapped source keeps a readable
-  /// name for diagnostics and recomputes the transform whenever it is read.
+  /// Wraps a source with a value transformation. The mapped source keeps a readable name for
+  /// diagnostics, caches its output, and reruns the transform only when its input changes.
   /// </summary>
   public static IBindSourceProvider<TResult> Map<T, TResult>(this IBindSourceProvider<T> provider, Func<T, TResult> map) {
     ArgumentNullException.ThrowIfNull(provider);
     ArgumentNullException.ThrowIfNull(map);
     var resolved = provider.BindSource;
-    return new NamedBindSource<TResult>(
-      $"({resolved.Name} to {typeof(TResult).Name})",
-      // The transform is evaluated lazily against the current property collection.
-      new(props => map(resolved.Get(props))));
+    var name = $"({resolved.Name} to {typeof(TResult).Name})";
+    var input = GraphBindSource<T>.ResolveNode(resolved);
+    return new GraphBindSource<TResult>(name, new DerivedNode<T, TResult>(name, input, map));
   }
 
   /// <summary>Alternative call order for creating a binder from a target and a source.</summary>

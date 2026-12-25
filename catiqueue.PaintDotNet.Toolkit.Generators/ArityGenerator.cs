@@ -54,17 +54,22 @@ public sealed class ArityGenerator : IIncrementalGenerator {
       var tupleType = TupleType(arity);
       var parameters = Join(arity, ", ", i => $"{ProviderType(i)} p{i}");
       sb.AppendLine($"  /// <summary>Combines {arity} bind sources into a tuple-valued named source.</summary>");
-      sb.AppendLine($"  public static NamedBindSource<{tupleType}> FromProviders<{typeParameters}>({parameters}) {{");
+      sb.AppendLine($"  public static IBindSourceProvider<{tupleType}> FromProviders<{typeParameters}>({parameters}) {{");
       // Validate arguments before touching any provider.
       for (var i = 1; i <= arity; i++)
         sb.AppendLine($"    ArgumentNullException.ThrowIfNull(p{i});");
       // Resolve each provider's source once per call.
       for (var i = 1; i <= arity; i++)
         sb.AppendLine($"    var s{i} = p{i}.BindSource;");
+      // Resolve each source to a graph node (custom sources become opaque leaves).
+      for (var i = 1; i <= arity; i++)
+        sb.AppendLine($"    var n{i} = GraphBindSource<T{i}>.ResolveNode(s{i});");
       // The combined source name lists all component names; reading composes a tuple lazily.
       var names = Join(arity, ", ", i => $"s{i}.Name");
-      var values = Join(arity, ", ", i => $"s{i}.Get(props)");
-      sb.AppendLine($"    return new NamedBindSource<{tupleType}>($\"({names})\", new(props => ({values})));");
+      var values = Join(arity, ", ", i => $"runtime.Evaluate(n{i})");
+      sb.AppendLine($"    var name = $\"({names})\";");
+      sb.AppendLine($"    var node = new CompositeNode<{tupleType}>(name, runtime => ({values}));");
+      sb.AppendLine($"    return new GraphBindSource<{tupleType}>(name, node);");
       sb.AppendLine("  }");
       sb.AppendLine();
     }
@@ -89,13 +94,7 @@ public sealed class ArityGenerator : IIncrementalGenerator {
       sb.AppendLine($"      Func<{mapParameters}, TResult> map) {{");
       sb.AppendLine("    ArgumentNullException.ThrowIfNull(provider);");
       sb.AppendLine("    ArgumentNullException.ThrowIfNull(map);");
-      sb.AppendLine("    var resolved = provider.BindSource;");
-      sb.AppendLine("    return new NamedBindSource<TResult>(");
-      sb.AppendLine("      $\"({resolved.Name} to {typeof(TResult).Name})\",");
-      sb.AppendLine("      new(props => {");
-      sb.AppendLine("        var values = resolved.Get(props);");
-      sb.AppendLine($"        return map({Join(arity, ", ", i => $"values.Item{i}")});");
-      sb.AppendLine("      }));");
+      sb.AppendLine($"    return provider.Map(values => map({Join(arity, ", ", i => $"values.Item{i}")}));");
       sb.AppendLine("  }");
       sb.AppendLine();
     }

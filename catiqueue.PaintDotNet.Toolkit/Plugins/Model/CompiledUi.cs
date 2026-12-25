@@ -29,7 +29,7 @@ public sealed class CompiledUi {
   /// <summary>The canonical property instances owned by the tree.</summary>
   public IReadOnlyList<Property> Properties => _properties;
 
-  /// <summary>The unique property names in tree order; used to drive change tracking.</summary>
+  /// <summary>The unique property names in tree order.</summary>
   public IReadOnlyList<string> PropertyNames { get; }
 
   /// <summary>Validates the node tree and compiles the root UI node.</summary>
