@@ -2,4 +2,6 @@
   <Project Path="catiqueue.PaintDotNet.Toolkit/catiqueue.PaintDotNet.Toolkit.csproj" />
   <Project Path="catiqueue.PaintDotNet.Toolkit.Examples/catiqueue.PaintDotNet.Toolkit.Examples.csproj" />
   <Project Path="catiqueue.PaintDotNet.Toolkit.Generators/catiqueue.PaintDotNet.Toolkit.Generators.csproj" />
+  <Project Path="catiqueue.PaintDotNet.Toolkit.Tests/catiqueue.PaintDotNet.Toolkit.Tests.csproj" />
+  <Project Path="catiqueue.PaintDotNet.Toolkit.Benchmarks/catiqueue.PaintDotNet.Toolkit.Benchmarks.csproj" />
 </Solution>

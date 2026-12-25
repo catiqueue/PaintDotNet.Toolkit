@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RunSettings>
+  <RunConfiguration>
+    <EnvironmentVariables>
+      <!-- Paint.NET runtime assemblies come from the local installation; disable ReadyToRun for the test host. -->
+      <DOTNET_ReadyToRun>0</DOTNET_ReadyToRun>
+    </EnvironmentVariables>
+  </RunConfiguration>
+</RunSettings>

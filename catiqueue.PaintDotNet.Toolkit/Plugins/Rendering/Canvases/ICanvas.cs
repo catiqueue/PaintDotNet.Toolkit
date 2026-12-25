@@ -3,7 +3,11 @@ using catiqueue.PaintDotNet.Toolkit.Math;
 
 namespace catiqueue.PaintDotNet.Toolkit.Plugins.Rendering;
 
-/// <summary>A writable indexed view over a region using absolute coordinates.</summary>
+/// <summary>
+/// A writable indexed view over a region using absolute coordinates. A future GPU-backed canvas
+/// can implement this over a texture/staging view while keeping the same absolute-coordinate
+/// indexing, bounds validation, and row-span semantics as <see cref="RegionPtrWrapper{T}"/>.
+/// </summary>
 public interface ICanvas<T> : IReadonlyCanvas<T> {
   /// <summary>Reads or writes the pixel at the supplied absolute coordinate.</summary>
   new T this[Vector2<int> pos] {

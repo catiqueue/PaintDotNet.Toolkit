@@ -10,6 +10,14 @@ namespace catiqueue.PaintDotNet.Toolkit.Plugins.Rendering;
 /// buffer storage internally. The safe absolute-coordinate API and contiguous row spans are
 /// both part of the rendering contract.
 /// </summary>
+/// <remarks>
+/// A future GPU-backed context can map onto this same contract without adding GPU classes to
+/// the toolkit: <see cref="Source"/> and <see cref="Destination"/> would become texture or
+/// backing-buffer views, <see cref="Draw"/>/<see cref="Read"/>/<see cref="DrawFromSource"/>
+/// would map to shader or staging-buffer operations, and <see cref="GetSourceRowSpan"/>/
+/// <see cref="GetDestinationRowSpan"/> would expose mapped staging rows (or a CPU readback
+/// buffer) using the same absolute-coordinate and output-block-offset rules.
+/// </remarks>
 public interface IRenderingContext<TPixel> where TPixel : unmanaged, INaturalPixelInfo {
   /// <summary>The region that must be rendered (the effect output/drawing area).</summary>
   Bounds<int> DrawingArea => Destination.Bounds;
