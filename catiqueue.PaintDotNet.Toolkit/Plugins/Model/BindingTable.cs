@@ -16,7 +16,16 @@ public sealed class BindingTable<TOptions>
 
   internal BindingTable(IEnumerable<IBinding<TOptions>> bindings) {
     ArgumentNullException.ThrowIfNull(bindings);
-    _bindings = bindings.ToArray();
+    var seenTargets = new HashSet<string>(StringComparer.Ordinal);
+    var list = new List<IBinding<TOptions>>();
+    foreach (var binding in bindings) {
+      ArgumentNullException.ThrowIfNull(binding);
+      if (!seenTargets.Add(binding.TargetProperty))
+        throw new InvalidOperationException(
+          $"Options property '{typeof(TOptions).Name}.{binding.TargetProperty}' is bound more than once.");
+      list.Add(binding);
+    }
+    _bindings = [.. list];
   }
 
   /// <summary>The number of bindings in this table.</summary>

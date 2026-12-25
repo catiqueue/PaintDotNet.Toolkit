@@ -64,10 +64,11 @@ public sealed class ArityGenerator : IIncrementalGenerator {
       // Resolve each source to a graph node (custom sources become opaque leaves).
       for (var i = 1; i <= arity; i++)
         sb.AppendLine($"    var n{i} = GraphBindSource<T{i}>.ResolveNode(s{i});");
-      // The combined source name lists all component names; reading composes a tuple lazily.
-      var names = Join(arity, ", ", i => $"s{i}.Name");
+      // The combined source name lists all component names without extra parentheses so nested
+      // compositions remain readable; reading composes a tuple lazily.
+      var interpolatedNames = Join(arity, ", ", i => $"{{s{i}.Name}}");
       var values = Join(arity, ", ", i => $"runtime.Evaluate(n{i})");
-      sb.AppendLine($"    var name = $\"({names})\";");
+      sb.AppendLine($"    var name = $\"{interpolatedNames}\";");
       sb.AppendLine($"    var node = new CompositeNode<{tupleType}>(name, runtime => ({values}));");
       sb.AppendLine($"    return new GraphBindSource<{tupleType}>(name, node);");
       sb.AppendLine("  }");

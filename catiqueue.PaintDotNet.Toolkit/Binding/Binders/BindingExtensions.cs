@@ -19,7 +19,7 @@ public static partial class BindingExtensions {
     ArgumentNullException.ThrowIfNull(provider);
     ArgumentNullException.ThrowIfNull(map);
     var resolved = provider.BindSource;
-    var name = $"({resolved.Name} to {typeof(TResult).Name})";
+    var name = $"{resolved.Name} -> {typeof(TResult).Name}";
     var input = GraphBindSource<T>.ResolveNode(resolved);
     return new GraphBindSource<TResult>(name, new DerivedNode<T, TResult>(name, input, map));
   }

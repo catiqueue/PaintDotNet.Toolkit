@@ -33,7 +33,7 @@ public static class ClassPropertySelector<TClass, TProperty> {
       instanceParam,
       valueParam);
 
-    // The selector text becomes the diagnostic name of the target.
-    return new NamedBindTarget<TClass, TProperty>(selector.ToString(), setterExpression.Compile());
+    // The property name is the stable diagnostic and duplicate-detection identity of the target.
+    return new NamedBindTarget<TClass, TProperty>(propertyInfo.Name, setterExpression.Compile());
   }
 }

@@ -19,6 +19,9 @@ internal sealed class BindingDefinition<TOptions, T> : IBinding<TOptions> {
     _target = target;
   }
 
+  /// <summary>The options property name targeted by this binding (the target name).</summary>
+  public string TargetProperty => _target.Name;
+
   /// <summary>Evaluates the source node and writes the result into the options target.</summary>
   public void Apply(ProviderRuntime runtime, TOptions options)
     => _target.Set(options, runtime.Evaluate(_source));

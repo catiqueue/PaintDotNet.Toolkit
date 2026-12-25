@@ -79,16 +79,8 @@ completed.
 ### 3.2 Bound expression complexity before evaluating — P0/P1
 completed.
 
-### 3.3 Improve binding diagnostics and validation — P2
-- Files: `Plugins/Model/PluginModelBuilder.cs`, `Plugins/Model/BindingTable.cs`,
-  `Binding/Binders/Binder.cs`.
-- **Decision:** Reject multiple bindings targeting the same options property (fail fast at
-  model build/registration time).
-- Expose or test `Binder.ToString()`/binding graph names; ensure source names in composed
-  `Map`/`BindSourceGroup` diagnostics stay readable (currently nested parenthesized strings can
-  become long).
-- **Decision:** `PluginModelBuilder` is **build-once**: building or mutating after `Build()`
-  throws.
+### 3.3 Improve binding diagnostics and validation - P2
+completed.
 
 ---
 
