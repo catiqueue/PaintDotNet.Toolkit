@@ -31,7 +31,7 @@
     <Compile Include="..\catiqueue.PaintDotNet.Toolkit.Examples\Base\ExampleInfoBase.cs" Link="ExamplesSource\Base\ExampleInfoBase.cs" />
     <Compile Include="..\catiqueue.PaintDotNet.Toolkit.Examples\Extensions\*.cs" Link="ExamplesSource\Extensions\%(Filename)%(Extension)" />
     <Compile Include="..\catiqueue.PaintDotNet.Toolkit.Examples\MathGenPlugin\**\*.cs" Link="ExamplesSource\MathGenPlugin\%(RecursiveDir)%(Filename)%(Extension)" />
-    <Compile Include="..\catiqueue.PaintDotNet.Toolkit.Examples\NoiseGeneratorPlugin\ByteGenerator\*.cs" Link="ExamplesSource\Noise\ByteGenerator\%(Filename)%(Extension)" />
+    <Compile Include="..\catiqueue.PaintDotNet.Toolkit.Examples\NoiseGeneratorPlugin\**\*.cs" Link="ExamplesSource\Noise\%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="..\catiqueue.PaintDotNet.Toolkit.Examples\Randomness\DeterministicRandom.cs" Link="ExamplesSource\Randomness\DeterministicRandom.cs" />
     <Compile Include="..\catiqueue.PaintDotNet.Toolkit.Examples\XorPlugin\**\*.cs" Link="ExamplesSource\Xor\%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>

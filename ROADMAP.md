@@ -103,12 +103,7 @@ completed.
 completed.
 
 ### 5.3 Noise example improvements — P2
-- `NoiseGenerator.Execute(coordinate)` receives no precision; precision is applied in the
-  plugin. **Decision:** Validate `Options.Precision` on its setter (require 2..255) so
-  standalone Options cannot store an invalid precision.
-- Raw-node keys in `Plugin.OnModelCreating` mirror builder hierarchy manually; once §2.2 adds
-  node-tree validation, cover this path with tests and document the raw-node construction
-  pattern.
+completed.
 
 ### 5.4 MathGen improvements — P1/P2
 - Performance/rebuild/complexity fixes in §3.1 and §3.2.
