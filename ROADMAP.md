@@ -90,15 +90,7 @@ completed.
 completed.
 
 ### 4.2 Add rendering benchmarks and correctness tests — P1
-- **Decision:** Add a dedicated **BenchmarkDotNet benchmark project** for rendering plus a
-  **correctness test project** (see §6.1) covering tiled output, cancellation, pixel format,
-  and bounds enforcement.
-- Add tests that render tiles/blocks in different orders and compare against a full-frame
-  render (no seams, consistent camera/viewport), and test cancellation, alpha/pixel format
-  behavior, and bounds enforcement.
-- Keep the abstract surface compatible with a future GPU path without implementing GPU classes
-  (explicit project constraint); document how a GPU context would map onto the context/canvas
-  interfaces.
+completed.
 
 ---
 
