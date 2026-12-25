@@ -9,11 +9,20 @@ namespace catiqueue.PaintDotNet.Toolkit.Examples.PaintDotGenPlugin;
 /// can never throw or produce an invalid channel value.
 /// </summary>
 internal sealed class BinaryGeneratorExpression(BinaryOperation operation, IGeneratorExpression left, IGeneratorExpression right) : IGeneratorExpression {
+  /// <summary>The binary operation applied to <see cref="Left"/> and <see cref="Right"/>.</summary>
+  internal BinaryOperation Operation { get; } = operation;
+
+  /// <summary>The left operand expression.</summary>
+  internal IGeneratorExpression Left { get; } = left;
+
+  /// <summary>The right operand expression.</summary>
+  internal IGeneratorExpression Right { get; } = right;
+
   /// <inheritdoc />
   public ExpressionRange GetValueRange(ExpressionContext context) {
-    var leftRange = left.GetValueRange(context);
-    var rightRange = right.GetValueRange(context);
-    return operation switch {
+    var leftRange = Left.GetValueRange(context);
+    var rightRange = Right.GetValueRange(context);
+    return Operation switch {
       BinaryOperation.Add => leftRange.Add(rightRange),
       BinaryOperation.Subtract => leftRange.Subtract(rightRange),
       BinaryOperation.Multiply => leftRange.Multiply(rightRange),
@@ -24,14 +33,19 @@ internal sealed class BinaryGeneratorExpression(BinaryOperation operation, IGene
       BinaryOperation.Hypot => HypotRange(leftRange, rightRange),
       BinaryOperation.Average => AverageRange(leftRange, rightRange),
       BinaryOperation.Modulo => ModuloRange(leftRange, SafeDivisorRange(rightRange)),
-      _ => throw new ArgumentOutOfRangeException(nameof(operation), operation, "Unknown binary operation.")
+      _ => throw new ArgumentOutOfRangeException(nameof(operation), Operation, "Unknown binary operation.")
     };
   }
 
   /// <inheritdoc />
-  public float Evaluate(ExpressionContext context) {
-    var leftValue = left.Evaluate(context);
-    var rightValue = right.Evaluate(context);
+  public float Evaluate(ExpressionContext context)
+    => Apply(Operation, Left.Evaluate(context), Right.Evaluate(context));
+
+  /// <summary>
+  /// Applies one binary operation to two values and sanitizes the result. Shared by recursive
+  /// tree evaluation and the compiled postfix evaluator so both paths produce identical values.
+  /// </summary>
+  internal static float Apply(BinaryOperation operation, float leftValue, float rightValue) {
     var result = operation switch {
       BinaryOperation.Add => leftValue + rightValue,
       BinaryOperation.Subtract => leftValue - rightValue,

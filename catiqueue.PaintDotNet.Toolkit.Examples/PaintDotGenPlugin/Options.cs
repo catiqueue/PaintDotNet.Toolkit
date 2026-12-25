@@ -20,10 +20,17 @@ public sealed class Options : IPluginOptions<Options>, ICloneable {
   /// <summary>Output interpretation applied after channel normalization.</summary>
   public InterpreterKind Interpreter { get; internal set; } = InterpreterKind.Hsv;
 
+  /// <summary>
+  /// Sampling quality. Reduced modes evaluate one sample per block and replicate it as a
+  /// low-resolution proxy, cutting expression evaluation cost by the block area.
+  /// </summary>
+  public RenderQuality Quality { get; internal set; } = RenderQuality.Full;
+
   /// <summary>Creates an independent snapshot for rendering and regeneration hooks.</summary>
   public object Clone() => new Options {
     Camera = Camera,
     Sampler = Sampler,
-    Interpreter = Interpreter
+    Interpreter = Interpreter,
+    Quality = Quality
   };
 }

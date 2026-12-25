@@ -1,5 +1,4 @@
 using System;
-using catiqueue.PaintDotNet.Toolkit.Math;
 
 namespace catiqueue.PaintDotNet.Toolkit.Examples.PaintDotGenPlugin;
 
@@ -55,10 +54,10 @@ internal readonly record struct ExpressionRange {
   public float Normalize(float value) {
     if (!float.IsFinite(value) || IsDegenerate)
       return 0.5f;
-    var unit = MathHelpers.ScaleClamped(
-      value,
-      new InclusiveRange<float>(Min, Max),
-      InclusiveRange<float>.UnitInterval);
+    // Equivalent to MathHelpers.ScaleClamped into the unit interval, but avoids constructing
+    // generic InclusiveRange values on every pixel and channel.
+    var clamped = value < Min ? Min : value > Max ? Max : value;
+    var unit = 1f * (clamped - Min) / (Max - Min) + 0f;
     return float.IsFinite(unit) ? System.Math.Clamp(unit, 0f, 1f) : 0.5f;
   }
 

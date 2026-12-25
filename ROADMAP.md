@@ -77,21 +77,7 @@ completed.
 completed.
 
 ### 3.2 Bound expression complexity before evaluating — P0/P1
-- Files: `Examples/PaintDotGenPlugin/Expressions/ExpressionFactory.cs`,
-  `ExpressionGenerator.cs`, `Plugin.cs`.
-- Complexity is a UI slider `2..16` while `ExpressionGenerator` accepts `1..32`. With the
-  weighted binary/unary recursive factory, the worst-case tree for depth `d` is a full binary
-  tree of `2^d - 1` nodes per channel; depth 16 is up to ~65,535 nodes × 4 channels
-  (~262k nodes) created on an apply and recursively evaluated per pixel. That can produce
-  multi-second renders or UI stalls at high settings.
-- **Decision:** Do **both**: optimize evaluation/representation (flatten/compile/iteratively
-  evaluate expressions, share/cache work) while also bounding/aligning allowed complexity and
-  showing a cost/depth warning in the UI.
-- **Decision:** Write an explicit deterministic PRNG and provide it as a random source for
-  `NoiseGeneratorPlugin` **alongside the existing `System.Random`-based one**; use the stable
-  PRNG where generated images must be reproducible across .NET versions, and document/test its
-  fixed sequence.
-- Add performance tests/benchmarks at low/medium/high complexity and document expected cost.
+completed.
 
 ### 3.3 Improve binding diagnostics and validation — P2
 - Files: `Plugins/Model/PluginModelBuilder.cs`, `Plugins/Model/BindingTable.cs`,

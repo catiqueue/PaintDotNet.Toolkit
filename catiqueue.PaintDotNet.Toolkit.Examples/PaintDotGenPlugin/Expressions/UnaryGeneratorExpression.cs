@@ -7,10 +7,16 @@ namespace catiqueue.PaintDotNet.Toolkit.Examples.PaintDotGenPlugin;
 /// keeping random expression construction compact while still reporting operation-specific ranges.
 /// </summary>
 internal sealed class UnaryGeneratorExpression(UnaryOperation operation, IGeneratorExpression argument) : IGeneratorExpression {
+  /// <summary>The unary operation applied to <see cref="Argument"/>.</summary>
+  internal UnaryOperation Operation { get; } = operation;
+
+  /// <summary>The operand expression evaluated before <see cref="Operation"/>.</summary>
+  internal IGeneratorExpression Argument { get; } = argument;
+
   /// <inheritdoc />
   public ExpressionRange GetValueRange(ExpressionContext context) {
-    var range = argument.GetValueRange(context);
-    return operation switch {
+    var range = Argument.GetValueRange(context);
+    return Operation switch {
       UnaryOperation.Negate => range.Negate(),
       UnaryOperation.Abs => range.Abs(),
       UnaryOperation.Sqrt => SqrtRange(range),
@@ -28,13 +34,18 @@ internal sealed class UnaryGeneratorExpression(UnaryOperation operation, IGenera
       UnaryOperation.Sign => SignRange(range),
       UnaryOperation.Square => SquareRange(range),
       UnaryOperation.Cube => CubeRange(range),
-      _ => throw new ArgumentOutOfRangeException(nameof(operation), operation, "Unknown unary operation.")
+      _ => throw new ArgumentOutOfRangeException(nameof(operation), Operation, "Unknown unary operation.")
     };
   }
 
   /// <inheritdoc />
-  public float Evaluate(ExpressionContext context) {
-    var value = argument.Evaluate(context);
+  public float Evaluate(ExpressionContext context) => Apply(Operation, Argument.Evaluate(context));
+
+  /// <summary>
+  /// Applies one unary operation to a value and sanitizes the result. Shared by recursive tree
+  /// evaluation and the compiled postfix evaluator so both paths produce identical values.
+  /// </summary>
+  internal static float Apply(UnaryOperation operation, float value) {
     var result = operation switch {
       UnaryOperation.Negate => -value,
       UnaryOperation.Abs => MathF.Abs(value),

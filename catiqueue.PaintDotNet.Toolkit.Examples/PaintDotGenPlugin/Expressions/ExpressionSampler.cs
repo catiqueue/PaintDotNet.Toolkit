@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.CompilerServices;
 using catiqueue.PaintDotNet.Toolkit.Math;
 
 namespace catiqueue.PaintDotNet.Toolkit.Examples.PaintDotGenPlugin;
@@ -32,6 +33,12 @@ internal sealed class ExpressionSampler {
     ArgumentNullException.ThrowIfNull(camera);
 
     _expressions = expressions;
+    var maxStack = System.Math.Max(
+      System.Math.Max(expressions.CompiledR.MaxStack, expressions.CompiledG.MaxStack),
+      System.Math.Max(expressions.CompiledB.MaxStack, expressions.CompiledA.MaxStack));
+    if (maxStack > ExpressionGenerator.ComplexityRange.Max)
+      throw new InvalidOperationException(
+        $"Compiled expression stack depth {maxStack} exceeds the supported maximum of {ExpressionGenerator.ComplexityRange.Max}.");
 
     // Normalized mode collapses document extents to one unit, keeping patterns smooth on large
     // documents; non-normalized mode keeps the user-visible rescale factor.
@@ -53,15 +60,18 @@ internal sealed class ExpressionSampler {
   }
 
   /// <summary>Evaluates all four channels at a camera-mapped world coordinate.</summary>
+  [SkipLocalsInit]
   public ExpressionChannels Evaluate(Vector2<float> position) {
     var coordinates = new Vector2<float>(position.X * _scaleX, position.Y * _scaleY);
-    var context = new ExpressionContext(coordinates, _xRange, _yRange);
+    // The stack depth is bounded by the expression depth (at most ComplexityRange.Max), not node count,
+    // so this is a tiny fixed stack allocation and never touches the heap per pixel.
+    Span<float> stack = stackalloc float[ExpressionGenerator.MaxStackDepth];
 
     return new ExpressionChannels(
-      _rRange.Normalize(_expressions.R.Evaluate(context)),
-      _gRange.Normalize(_expressions.G.Evaluate(context)),
-      _bRange.Normalize(_expressions.B.Evaluate(context)),
-      _aRange.Normalize(_expressions.A.Evaluate(context)));
+      _rRange.Normalize(_expressions.CompiledR.Evaluate(coordinates, stack)),
+      _gRange.Normalize(_expressions.CompiledG.Evaluate(coordinates, stack)),
+      _bRange.Normalize(_expressions.CompiledB.Evaluate(coordinates, stack)),
+      _aRange.Normalize(_expressions.CompiledA.Evaluate(coordinates, stack)));
   }
 
   /// <summary>Finds the axis-aligned world bounds of the document's four pixel corners.</summary>
