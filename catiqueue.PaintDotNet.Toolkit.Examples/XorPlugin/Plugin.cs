@@ -11,20 +11,21 @@ namespace catiqueue.PaintDotNet.Toolkit.Examples.XorPlugin;
 
 /// <summary>
 /// Example effect demonstrating the fluent UI builder, nested tool selectors, derived
-/// bindings, and color-wheel usage. For each output pixel it converts the pixel coordinate
-/// through the camera, combines the coordinates, and conditionally paints based on the filter.
+/// bindings, and color-wheel usage. Each output pixel is mapped through the camera to a
+/// world-space coordinate; the selected bitwise operation combines its components into a
+/// pattern value, and the selected filter decides whether the painter replaces the pixel.
 /// </summary>
 public sealed partial class Plugin() : CpuPluginBase<Options>(new Info()) {
   /// <summary>
-  /// Per-pixel render: compute the magic value from the camera-mapped position, then
-  /// either paint the selected color or copy the source pixel unchanged.
+  /// Per-pixel render: map the output pixel to world space, compute the pattern value from the
+  /// coordinate components, then paint the selected color or copy the source pixel unchanged.
   /// </summary>
-  protected override void OnPixelRender(IRenderingContext<ColorBgra32> ctx, Options opts, Vector2<int> pos) {
-    var magic = opts.Operation.Apply(opts.Camera.ScreenToWorldInt(pos));
-    ctx.Draw(pos,
-      opts.Filter.Filter(magic)
-        ? opts.Painter.Paint(magic)
-        : ctx.Read(pos));
+  protected override void OnPixelRender(IRenderingContext<ColorBgra32> ctx, Options opts, Vector2<int> position) {
+    var patternValue = opts.Operation.Apply(opts.Camera.ScreenToWorldInt(position));
+    ctx.Draw(position,
+      opts.Filter.Filter(patternValue)
+        ? opts.Painter.Paint(patternValue)
+        : ctx.Read(position));
   }
 
   /// <summary>
@@ -54,7 +55,7 @@ public sealed partial class Plugin() : CpuPluginBase<Options>(new Info()) {
     var painter = root.ToolSelect<IPainter>(new UiLocalKey("Painter"));
     painter.ConstantTool(new UiLocalKey("HSV"), HsvPainter.Instance).Display("HSV");
     var solidTab = painter.Tool(new UiLocalKey("Solid")).Display("Solid Color");
-    // The color wheel's value is ManagedColor; the painter converts it to BGRA32 at render setup.
+    // The color wheel's value is ManagedColor; SolidPainter converts it to BGRA32 when created.
     var color = solidTab.Colorwheel(new UiLocalKey("Color"), ManagedColor.Create(SrgbColors.Black)).Display("Color");
     solidTab.Value(color, c => new SolidPainter(c));
 

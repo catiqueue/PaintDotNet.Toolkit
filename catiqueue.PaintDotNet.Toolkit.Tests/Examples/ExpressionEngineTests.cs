@@ -224,8 +224,8 @@ public sealed class ExpressionEngineTests {
 
     foreach (var divisor in new[] { 1, 2, 7, 512, int.MaxValue }) {
       var filter = new catiqueue.PaintDotNet.Toolkit.Examples.XorPlugin.DivisibleFilter(divisor);
-      foreach (var magic in new[] { int.MinValue, -513, -512, -1, 0, 1, 511, 512, 513, int.MaxValue })
-        Assert.Equal(magic % divisor == 0, filter.Filter(magic));
+      foreach (var patternValue in new[] { int.MinValue, -513, -512, -1, 0, 1, 511, 512, 513, int.MaxValue })
+        Assert.Equal(patternValue % divisor == 0, filter.Filter(patternValue));
     }
   }
 }

@@ -33,8 +33,7 @@
     <Compile Include="..\catiqueue.PaintDotNet.Toolkit.Examples\MathGenPlugin\**\*.cs" Link="ExamplesSource\MathGenPlugin\%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="..\catiqueue.PaintDotNet.Toolkit.Examples\NoiseGeneratorPlugin\ByteGenerator\*.cs" Link="ExamplesSource\Noise\ByteGenerator\%(Filename)%(Extension)" />
     <Compile Include="..\catiqueue.PaintDotNet.Toolkit.Examples\Randomness\DeterministicRandom.cs" Link="ExamplesSource\Randomness\DeterministicRandom.cs" />
-    <Compile Include="..\catiqueue.PaintDotNet.Toolkit.Examples\XorPlugin\Filter\IFilter.cs" Link="ExamplesSource\Xor\Filter\IFilter.cs" />
-    <Compile Include="..\catiqueue.PaintDotNet.Toolkit.Examples\XorPlugin\Filter\DivisibleFilter.cs" Link="ExamplesSource\Xor\Filter\DivisibleFilter.cs" />
+    <Compile Include="..\catiqueue.PaintDotNet.Toolkit.Examples\XorPlugin\**\*.cs" Link="ExamplesSource\Xor\%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
   <Target Name="CopyPaintDotNetRuntime" AfterTargets="Build" Condition="Exists('$(PaintDotNetRuntimeDir)')">
     <ItemGroup>

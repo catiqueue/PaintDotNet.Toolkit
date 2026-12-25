@@ -100,13 +100,7 @@ completed.
 completed.
 
 ### 5.2 Xor example improvements — P2
-- `DivisibleFilter` validation (see §1.7).
-- Ensure `Operation`/filter/painter enum validation and invalid enum handling are covered (the choice list validates enum contiguity).
-- `HsvPainter` uses `MathF.Sin(magic)`/`MathF.Cos(magic)` with `int` implicitly converted to
-  `float`; verify/document precision for large world coordinates in tests.
-- **Decision:** Document that `Options.Clone()` is a shallow clone sharing camera/filter/
-  painter references and that those implementations are expected to be immutable/stateless; do
-  not add equality/diagnostics support unless a concrete need arises.
+completed.
 
 ### 5.3 Noise example improvements — P2
 - `NoiseGenerator.Execute(coordinate)` receives no precision; precision is applied in the

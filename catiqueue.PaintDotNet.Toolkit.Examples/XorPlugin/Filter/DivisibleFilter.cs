@@ -2,11 +2,11 @@ using System;
 
 namespace catiqueue.PaintDotNet.Toolkit.Examples.XorPlugin;
 
-/// <summary>Passes results divisible by the configured divisor.</summary>
+/// <summary>Passes pattern values divisible by a configured divisor.</summary>
 public sealed class DivisibleFilter : IFilter {
   private readonly int divisor;
 
-  /// <summary>Creates a filter that passes results divisible by a positive divisor.</summary>
+  /// <summary>Creates a filter that passes pattern values divisible by a positive divisor.</summary>
   /// <exception cref="ArgumentOutOfRangeException">
   /// <paramref name="divisor"/> is less than 1.
   /// </exception>
@@ -17,6 +17,6 @@ public sealed class DivisibleFilter : IFilter {
     this.divisor = divisor;
   }
 
-  /// <summary>Returns true when <paramref name="magic"/> is divisible by this filter's divisor.</summary>
-  public bool Filter(int magic) => magic % divisor == 0;
+  /// <summary>Returns true when <paramref name="patternValue"/> is divisible by this filter's divisor.</summary>
+  public bool Filter(int patternValue) => patternValue % divisor == 0;
 }
