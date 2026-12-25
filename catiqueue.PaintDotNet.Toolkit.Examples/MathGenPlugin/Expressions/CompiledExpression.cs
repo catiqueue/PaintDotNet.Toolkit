@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using catiqueue.PaintDotNet.Toolkit.Math;
 
-namespace catiqueue.PaintDotNet.Toolkit.Examples.PaintDotGenPlugin;
+namespace catiqueue.PaintDotNet.Toolkit.Examples.MathGenPlugin;
 
 /// <summary>
 /// Flattened postfix representation of one expression tree. Evaluation is iterative over a

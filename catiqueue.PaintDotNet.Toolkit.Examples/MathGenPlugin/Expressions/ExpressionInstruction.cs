@@ -1,4 +1,4 @@
-namespace catiqueue.PaintDotNet.Toolkit.Examples.PaintDotGenPlugin;
+namespace catiqueue.PaintDotNet.Toolkit.Examples.MathGenPlugin;
 
 /// <summary>
 /// One instruction in a compiled postfix expression stream. The compact 8-byte layout packs

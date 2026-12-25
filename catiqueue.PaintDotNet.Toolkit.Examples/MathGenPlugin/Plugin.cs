@@ -7,14 +7,15 @@ using catiqueue.PaintDotNet.Toolkit.Plugins.Rendering;
 using catiqueue.PaintDotNet.Toolkit.UI.Builders;
 using PaintDotNet.Imaging;
 
-namespace catiqueue.PaintDotNet.Toolkit.Examples.PaintDotGenPlugin;
+namespace catiqueue.PaintDotNet.Toolkit.Examples.MathGenPlugin;
 
 /// <summary>
-/// PaintDotGen example: generates deterministic mathematical expression trees for four channels
+/// MathGen example: generates deterministic mathematical expression trees for four channels
 /// and renders them as HSV, RGB, or grayscale output. It demonstrates memoized provider
 /// sources for a compiled generator and document-sized sampler using a document-size getter,
-/// mapping pixels through a camera, block-sampled low-resolution proxies for reduced quality,
-/// and rendering per pixel with safe divide and normalized color conversion.
+/// mapping pixels through a camera, selectable expression weight presets, block-sampled
+/// low-resolution proxies for reduced quality, and rendering per pixel with safe divide and
+/// normalized color conversion.
 /// </summary>
 public sealed partial class Plugin() : CpuPluginBase<Options>(new Info()) {
   /// <summary>
@@ -74,8 +75,8 @@ public sealed partial class Plugin() : CpuPluginBase<Options>(new Info()) {
   }
 
   /// <summary>
-  /// Builds the configuration UI and binds its controls. The five expression-generation
-  /// settings and camera controls feed an immutable <see cref="ExpressionSampler"/>; the
+  /// Builds the configuration UI and binds its controls. The expression-generation settings,
+  /// weight preset, and camera controls feed an immutable <see cref="ExpressionSampler"/>; the
   /// interpreter choice list selects the final pixel conversion.
   /// </summary>
   protected override PluginModel<Options> OnModelCreating() {
@@ -104,7 +105,8 @@ public sealed partial class Plugin() : CpuPluginBase<Options>(new Info()) {
     // Reuse the same symmetric camera controls as the Xor example.
     var cameraNodes = root.AddSymmetricPixelCamera(ushort.MaxValue, ushort.MaxValue, 512);
     var cameraSource = cameraNodes.ToPixelCameraSource(documentSize);
-    // Append quality after the existing controls so persisted implicit keys stay stable.
+    // Append quality and weight presets after the existing controls so persisted implicit keys
+    // stay stable.
     var quality = root.ChoiceListFromEnum<RenderQuality>(
       value => value switch {
         RenderQuality.Full => "Full resolution",
@@ -112,24 +114,51 @@ public sealed partial class Plugin() : CpuPluginBase<Options>(new Info()) {
         RenderQuality.Quarter => "Quarter resolution (4x4 block proxy)",
         _ => value.ToString()
       }).Display("Quality (reduced quality samples blocks faster)");
+    var weightPreset = root.ChoiceListFromEnum<ExpressionWeightPreset>(
+      preset => preset switch {
+        ExpressionWeightPreset.Default => "Balanced (default)",
+        ExpressionWeightPreset.Linear => "Linear / coordinates",
+        ExpressionWeightPreset.Arithmetic => "Arithmetic (binary only)",
+        ExpressionWeightPreset.Polynomial => "Polynomial",
+        ExpressionWeightPreset.Trigonometry => "Trigonometry",
+        ExpressionWeightPreset.TrigPolynomial => "Trigonometry + polynomial",
+        ExpressionWeightPreset.Waves => "Waves / interference",
+        ExpressionWeightPreset.PolarWaves => "Polar waves",
+        ExpressionWeightPreset.Hyperbolic => "Hyperbolic",
+        ExpressionWeightPreset.Exponential => "Exponential / logarithmic",
+        ExpressionWeightPreset.Roots => "Roots / powers",
+        ExpressionWeightPreset.Reciprocal => "Division / reciprocal",
+        ExpressionWeightPreset.Modular => "Modular / fractal",
+        ExpressionWeightPreset.MinMax => "Min / max / clipping",
+        ExpressionWeightPreset.Piecewise => "Piecewise (floor/ceil/mod)",
+        ExpressionWeightPreset.Polar => "Polar (atan2 / hypot)",
+        ExpressionWeightPreset.Geometry => "Geometry / distances",
+        ExpressionWeightPreset.UnaryOnly => "Unary chains only",
+        ExpressionWeightPreset.BinaryOnly => "Binary operations only",
+        ExpressionWeightPreset.Constants => "Constant-heavy",
+        ExpressionWeightPreset.Coordinates => "Coordinate-heavy",
+        ExpressionWeightPreset.Chaos => "Chaos (mixed)",
+        _ => preset.ToString()
+      }).Display("Expression weights (style / categories)");
 
     var model = new PluginModelBuilder<Options>(ui);
     model.Bind(cameraSource, options => options.Camera);
 
-    // Group the five generator controls into one memoized source, then combine it with the
-    // camera source and document size so the sampler knows both the document bounds and the
-    // camera's world transform. The generator is reused across camera/document-size changes.
-    // Edit ExpressionWeights.cs or pass a custom ExpressionWeights instance as the final
-    // ExpressionGenerator argument to tune how often each expression appears.
-    var generatorSource = BindSourceGroup.FromProviders(seed, complexity, constantRange, rescaleFactor, normalized)
-      .Map((seedValue, complexityValue, constantRangeValue, rescaleValue, normalizedValue) =>
+    // Group the generator controls into memoized sources, then combine them with the camera
+    // source and document size so the sampler knows both the document bounds and the camera's
+    // world transform. The generator is reused across camera/document-size changes.
+    var baseSettings = BindSourceGroup.FromProviders(seed, complexity, constantRange, rescaleFactor)
+      .Map((seedValue, complexityValue, constantRangeValue, rescaleValue) =>
+        (seedValue, complexityValue, constantRangeValue, rescaleValue));
+    var generatorSource = BindSourceGroup.FromProviders(baseSettings, normalized, weightPreset)
+      .Map((settings, normalizedValue, weightPresetValue) =>
         new ExpressionGenerator(
-          seedValue,
-          complexityValue,
-          constantRangeValue,
-          (float) rescaleValue,
+          settings.Item1,
+          settings.Item2,
+          settings.Item3,
+          (float) settings.Item4,
           normalizedValue,
-          ExpressionWeights.Default));
+          ExpressionWeightPresets.Get(weightPresetValue)));
     model.BindDerived(
       documentSize,
       cameraSource,

@@ -1,6 +1,6 @@
 using System;
 
-namespace catiqueue.PaintDotNet.Toolkit.Examples.PaintDotGenPlugin;
+namespace catiqueue.PaintDotNet.Toolkit.Examples.MathGenPlugin;
 
 /// <summary>
 /// Editable weights controlling how often each expression kind is generated. Weights are
@@ -9,7 +9,7 @@ namespace catiqueue.PaintDotNet.Toolkit.Examples.PaintDotGenPlugin;
 /// custom instance and pass it to <see cref="ExpressionGenerator"/>.
 /// </summary>
 public sealed record ExpressionWeights {
-  /// <summary>The default weights used by the PaintDotGen example.</summary>
+  /// <summary>The default weights used by the MathGen example.</summary>
   public static ExpressionWeights Default { get; } = new();
 
   // Leaf weights: leaves terminate a branch of the expression tree.
@@ -133,6 +133,92 @@ public sealed record ExpressionWeights {
 
   /// <summary>Weight for safe modulo.</summary>
   public float Modulo { get; init; } = 1f;
+
+  /// <summary>Returns a copy with the leaf category replaced by the supplied weights.</summary>
+  internal ExpressionWeights WithLeaves(
+      float constant, float x, float y, float pi, float e, float tau)
+    => this with {
+      Constant = constant,
+      X = x,
+      Y = y,
+      Pi = pi,
+      E = e,
+      Tau = tau
+    };
+
+  /// <summary>Returns a copy with the unary-versus-binary operation-kind weights replaced.</summary>
+  internal ExpressionWeights WithOperationKind(float unary, float binary)
+    => this with { Unary = unary, Binary = binary };
+
+  /// <summary>Returns a copy with the unary operation weights replaced; omitted operations become zero.</summary>
+  internal ExpressionWeights WithUnary(
+      float negate = 0f,
+      float abs = 0f,
+      float sqrt = 0f,
+      float exp = 0f,
+      float log = 0f,
+      float sin = 0f,
+      float cos = 0f,
+      float tan = 0f,
+      float sinh = 0f,
+      float cosh = 0f,
+      float tanh = 0f,
+      float asin = 0f,
+      float acos = 0f,
+      float atan = 0f,
+      float fract = 0f,
+      float floor = 0f,
+      float ceiling = 0f,
+      float sign = 0f,
+      float square = 0f,
+      float cube = 0f)
+    => this with {
+      Negate = negate,
+      Abs = abs,
+      Sqrt = sqrt,
+      Exp = exp,
+      Log = log,
+      Sin = sin,
+      Cos = cos,
+      Tan = tan,
+      Sinh = sinh,
+      Cosh = cosh,
+      Tanh = tanh,
+      Asin = asin,
+      Acos = acos,
+      Atan = atan,
+      Fract = fract,
+      Floor = floor,
+      Ceiling = ceiling,
+      Sign = sign,
+      Square = square,
+      Cube = cube
+    };
+
+  /// <summary>Returns a copy with the binary operation weights replaced; omitted operations become zero.</summary>
+  internal ExpressionWeights WithBinary(
+      float add = 0f,
+      float subtract = 0f,
+      float multiply = 0f,
+      float divide = 0f,
+      float min = 0f,
+      float max = 0f,
+      float atan2 = 0f,
+      float hypot = 0f,
+      float average = 0f,
+      float modulo = 0f)
+    => this with {
+      Add = add,
+      Subtract = subtract,
+      Multiply = multiply,
+      Divide = divide,
+      Min = min,
+      Max = max,
+      Atan2 = atan2,
+      Hypot = hypot,
+      Average = average,
+      Modulo = modulo
+    };
 
   /// <summary>
   /// Validates that every weight is finite and non-negative and that each category has at

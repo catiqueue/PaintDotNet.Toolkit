@@ -1,7 +1,7 @@
 using System;
 using catiqueue.PaintDotNet.Toolkit.Math;
 
-namespace catiqueue.PaintDotNet.Toolkit.Examples.PaintDotGenPlugin;
+namespace catiqueue.PaintDotNet.Toolkit.Examples.MathGenPlugin;
 
 /// <summary>
 /// Immutable compiled expression generator built from the plugin's UI settings. Construction

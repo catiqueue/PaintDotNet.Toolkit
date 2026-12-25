@@ -1,7 +1,7 @@
 using System;
 using catiqueue.PaintDotNet.Toolkit.Math;
 
-namespace catiqueue.PaintDotNet.Toolkit.Examples.PaintDotGenPlugin;
+namespace catiqueue.PaintDotNet.Toolkit.Examples.MathGenPlugin;
 
 /// <summary>
 /// Generic immutable binary expression node. Division and modulo clamp the divisor's magnitude

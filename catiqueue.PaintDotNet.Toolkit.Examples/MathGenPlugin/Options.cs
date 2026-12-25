@@ -2,10 +2,10 @@ using System;
 using catiqueue.PaintDotNet.Toolkit.Math;
 using catiqueue.PaintDotNet.Toolkit.Plugins;
 
-namespace catiqueue.PaintDotNet.Toolkit.Examples.PaintDotGenPlugin;
+namespace catiqueue.PaintDotNet.Toolkit.Examples.MathGenPlugin;
 
 /// <summary>
-/// Runtime options for PaintDotGen. The sampler is rebuilt by a derived binding whenever one
+/// Runtime options for MathGen. The sampler is rebuilt by a derived binding whenever one
 /// of the generation settings or camera controls changes, while the selected interpreter is
 /// bound directly from its choice list.
 /// </summary>

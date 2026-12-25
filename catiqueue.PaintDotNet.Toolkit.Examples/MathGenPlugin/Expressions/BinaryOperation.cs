@@ -1,4 +1,4 @@
-namespace catiqueue.PaintDotNet.Toolkit.Examples.PaintDotGenPlugin;
+namespace catiqueue.PaintDotNet.Toolkit.Examples.MathGenPlugin;
 
 /// <summary>All binary mathematical operations available to the random expression generator.</summary>
 internal enum BinaryOperation {

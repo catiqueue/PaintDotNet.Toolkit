@@ -1,4 +1,4 @@
-namespace catiqueue.PaintDotNet.Toolkit.Examples.PaintDotGenPlugin;
+namespace catiqueue.PaintDotNet.Toolkit.Examples.MathGenPlugin;
 
 /// <summary>
 /// An immutable mathematical expression that can evaluate at a coordinate and report a safe

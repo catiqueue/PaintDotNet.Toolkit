@@ -2,7 +2,7 @@ using System;
 using System.Runtime.CompilerServices;
 using catiqueue.PaintDotNet.Toolkit.Math;
 
-namespace catiqueue.PaintDotNet.Toolkit.Examples.PaintDotGenPlugin;
+namespace catiqueue.PaintDotNet.Toolkit.Examples.MathGenPlugin;
 
 /// <summary>
 /// Prepared sampling state for a generated expression set. It evaluates camera-mapped world

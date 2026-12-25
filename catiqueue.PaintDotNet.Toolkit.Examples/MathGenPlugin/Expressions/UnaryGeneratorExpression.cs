@@ -1,6 +1,6 @@
 using System;
 
-namespace catiqueue.PaintDotNet.Toolkit.Examples.PaintDotGenPlugin;
+namespace catiqueue.PaintDotNet.Toolkit.Examples.MathGenPlugin;
 
 /// <summary>
 /// Generic immutable unary expression node. A single node type handles every unary operation,

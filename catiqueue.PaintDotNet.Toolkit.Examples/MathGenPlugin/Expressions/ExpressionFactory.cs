@@ -1,7 +1,7 @@
 using System;
 using catiqueue.PaintDotNet.Toolkit.Examples.Randomness;
 
-namespace catiqueue.PaintDotNet.Toolkit.Examples.PaintDotGenPlugin;
+namespace catiqueue.PaintDotNet.Toolkit.Examples.MathGenPlugin;
 
 /// <summary>
 /// Deterministic expression-tree builder. Each channel uses its own seeded

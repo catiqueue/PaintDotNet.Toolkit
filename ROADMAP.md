@@ -124,11 +124,11 @@ completed.
   node-tree validation, cover this path with tests and document the raw-node construction
   pattern.
 
-### 5.4 PaintDotGen improvements — P1/P2
+### 5.4 MathGen improvements — P1/P2
 - Performance/rebuild/complexity fixes in §3.1 and §3.2.
-- **Decision (postponed):** Consider exposing `ExpressionWeights` through plugin UI controls
-  in a separate tab, but only if binding is easy; otherwise keep weights source-only. Do this
-  later/after the core roadmap.
+- **Decision:** Expose `ExpressionWeights` through a UI choice list of curated
+  `ExpressionWeightPreset` profiles (`ExpressionWeightPresets`), covering focused operation
+  families and combinations.
 - **Decision:** In normalized mode, apply `RescaleFactor` as well (normalized coordinates are
   multiplied by the rescale factor, rather than ignoring it); document the interaction and
   update the UI label/README accordingly. Keep degenerate `1x1` documents safe.
@@ -199,7 +199,7 @@ completed.
   callback/event system unless approved).
 - Remove stale/TODO comments: `CpuRenderingContext.cs` `// TODO :)`,
   `CpuPluginBase.cs` `// TODO: maybe coming later`,
-  `PaintDotGenPlugin/Plugin.cs` `"DynamicDocumentSize hack"` wording (after §2.6), commented
+  `MathGenPlugin/Plugin.cs` `"DynamicDocumentSize hack"` wording (after §2.6), commented
   `IEquatable` constraints, and the unprofessional banner in
   `PluginSupportInfoGenerator.cs`.
 - Keep the existing XML-comment-everything convention in sync with fixes; run a documentation

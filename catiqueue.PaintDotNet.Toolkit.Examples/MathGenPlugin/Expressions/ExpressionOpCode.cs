@@ -1,4 +1,4 @@
-namespace catiqueue.PaintDotNet.Toolkit.Examples.PaintDotGenPlugin;
+namespace catiqueue.PaintDotNet.Toolkit.Examples.MathGenPlugin;
 
 /// <summary>Opcode for one instruction in a compiled expression bytecode stream.</summary>
 internal enum ExpressionOpCode : byte {

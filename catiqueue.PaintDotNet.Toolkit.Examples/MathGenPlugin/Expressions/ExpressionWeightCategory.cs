@@ -1,4 +1,4 @@
-namespace catiqueue.PaintDotNet.Toolkit.Examples.PaintDotGenPlugin;
+namespace catiqueue.PaintDotNet.Toolkit.Examples.MathGenPlugin;
 
 /// <summary>
 /// Identifies a category of <see cref="ExpressionWeights"/> for validation and weighted

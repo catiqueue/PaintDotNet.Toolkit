@@ -1,6 +1,6 @@
 using System;
 
-namespace catiqueue.PaintDotNet.Toolkit.Examples.PaintDotGenPlugin;
+namespace catiqueue.PaintDotNet.Toolkit.Examples.MathGenPlugin;
 
 /// <summary>Expression leaf that returns the current horizontal or vertical coordinate.</summary>
 internal sealed class ParameterGeneratorExpression(ParameterAxis axis) : IGeneratorExpression {

@@ -1,6 +1,6 @@
 using System;
 
-namespace catiqueue.PaintDotNet.Toolkit.Examples.PaintDotGenPlugin;
+namespace catiqueue.PaintDotNet.Toolkit.Examples.MathGenPlugin;
 
 /// <summary>
 /// The four generated channel expressions. The HSV interpreter reuses R, G, and B as hue,

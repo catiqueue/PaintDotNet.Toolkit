@@ -1,4 +1,4 @@
-namespace catiqueue.PaintDotNet.Toolkit.Examples.PaintDotGenPlugin;
+namespace catiqueue.PaintDotNet.Toolkit.Examples.MathGenPlugin;
 
 /// <summary>Expression leaf that returns one constant value everywhere.</summary>
 internal sealed class ConstantGeneratorExpression(float value) : IGeneratorExpression {

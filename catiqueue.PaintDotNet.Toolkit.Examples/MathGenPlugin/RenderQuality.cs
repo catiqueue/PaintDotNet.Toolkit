@@ -1,7 +1,7 @@
-namespace catiqueue.PaintDotNet.Toolkit.Examples.PaintDotGenPlugin;
+namespace catiqueue.PaintDotNet.Toolkit.Examples.MathGenPlugin;
 
 /// <summary>
-/// Selects how densely PaintDotGen samples the expression field. Reduced modes evaluate one
+/// Selects how densely MathGen samples the expression field. Reduced modes evaluate one
 /// sample per block and replicate it across the block, acting as a fast low-resolution proxy
 /// for previewing expensive high-complexity expressions.
 /// </summary>

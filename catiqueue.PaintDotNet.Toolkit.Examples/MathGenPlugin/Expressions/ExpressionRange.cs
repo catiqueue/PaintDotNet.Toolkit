@@ -1,6 +1,6 @@
 using System;
 
-namespace catiqueue.PaintDotNet.Toolkit.Examples.PaintDotGenPlugin;
+namespace catiqueue.PaintDotNet.Toolkit.Examples.MathGenPlugin;
 
 /// <summary>
 /// A finite closed interval used while estimating an expression's output range. Unlike

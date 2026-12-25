@@ -2,7 +2,7 @@ using System;
 using catiqueue.PaintDotNet.Toolkit.Math;
 using PaintDotNet.Imaging;
 
-namespace catiqueue.PaintDotNet.Toolkit.Examples.PaintDotGenPlugin;
+namespace catiqueue.PaintDotNet.Toolkit.Examples.MathGenPlugin;
 
 /// <summary>
 /// Converts normalized channel values into concrete <see cref="ColorBgra32"/> output pixels.
