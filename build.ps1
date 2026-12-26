@@ -76,6 +76,28 @@ if ($unexpectedReleaseFiles.Count -gt 0) {
 }
 Write-Host 'Verified Release single-DLL output.'
 
+$findProcessArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $findScript)
+if (-not [string]::IsNullOrWhiteSpace($PaintDotNetDir)) {
+  $findProcessArgs += @('-PaintDotNetDir', $PaintDotNetDir)
+}
+$resolvedPaintDotNet = (& powershell.exe @findProcessArgs | Out-String).Trim()
+if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($resolvedPaintDotNet)) {
+  throw 'Could not locate Paint.NET. Set PaintDotNetRuntimeDir or PAINTDOTNET_DIR, or pass -PaintDotNetDir.'
+}
+$resolvedPaintDotNet = $resolvedPaintDotNet.Trim()
+$env:PaintDotNetRuntimeDir = $resolvedPaintDotNet
+$env:DOTNET_ReadyToRun = '0'
+Write-Host "Using Paint.NET runtime directory: $env:PaintDotNetRuntimeDir"
+
+$verifyScript = Join-Path $repoRoot 'scripts\Verify-ReleasePlugin.ps1'
+if (-not (Test-Path -LiteralPath $verifyScript -PathType Leaf)) {
+  throw "Release plugin verifier not found: $verifyScript"
+}
+& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $verifyScript -PluginPath $releaseDll -PaintDotNetDir $resolvedPaintDotNet
+if ($LASTEXITCODE -ne 0) {
+  throw "Release merged plugin smoke test failed with exit code $LASTEXITCODE."
+}
+
 # Verify the toolkit package contains the toolkit assembly, bundled generator analyzer, and README.
 $packDir = Join-Path ([IO.Path]::GetTempPath()) ("PaintDotNet.Toolkit.pack." + [Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $packDir -Force | Out-Null
@@ -113,18 +135,7 @@ try {
 }
 
 if (-not $SkipTests) {
-  $findProcessArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $findScript)
-  if (-not [string]::IsNullOrWhiteSpace($PaintDotNetDir)) {
-    $findProcessArgs += @('-PaintDotNetDir', $PaintDotNetDir)
-  }
-  $resolvedPaintDotNet = (& powershell.exe @findProcessArgs | Out-String).Trim()
-  if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($resolvedPaintDotNet)) {
-    throw 'Could not locate Paint.NET. Set PaintDotNetRuntimeDir or PAINTDOTNET_DIR, or pass -PaintDotNetDir.'
-  }
-  $env:PaintDotNetRuntimeDir = $resolvedPaintDotNet.Trim()
-  $env:DOTNET_ReadyToRun = '0'
-  Write-Host "Using Paint.NET runtime directory: $env:PaintDotNetRuntimeDir"
   Invoke-DotNet -Arguments @('test', $testProject, '-c', 'Debug', '--no-build', '--nologo')
 }
 
-Write-Host 'Build, release verification, package verification, and tests succeeded.'
+Write-Host 'Build, release verification, smoke test, package verification, and tests succeeded.'

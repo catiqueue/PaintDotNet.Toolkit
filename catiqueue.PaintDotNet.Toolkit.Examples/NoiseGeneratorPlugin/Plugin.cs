@@ -11,7 +11,7 @@ namespace catiqueue.PaintDotNet.Toolkit.Examples.NoiseGeneratorPlugin;
 /// and color controls, and binding those controls to plugin options. The rendering code
 /// outputs <see cref="ColorBgra32"/> pixels directly.
 /// </summary>
-public sealed class Plugin() : CpuPluginBase<Options>(new Info()) {
+public sealed partial class Plugin() : CpuPluginBase<Options>(new Info()) {
   /// <summary>Quantizes the generated pixel and writes it to the output.</summary>
   protected override void OnPixelRender(IRenderingContext<ColorBgra32> ctx, Options opts, Vector2<int> pos) {
     ctx.Draw(pos, opts.Generator.Execute(pos).WithPrecision((byte)opts.Precision));

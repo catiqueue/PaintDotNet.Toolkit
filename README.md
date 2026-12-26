@@ -32,9 +32,9 @@ builders, validated keys, a memoized provider-graph binding model, and CPU rende
 ```
 
 `build.ps1` restores packages, builds Debug and Release with warnings as errors, verifies the
-Release ILLink/ILRepack single-DLL example output, verifies the toolkit `.nupkg`/`.snupkg`
-contents, and runs the xUnit tests. Useful flags: `-SkipRestore`, `-SkipTests`,
-`-PaintDotNetDir <path>`.
+Release ILLink/ILRepack single-DLL example output and runs the merged-plugin smoke test, verifies
+the toolkit `.nupkg`/`.snupkg` contents, and runs the xUnit tests. Useful flags: `-SkipRestore`,
+`-SkipTests`, `-PaintDotNetDir <path>`.
 
 Individual commands:
 
