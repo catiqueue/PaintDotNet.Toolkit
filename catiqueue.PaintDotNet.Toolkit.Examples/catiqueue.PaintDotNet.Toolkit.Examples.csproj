@@ -1,14 +1,28 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  
+
+  <!--
+    Project-specific values: adjust these when copying this file to a new plugin.
+    Shared build settings (TargetFramework, Nullable, AllowUnsafeBlocks, versioning) come from
+    Directory.Build.props; shared package versions come from Directory.Packages.props.
+  -->
   <PropertyGroup>
-    <AssemblyName>catiqueue.PaintDotNet.Toolkit.Examples</AssemblyName>
-    <RootNamespace>catiqueue.PaintDotNet.Toolkit.Examples</RootNamespace>
+    <PluginAssemblyName>catiqueue.PaintDotNet.Toolkit.Examples</PluginAssemblyName>
+    <PluginRootNamespace>catiqueue.PaintDotNet.Toolkit.Examples</PluginRootNamespace>
+    <ToolkitAssemblyName>catiqueue.PaintDotNet.Toolkit</ToolkitAssemblyName>
+    <ToolkitGeneratorAssemblyName>catiqueue.PaintDotNet.Toolkit.Generators</ToolkitGeneratorAssemblyName>
+    <ToolkitProjectPath>..\$(ToolkitAssemblyName)\$(ToolkitAssemblyName).csproj</ToolkitProjectPath>
+    <ToolkitGeneratorProjectPath>..\$(ToolkitGeneratorAssemblyName)\$(ToolkitGeneratorAssemblyName).csproj</ToolkitGeneratorProjectPath>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <AssemblyName>$(PluginAssemblyName)</AssemblyName>
+    <RootNamespace>$(PluginRootNamespace)</RootNamespace>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
-  
+
   <ItemGroup>
-    <ProjectReference Include="..\catiqueue.PaintDotNet.Toolkit.Generators\catiqueue.PaintDotNet.Toolkit.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
-    <ProjectReference Include="..\catiqueue.PaintDotNet.Toolkit\catiqueue.PaintDotNet.Toolkit.csproj" />
+    <ProjectReference Include="$(ToolkitGeneratorProjectPath)" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="$(ToolkitProjectPath)" />
   </ItemGroup>
 
   <ItemGroup>
@@ -18,6 +32,14 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>compile; build; native; analyzers</IncludeAssets>
     </PackageReference>
+    <!-- Optional dependencies for GPU/plugin scenarios; uncomment when needed. ComputeSharp.D2D1
+         breaks merging if unused. When central package management is enabled, add matching
+         PackageVersion entries to Directory.Packages.props and remove Version attributes here. -->
+    <!-- <PackageReference Include="ComputeSharp.D2D1" Version="3.2.0" /> -->
+    <!-- <PackageReference Include="AutoConstructor" Version="5.6.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference> -->
   </ItemGroup>
 
   <!-- Trimming and Merging -->
@@ -40,11 +62,15 @@
        trimmed, and merged into your plugin's DLL. Trimming removes unused code, but it can break libraries
        that rely on reflection. List those here by assembly name to merge them without trimming. -->
   <ItemGroup>
-    <PluginNoTrim Include="catiqueue.PaintDotNet.Toolkit" />
+    <PluginNoTrim Include="$(ToolkitAssemblyName)" />
   </ItemGroup>
   
   <Target Name="TrimAndMerge" AfterTargets="PostBuildEvent" Condition="'$(ConfigurationName)' == 'Release'">
     <!-- Nuget documentation for $(PkgPackage_Name) properties: https://learn.microsoft.com/en-us/nuget/consume-packages/package-references-in-project-files -->
+    <PropertyGroup>
+      <_MergedOutputDir>$(TargetDir)output</_MergedOutputDir>
+      <_TargetDirTrimmed>$(TargetDir.TrimEnd('\'))</_TargetDirTrimmed>
+    </PropertyGroup>
 
     <!-- Trimming with ILLink -->
 
@@ -77,8 +103,8 @@
       <!-- Project references are not in RuntimeCopyLocalItems; add them explicitly -->
       <_MergeAssemblyName Include="@(ProjectReference->'%(Filename)')" />
       <!-- Remove the analyzer and self-ref -->
-      <_MergeAssemblyName Remove="catiqueue.PaintDotNet.Toolkit.Generators" />
-      <_MergeAssemblyName Remove="catiqueue.PaintDotNet.Toolkit.Examples" />
+      <_MergeAssemblyName Remove="$(ToolkitGeneratorAssemblyName)" />
+      <_MergeAssemblyName Remove="$(PluginAssemblyName)" />
       <!-- Host-provided: Paint.NET supplies these at runtime -->
       <_MergeAssemblyName Remove="PaintDotNet.*" />
       <!-- Shared framework: merging these duplicates BCL types and breaks
@@ -92,18 +118,18 @@
     </ItemGroup>
     <PropertyGroup>
       <_ILLinkActionArgs>@(_TrimAssemblyName-&gt;'--action link "%(Identity)"', ' ') @(_NoTrimAssemblyName-&gt;'--action copy "%(Identity)"', ' ')</_ILLinkActionArgs>
-      <_ILRepackInputArgs>@(_MergeAssemblyName-&gt;'"$(TargetDir)output\%(Identity).dll"', ' ')</_ILRepackInputArgs>
+      <_ILRepackInputArgs>@(_MergeAssemblyName-&gt;'"$(_MergedOutputDir)\%(Identity).dll"', ' ')</_ILRepackInputArgs>
     </PropertyGroup>
 
     <!-- Everything else is only resolved, never written out ('skip'). The plugin itself is not trimmed. -->
-    <Exec Command="dotnet exec &quot;$(_ILLinkDllPath)&quot; -a &quot;$(TargetName)&quot; all --trim-mode skip --action skip --action copy &quot;$(TargetName)&quot; $(_ILLinkActionArgs) -d &quot;$(TargetDir.TrimEnd('\'))&quot; $(_ILLinkRefDirArgs) --skip-unresolved -out &quot;$(TargetDir)output&quot;" />
+    <Exec Command="dotnet exec &quot;$(_ILLinkDllPath)&quot; -a &quot;$(TargetName)&quot; all --trim-mode skip --action skip --action copy &quot;$(TargetName)&quot; $(_ILLinkActionArgs) -d &quot;$(_TargetDirTrimmed)&quot; $(_ILLinkRefDirArgs) --skip-unresolved -out &quot;$(_MergedOutputDir)&quot;" />
 
     <!-- Merge with ILRepack so we have only 1 DLL --> 
     
     <!-- The /lib directories let ILRepack resolve the Paint.NET reference assemblies and the merged
          assemblies while it reads the inputs. $(PdnPluginSdkRefDir) is defined by the
          Paint.NET.Plugin.SDK package. -->
-    <Exec Command="&quot;$(PkgILRepack)\tools\ilrepack&quot; /internalize /union &quot;$(TargetDir)output\$(TargetName).dll&quot; $(_ILRepackInputArgs) /lib:&quot;$(PdnPluginSdkRefDir)&quot; /lib:&quot;$(TargetDir)output&quot; /lib:&quot;$(TargetDir.TrimEnd('\'))&quot; /out:&quot;$(TargetPath)&quot;" />
+    <Exec Command="&quot;$(PkgILRepack)\tools\ilrepack&quot; /internalize /union &quot;$(_MergedOutputDir)\$(TargetName).dll&quot; $(_ILRepackInputArgs) /lib:&quot;$(PdnPluginSdkRefDir)&quot; /lib:&quot;$(_MergedOutputDir)&quot; /lib:&quot;$(_TargetDirTrimmed)&quot; /out:&quot;$(TargetPath)&quot;" />
   </Target>
 
   <!-- Cleanup target -->
@@ -112,6 +138,9 @@
        deps/runtimeconfig files, and the ILLink output folder. It never recursively deletes other
        files or directories in $(TargetDir), so unrelated user files are left untouched. -->
   <Target Name="CleanMergedOutput" AfterTargets="TrimAndMerge" Condition="'$(Configuration)' == 'Release'">
+    <PropertyGroup>
+      <_MergedOutputDir>$(TargetDir)output</_MergedOutputDir>
+    </PropertyGroup>
     <ItemGroup>
       <_MergedIntermediateFile Include="@(_MergeAssemblyName->'$(TargetDir)%(Identity).dll')" />
       <_MergedIntermediateFile Include="@(_MergeAssemblyName->'$(TargetDir)%(Identity).pdb')" />
@@ -121,7 +150,7 @@
       <_MergedIntermediateFile Remove="$(TargetDir)$(TargetName).pdb" />
     </ItemGroup>
 
-    <RemoveDir Directories="$(TargetDir)output" ContinueOnError="false" Condition="Exists('$(TargetDir)output')" />
+    <RemoveDir Directories="$(_MergedOutputDir)" ContinueOnError="false" Condition="Exists('$(_MergedOutputDir)')" />
     <Delete Files="@(_MergedIntermediateFile)" ContinueOnError="false" />
   </Target>
 </Project>
