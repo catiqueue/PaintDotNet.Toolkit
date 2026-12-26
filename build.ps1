@@ -93,7 +93,7 @@ $resolvedPaintDotNet = (& powershell.exe @findProcessArgs | Out-String).Trim()
 if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($resolvedPaintDotNet)) {
   throw 'Could not locate Paint.NET. Set PaintDotNetRuntimeDir or PAINTDOTNET_DIR, or pass -PaintDotNetDir.'
 }
-$resolvedPaintDotNet = $resolvedPaintDotNet.Trim()
+$resolvedPaintDotNet = $resolvedPaintDotNet.Trim().TrimEnd('\', '/')
 $env:PaintDotNetRuntimeDir = $resolvedPaintDotNet
 $env:DOTNET_ReadyToRun = '0'
 Write-Host "Using Paint.NET runtime directory: $env:PaintDotNetRuntimeDir"

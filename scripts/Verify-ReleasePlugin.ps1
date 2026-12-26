@@ -22,6 +22,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $env:DOTNET_ReadyToRun = '0'
+$PaintDotNetDir = $PaintDotNetDir.Trim().TrimEnd('\', '/')
 
 $verifier = Join-Path $PSScriptRoot 'Verify-ReleasePlugin.cs'
 if (-not (Test-Path -LiteralPath $verifier -PathType Leaf)) {

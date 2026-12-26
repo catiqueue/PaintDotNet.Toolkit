@@ -44,7 +44,7 @@ function Resolve-PaintDotNetDirectory {
     return $null
   }
 
-  return (Resolve-Path -LiteralPath $expanded).Path
+  return (Resolve-Path -LiteralPath $expanded).Path.TrimEnd('\', '/')
 }
 
 function Resolve-PaintDotNetExecutableDirectory {
@@ -69,7 +69,7 @@ function Resolve-PaintDotNetExecutableDirectory {
   }
 
   if (Test-Path -LiteralPath $expanded -PathType Leaf) {
-    return (Split-Path -Parent $expanded)
+    return (Split-Path -Parent $expanded).TrimEnd('\', '/')
   }
 
   return $null

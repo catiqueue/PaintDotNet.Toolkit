@@ -69,7 +69,7 @@ try {
 
   if ([string]::IsNullOrWhiteSpace($InstallDirectory)) {
     $findScript = Join-Path $PSScriptRoot 'Find-PaintDotNet.ps1'
-    $InstallDirectory = (& $findScript | Out-String).Trim()
+    $InstallDirectory = ((& $findScript | Out-String).Trim()).TrimEnd('\', '/')
     if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($InstallDirectory)) {
       throw 'Paint.NET was installed, but Find-PaintDotNet.ps1 could not locate the runtime.'
     }
