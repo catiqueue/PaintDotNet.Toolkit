@@ -47,7 +47,8 @@ Rules:
   corresponds to `<Version>1.0.0</Version>` and `<ToolkitFileVersion>1.0</ToolkitFileVersion>`.
   Use `scripts/Changelog.ps1 -Action patch|minor|major` to add a release entry and update these
   versions together. Publish a version by merging `dev` into `main`; the `Publish` GitHub Actions
-  workflow validates `main` and pushes the package using the `NUGET_API_KEY` repository secret.
+  workflow validates `main` and pushes the package via NuGet Trusted Publishing (OIDC) using the
+  `NUGET_USER` repository secret; no long-lived NuGet API key secret is required for CI.
 
 ## Architecture invariants
 

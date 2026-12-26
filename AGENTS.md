@@ -40,8 +40,10 @@ recent history, and relevant files before editing. Deeper docs: `README.md` (usa
   `scripts/Changelog.ps1 -Action patch|minor|major`; it bumps `CHANGELOG.md`, `<Version>`, and
   `<ToolkitFileVersion>` together (see `.opencode/skills/changelog-management`).
 - **Publishing:** pushes to `main` run `.github/workflows/publish.yml`, which validates with
-  `build.ps1` and publishes via `scripts/Publish-NuGet.ps1 -SkipDuplicate` using the
-  `NUGET_API_KEY` secret. Publish only by merging `dev` into `main`.
+  `build.ps1` and publishes via NuGet Trusted Publishing (`NuGet/login@v1` OIDC with
+  `id-token: write` and the `NUGET_USER` secret; no long-lived API key secret is needed for CI).
+  Manual local publishing uses `scripts/Publish-NuGet.ps1` with `NUGET_API_KEY` or `-ApiKey`.
+  Publish only by merging `dev` into `main`.
 - **Open questions:** if an open design question has high-impact answers that could change
   architecture, public APIs, or scope significantly, ask the user for input before proceeding
   with the `question` tool (present concrete options and a recommendation); do not guess.

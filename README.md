@@ -123,11 +123,16 @@ dotnet run --project catiqueue.PaintDotNet.Toolkit.Benchmarks/catiqueue.PaintDot
 
 Development integrates on `dev`; feature branches target `dev`. `main` is release-only: merge
 `dev` into `main` when a version is ready to publish. Pushes to `main` run
-`.github/workflows/publish.yml`, which builds/tests/validates the project and then publishes the
-package using the `NUGET_API_KEY` repository secret. Configure that secret in the GitHub repository
-settings before relying on the workflow.
+`.github/workflows/publish.yml`, which builds/tests/validates the project and publishes the
+package via NuGet Trusted Publishing (OIDC) - no long-lived NuGet API key secret is required.
 
-Manual publish:
+Configure NuGet Trusted Publishing before the first publish:
+- On nuget.org, create a Trusted Publishing policy for repository owner `catiqueue`, repository
+  `PaintDotNet.Toolkit`, and workflow file `publish.yml` (file name only; leave environment empty
+  unless the workflow uses one). Choose the package scope for `catiqueue.PaintDotNet.Toolkit`.
+- In GitHub repository secrets, set `NUGET_USER` to your nuget.org profile name (not email).
+
+Manual publish (still supported with a NuGet API key):
 
 ```powershell
 $env:NUGET_API_KEY = '<api key>'
@@ -137,7 +142,7 @@ $env:NUGET_API_KEY = '<api key>'
 `Publish-NuGet.ps1` packs the Release package and pushes both `.nupkg` and `.snupkg` to
 nuget.org. Pass `-ApiKey` to supply the key directly, or use `-Source`, `-SymbolSource`,
 `-OutputDirectory`, and `-SkipDuplicate` to override the defaults. The `Publish` workflow calls
-it with `-SkipDuplicate` so rerunning against an already-published version is safe.
+it with `-SkipDuplicate` using the short-lived API key from `NuGet/login@v1`.
 
 ### Debugging in Paint.NET (VS Code)
 
