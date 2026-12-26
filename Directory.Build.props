@@ -5,7 +5,7 @@
     <TargetFramework Condition="'$(MSBuildProjectName)' != 'catiqueue.PaintDotNet.Toolkit.Generators'">net11.0-windows</TargetFramework>
     <AllowUnsafeBlocks Condition="'$(MSBuildProjectName)' != 'catiqueue.PaintDotNet.Toolkit.Generators'">true</AllowUnsafeBlocks>
     <PaintDotNetRuntimeDir Condition="'$(PaintDotNetRuntimeDir)' == ''">C:\Program Files\paint.net</PaintDotNetRuntimeDir>
-    <ToolkitFileVersion>5.2</ToolkitFileVersion>
+    <ToolkitFileVersion>1.0</ToolkitFileVersion>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(MSBuildProjectName)' == 'catiqueue.PaintDotNet.Toolkit' Or '$(MSBuildProjectName)' == 'catiqueue.PaintDotNet.Toolkit.Examples'">

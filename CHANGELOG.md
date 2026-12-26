@@ -24,7 +24,7 @@ Notes:
 - Document public API, key-layout, and packaging changes under the next release heading as they
   are made.
 
-## 5.2.0
+## 1.0.0
 
 - Added public validated `UiKey`, `UiLocalKey`, and `BindName` types; migrated builders, nodes,
   bindings, generated overloads, examples, and tests (breaking key/bind-name API change).
