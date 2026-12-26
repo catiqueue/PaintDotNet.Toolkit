@@ -5,14 +5,12 @@ covered by tests, and follow the conventions below.
 
 ## Development workflow
 
-1. Create a feature branch with the `ai/` prefix.
+1. Work on a feature branch.
 2. Make the change and keep existing encoding/line-ending style.
 3. Run `.\build.ps1` (or the individual Debug/Release build and test commands in
    [`README.md`](README.md)). Both Debug and Release builds must finish with zero warnings and
    zero errors.
-4. Update [`CHANGELOG.md`](CHANGELOG.md) when changing public APIs, default keys, or persisted
-   property names.
-5. Do not commit or merge until requested.
+4. Update [`CHANGELOG.md`](CHANGELOG.md) when changing public APIs or behavior.
 
 For Paint.NET debugging, select `Launch Paint.NET with Debugger` in VS Code and press F5. The
 Debug deployment script copies output into `Effects\catiqueue-examples` and launches Paint.NET for
@@ -30,8 +28,7 @@ automatic debugger attach; see [`README.md`](README.md) for details.
   `UiContainerBuilder` has no root `Panel(...)` method.
 - **Key/display separation:** `UiKey`/`UiLocalKey` are validated public key types; display names
   are applied through `ControlCustomizer` and never become keys or property names. Keys become
-  Paint.NET property names and affect token/serialization compatibility; preserve implicit key
-  ordering unless a compatibility note and changelog entry are included.
+  Paint.NET property names; key compatibility/versioning guidance is under review.
 - **Validation and diagnostics:** prefer constructor/build-time fail-fast validation. Keep
   `ArgumentException`/`ArgumentNullException`/`ArgumentOutOfRangeException` for invalid inputs and
   `InvalidOperationException` for invalid state or missing/wrong-typed collection entries, with
@@ -47,3 +44,73 @@ automatic debugger attach; see [`README.md`](README.md) for details.
 - **Code organization:** one top-level type per file; group related concepts in shared
   directories and keep namespaces stable. Prefer enums over strings for predefined value sets.
   Comment all public types/members with XML docs and document non-obvious mechanics/invariants.
+
+## Detailed implementation invariants
+
+- Value nodes own one property keyed by node key; `BuildControl` validates props and property
+  existence/type with descriptive `InvalidOperationException`. `BindSource<T>.ForPropertyName`
+  is the canonical lookup (`TryGetProperty` before reading; null only for nullable `T`; errors
+  name source/key/expected/actual/property type). Named wrappers use name-only equality/hash.
+- Choice lists are non-empty and reject null elements/values, null/whitespace labels, duplicate
+  values (`EqualityComparer<T>.Default`), and duplicate labels (`StringComparer.Ordinal`);
+  `FromValues` rejects nulls before `ToString()`. Enum-backed UI requires contiguous zero-based
+  values `0..Count-1` with no aliases; `UiPageNode<TEnum>` requires one tab per enum value.
+- Tab/tool selectors share `TabContainerStateHelper` (one cached canonical state property per
+  node; validated lookup/type/index with `InvalidOperationException`; `TabContainerNodeKind`
+  diagnostics). `PropertyCollection` clones properties, so `BuildControl` must use the
+  collection's cloned state property. Source-backed tool tabs have children and require a source;
+  constant tool tabs are childless—keep separate.
+- `UiColorwheelNode` uses `ManagedColor`/`ManagedColorProperty`, converting at boundaries with
+  `GetSrgb()`/`GetBgra32(...)`; `NoiseGenerator` stays raw `ColorBgra32`. `UiSeedNode` must set
+  `ControlType = IncrementButton` before clearing `DisplayName`/setting `ButtonText`.
+- Binding core stays small (`IBindSourceProvider`/`INamedBindSource`, `BindSource<T>`,
+  `NamedBindSource<T>`, `IBinder`/`Binder`, `BindTarget`/`NamedBindTarget`, `BindingExtensions`,
+  `ClassPropertySelector`). `NamedBindSource<T>` is the public/legacy wrapper; graph-aware
+  sources use internal `GraphBindSource<T>` with immutable `ProviderNode`s.
+- `PluginModelBuilder<TOptions>` requires `IPluginOptions<TOptions>`, `ICloneable`, `new()`;
+  accepts `UiBuilder` or raw root; build-once; rejects duplicate target options properties at
+  registration by selected property name. Generated `BindDerived` covers 1..5 sources; semantic
+  types stay hand-written. `CompiledUi` validates tree/properties/uniqueness; `BindingTable`
+  applies bindings in order and rejects duplicate targets. Diagnostic names stay readable
+  (`"A, B -> Type"`; `Binder.ToString()` is `"source -> target"`).
+- Provider graph: `Map`, `BindSourceGroup.FromProviders`, and generated overloads create
+  memoized `DerivedNode`/`CompositeNode` graphs; `PluginModel` owns internal `ProviderRuntime`
+  caching typed values and preserving `EqualityComparer<T>.Default` semantics (including records,
+  `ManagedColor`, NaN, signed zero, nulls). `BindSource.From(name, getter)` creates a
+  token-untracked `GetterNode` (capture getter, not value); legacy sources wrap as `OpaqueLeafNode`.
+- `PluginModel.Apply(PropertyCollection, TOptions)` is `void`: evaluates graph, writes options
+  bindings, runs `BindReaction` on initial/changed outputs with fresh cloned options snapshots
+  outside the lock. `ChangeTracker`, `ChangeSet`, `PluginModel.Changes`, and
+  `OnRegenerationRequired` were removed.
+- `CpuPluginBase.OnSetToken` ignores null tokens and applies `token.Properties`. `OnRender`
+  refreshes token-untracked getters into a cloned snapshot under the lock (`CreateRenderOptions`,
+  no reactions); `DocumentSize`/`GetDocumentSize()` reads scoped `IRenderingContext.DocumentSize`
+  during refresh and `Environment.Document.Size` on token apply; render tiles use immutable
+  snapshots and reuse token-applied values for token leaves/opaque leaves.
+- **CPU rendering:** `CpuPluginBase<TOptions>` uses `ColorBgra32`; generic
+  `CpuPluginBase<TOptions, TPixel>` derives output format from `TPixel`. `OnRender` locks
+  source/destination and uses `CpuRenderingContext<TPixel>`; `IRenderingContext<TPixel>` keeps
+  safe absolute-coordinate APIs plus required `GetSourceRowSpan`/`GetDestinationRowSpan`;
+  `RegionPtrWrapper<T>` provides stride-aware zero-copy spans with descriptive validation.
+  Default `OnRender` chunks rows at 1024 pixels, calls `OnRowRender` (default calls
+  `OnPixelRender`), checks cancellation per row/segment; spans are valid only while locks are
+  held. Future GPU mapping is documented on interfaces; no GPU classes implemented.
+- `ArityGenerator` (`MaxArity = 5`) emits only for the toolkit assembly and only mechanical
+  overloads/factories (`BindSourceGroup.FromProviders`, tuple `Map`, `UiTabToolNode.From`,
+  `ToolTabBuilder.Value`, `PluginModelBuilder.BindDerived`); semantic types stay hand-written.
+- `PluginSupportInfoGenerator` finds partial `CpuPluginBase` derivations (direct/intermediate/
+  generic arities 1..3), skips existing attributes and nested types (`PDTGEN001`), preserves
+  accessibility/constraints/nullability, and emits unique sanitized hint names.
+- Math: `Vector2<T>`, `Size<T>`, `Bounds<T>` (`readonly record struct`, capture to avoid copies),
+  validated `InclusiveRange<T>` (closed, descending, rejects equal endpoints/NaN, overflow-safe
+  midpoint), `DegreeAngle`/`Radian`, `PixelCamera` (finite position/viewport, zoom `> 0.5f`),
+  `MathHelpers` (`Scale`, `ScaleClamped`, `SafeDivide`, `Round`, `Precision`, `Array2DAccessTo1D`,
+  `IsPrime`).
+- Examples: `XorPlugin` (builder/tool selectors/camera/`ManagedColor`), `NoiseGeneratorPlugin`
+  (builder implicit keys/tab/seed/checkbox + raw `ColorBgra32`, hash/PRNG byte generators),
+  `MathGenPlugin` (memoized generator/camera/sampler providers, document-size getter + render
+  refresh, `ComplexityRange` 2..16, 256 nodes/channel, compiled postfix evaluation with stack
+  buffer, block-sampled `RenderQuality` proxies 2..32 with fallback, `ExpressionWeightPreset` UI
+  presets, finite/sanitized ranges, normalized rescale, tile-safe sampler, opaque output).
+  Shared `DeterministicRandom` is SplitMix64 with fixed sequence; camera helpers provide
+  `[0, max]` / symmetric `[-max, max]` ranges, rotation 0, zoom `[1, max]`.
