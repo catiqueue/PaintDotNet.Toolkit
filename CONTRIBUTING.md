@@ -8,8 +8,7 @@ covered by tests, and follow the conventions below.
 1. Work on a feature branch from `dev` (agents use `ai/` branches and target `dev`).
 2. Make the change using ASCII text, UTF-8 without BOM, and LF line endings (CRLF only for
    `.bat` files); see `.opencode/skills/text-encoding/SKILL.md`.
-3. Run `.\build.ps1` (or the individual Debug/Release build and test commands in
-   [`README.md`](README.md)). Both Debug and Release builds must finish with zero warnings and
+3. Run `.\build.ps1`. Both Debug and Release builds must finish with zero warnings and
    zero errors.
 4. Update [`CHANGELOG.md`](CHANGELOG.md) when changing public APIs or behavior.
 5. Merge the feature branch into `dev`. When a version is ready to publish, merge `dev` into
@@ -17,9 +16,20 @@ covered by tests, and follow the conventions below.
    the project and publishes the NuGet package. `main` is release-only and may be protected;
    contributors without main push access should target `dev`.
 
+Individual commands:
+
+```powershell
+dotnet build PaintDotNet.Toolkit.slnx -c Debug --no-restore
+dotnet build PaintDotNet.Toolkit.slnx -c Release --no-restore
+dotnet test catiqueue.PaintDotNet.Toolkit.Tests/catiqueue.PaintDotNet.Toolkit.Tests.csproj -c Debug --no-build
+dotnet run --project catiqueue.PaintDotNet.Toolkit.Benchmarks/catiqueue.PaintDotNet.Toolkit.Benchmarks.csproj -c Release -- --filter "*"
+```
+
+`run-tests.bat` and `run-benchmarks.bat` discover Paint.NET and forward arguments.
+
 For Paint.NET debugging, select `Launch Paint.NET with Debugger` in VS Code and press F5. The
 Debug deployment script copies output into `Effects\catiqueue-examples` and launches Paint.NET for
-automatic debugger attach; see [`README.md`](README.md) for details.
+automatic debugger attach; see `scripts/Deploy-Debug.ps1`.
 
 ## Versioning and changelog
 
@@ -49,6 +59,31 @@ Rules:
   versions together. Publish a version by merging `dev` into `main`; the `Publish` GitHub Actions
   workflow validates `main` and pushes the package via NuGet Trusted Publishing (OIDC) using the
   `NUGET_USER` repository secret; no long-lived NuGet API key secret is required for CI.
+
+## Publishing
+
+Development integrates on `dev`; feature branches target `dev`. `main` is release-only: merge
+`dev` into `main` when a version is ready to publish. Pushes to `main` run
+`.github/workflows/publish.yml`, which builds/tests/validates the project and publishes the
+package via NuGet Trusted Publishing (OIDC) - no long-lived NuGet API key secret is required.
+
+Configure NuGet Trusted Publishing before the first publish:
+- On nuget.org, create a Trusted Publishing policy for repository owner `catiqueue`, repository
+  `PaintDotNet.Toolkit`, and workflow file `publish.yml` (file name only; leave environment empty
+  unless the workflow uses one). Choose the package scope for `catiqueue.PaintDotNet.Toolkit`.
+- In GitHub repository secrets, set `NUGET_USER` to your nuget.org profile name (not email).
+
+Manual publish (still supported with a NuGet API key):
+
+```powershell
+$env:NUGET_API_KEY = '<api key>'
+.\scripts\Publish-NuGet.ps1
+```
+
+`Publish-NuGet.ps1` packs the Release package and pushes both `.nupkg` and `.snupkg` to
+nuget.org. Pass `-ApiKey` to supply the key directly, or use `-Source`, `-SymbolSource`,
+`-OutputDirectory`, and `-SkipDuplicate` to override the defaults. The `Publish` workflow calls
+it with `-SkipDuplicate` using the short-lived API key from `NuGet/login@v1`.
 
 ## Architecture invariants
 
