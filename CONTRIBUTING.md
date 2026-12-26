@@ -5,16 +5,14 @@ covered by tests, and follow the conventions below.
 
 ## Development workflow
 
-1. Work on a feature branch from `dev` (agents use `ai/` branches and target `dev`).
+1. Work on a feature branch from `dev`.
 2. Make the change using ASCII text, UTF-8 without BOM, and LF line endings (CRLF only for
-   `.bat` files); see `.opencode/skills/text-encoding/SKILL.md`.
+   `.bat` files); `scripts/Check-TextEncoding.ps1` enforces this.
 3. Run `.\build.ps1`. Both Debug and Release builds must finish with zero warnings and
    zero errors.
 4. Update [`CHANGELOG.md`](CHANGELOG.md) when changing public APIs or behavior.
-5. Merge the feature branch into `dev`. When a version is ready to publish, merge `dev` into
-   `main`; pushes to `main` run the `Publish` GitHub Actions workflow, which builds/tests/validates
-   the project and publishes the NuGet package. `main` is release-only and may be protected;
-   contributors without main push access should target `dev`.
+5. Merge the feature branch into `dev`. `main` is release-only and maintained by the project
+   maintainers.
 
 Individual commands:
 
@@ -56,34 +54,7 @@ Rules:
   `AssemblyVersion`) in sync with the newest changelog entry. For example, changelog `1.0.0`
   corresponds to `<Version>1.0.0</Version>` and `<ToolkitFileVersion>1.0</ToolkitFileVersion>`.
   Use `scripts/Changelog.ps1 -Action patch|minor|major` to add a release entry and update these
-  versions together. Publish a version by merging `dev` into `main`; the `Publish` GitHub Actions
-  workflow validates `main` and pushes the package via NuGet Trusted Publishing (OIDC) using the
-  `NUGET_USER` repository secret; no long-lived NuGet API key secret is required for CI.
-
-## Publishing
-
-Development integrates on `dev`; feature branches target `dev`. `main` is release-only: merge
-`dev` into `main` when a version is ready to publish. Pushes to `main` run
-`.github/workflows/publish.yml`, which builds/tests/validates the project and publishes the
-package via NuGet Trusted Publishing (OIDC) - no long-lived NuGet API key secret is required.
-
-Configure NuGet Trusted Publishing before the first publish:
-- On nuget.org, create a Trusted Publishing policy for repository owner `catiqueue`, repository
-  `PaintDotNet.Toolkit`, and workflow file `publish.yml` (file name only; leave environment empty
-  unless the workflow uses one). Choose the package scope for `catiqueue.PaintDotNet.Toolkit`.
-- In GitHub repository secrets, set `NUGET_USER` to your nuget.org profile name (not email).
-
-Manual publish (still supported with a NuGet API key):
-
-```powershell
-$env:NUGET_API_KEY = '<api key>'
-.\scripts\Publish-NuGet.ps1
-```
-
-`Publish-NuGet.ps1` packs the Release package and pushes both `.nupkg` and `.snupkg` to
-nuget.org. Pass `-ApiKey` to supply the key directly, or use `-Source`, `-SymbolSource`,
-`-OutputDirectory`, and `-SkipDuplicate` to override the defaults. The `Publish` workflow calls
-it with `-SkipDuplicate` using the short-lived API key from `NuGet/login@v1`.
+  versions together.
 
 ## Architecture invariants
 
