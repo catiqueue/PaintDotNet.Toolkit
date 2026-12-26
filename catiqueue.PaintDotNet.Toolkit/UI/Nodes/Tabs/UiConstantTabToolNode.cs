@@ -1,4 +1,4 @@
-﻿using catiqueue.PaintDotNet.Toolkit.Binding;
+using catiqueue.PaintDotNet.Toolkit.Binding;
 using catiqueue.PaintDotNet.Toolkit.UI;
 
 namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Tabs;

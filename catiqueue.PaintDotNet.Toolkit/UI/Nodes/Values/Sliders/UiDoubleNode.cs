@@ -1,4 +1,4 @@
-﻿using catiqueue.PaintDotNet.Toolkit.Math;
+using catiqueue.PaintDotNet.Toolkit.Math;
 using catiqueue.PaintDotNet.Toolkit.UI;
 using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Base;
 using PaintDotNet.PropertySystem;

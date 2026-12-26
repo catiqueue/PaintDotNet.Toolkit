@@ -30,7 +30,7 @@ rationale, examples, and historical details into `README.md`, `CONTRIBUTING.md`,
 2. Extract the must-keep facts:
    - project purpose and scope;
    - exact validation/build/debug commands and runtime requirements;
-   - git/merge/commit, roadmap/TODO, and skill/untracked-file conventions;
+   - git/merge/commit, TODO, and skill/untracked-file conventions;
    - UI/model/binding/rendering architecture invariants;
    - validation/exception/comment/encoding standards;
    - generator, package, and example responsibilities.
@@ -50,13 +50,13 @@ rationale, examples, and historical details into `README.md`, `CONTRIBUTING.md`,
 
 ## Suggested structure
 
-1. **Title + onboarding pointer** — one short paragraph and links to deeper docs.
-2. **Workflow, build, and debugging** — validation, Paint.NET runtime discovery, F5/debug,
-   package/tooling, git/roadmap/TODO conventions.
-3. **Architecture invariants** — nodes/builders/keys, separation of concerns, organization,
+1. **Title + onboarding pointer** - one short paragraph and links to deeper docs.
+2. **Workflow, build, and debugging** - validation, Paint.NET runtime discovery, F5/debug,
+   package/tooling, git/TODO conventions.
+3. **Architecture invariants** - nodes/builders/keys, separation of concerns, organization,
    comments/encoding, validation.
-4. **UI/model/bindings/rendering** — only rules that affect implementation decisions.
-5. **Generators, math, examples** — responsibilities and important constraints.
+4. **UI/model/bindings/rendering** - only rules that affect implementation decisions.
+5. **Generators, math, examples** - responsibilities and important constraints.
 
 ## Rules
 

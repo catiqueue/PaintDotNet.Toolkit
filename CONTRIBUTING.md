@@ -6,7 +6,8 @@ covered by tests, and follow the conventions below.
 ## Development workflow
 
 1. Work on a feature branch.
-2. Make the change and keep existing encoding/line-ending style.
+2. Make the change using ASCII text, UTF-8 without BOM, and LF line endings (CRLF only for
+   `.bat` files); see `.opencode/skills/text-encoding/SKILL.md`.
 3. Run `.\build.ps1` (or the individual Debug/Release build and test commands in
    [`README.md`](README.md)). Both Debug and Release builds must finish with zero warnings and
    zero errors.
@@ -21,10 +22,10 @@ automatic debugger attach; see [`README.md`](README.md) for details.
 `catiqueue.PaintDotNet.Toolkit` uses Semantic Versioning (`MAJOR.MINOR.PATCH`) for the assembly
 and NuGet package versions.
 
-- **MAJOR** — breaking public API changes or other compatibility-sensitive changes. Include
+- **MAJOR** - breaking public API changes or other compatibility-sensitive changes. Include
   migration notes in the changelog entry.
-- **MINOR** — backward-compatible public APIs, controls, generators, or features.
-- **PATCH** — backward-compatible bug fixes, performance work, documentation, tests, and build
+- **MINOR** - backward-compatible public APIs, controls, generators, or features.
+- **PATCH** - backward-compatible bug fixes, performance work, documentation, tests, and build
   tooling.
 
 Rules:
@@ -67,6 +68,8 @@ Rules:
 - **Code organization:** one top-level type per file; group related concepts in shared
   directories and keep namespaces stable. Prefer enums over strings for predefined value sets.
   Comment all public types/members with XML docs and document non-obvious mechanics/invariants.
+  All tracked text is ASCII, UTF-8 without BOM, and LF (CRLF for `.bat`); `scripts/Check-TextEncoding.ps1`
+  enforces this.
 
 ## Detailed implementation invariants
 
@@ -82,7 +85,7 @@ Rules:
   node; validated lookup/type/index with `InvalidOperationException`; `TabContainerNodeKind`
   diagnostics). `PropertyCollection` clones properties, so `BuildControl` must use the
   collection's cloned state property. Source-backed tool tabs have children and require a source;
-  constant tool tabs are childless—keep separate.
+  constant tool tabs are childless; keep separate.
 - `UiColorwheelNode` uses `ManagedColor`/`ManagedColorProperty`, converting at boundaries with
   `GetSrgb()`/`GetBgra32(...)`; `NoiseGenerator` stays raw `ColorBgra32`. `UiSeedNode` must set
   `ControlType = IncrementButton` before clearing `DisplayName`/setting `ButtonText`.

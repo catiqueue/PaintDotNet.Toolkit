@@ -1,4 +1,4 @@
-﻿namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Values;
+namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Values;
 
 /// <summary>
 /// One selectable option in a choice list: the underlying typed value plus the text

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 using catiqueue.PaintDotNet.Toolkit.UI;
 using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Base;

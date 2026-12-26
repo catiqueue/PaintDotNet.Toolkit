@@ -1,4 +1,4 @@
-﻿/// <summary>
+/// <summary>
 /// Identifies which kind of tab-container node owns a
 /// <c>TabContainerStateHelper</c>. The value selects the descriptive label used in
 /// the helper's diagnostic messages.

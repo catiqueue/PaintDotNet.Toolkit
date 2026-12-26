@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using catiqueue.PaintDotNet.Toolkit.UI;
 using PaintDotNet.IndirectUI;
 using PaintDotNet.PropertySystem;

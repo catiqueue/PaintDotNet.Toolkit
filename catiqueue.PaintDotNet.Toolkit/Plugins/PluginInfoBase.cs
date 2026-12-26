@@ -46,7 +46,7 @@ public abstract class PluginInfoBase : IPluginSupportInfo, IDisposable {
     _version = Version.Parse(VersionString);
     _culture = CultureInfo.GetCultureInfo(CultureString);
     _websiteUri = WebsiteUriString is null ? null : new Uri(WebsiteUriString);
-    _defaultCopyright = $"Copyright © {Author} {DateTime.Now.Year}";
+    _defaultCopyright = $"Copyright (c) {Author} {DateTime.Now.Year}";
     _image = new Lazy<Image?>(LoadImage);
   }
 

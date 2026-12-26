@@ -1,4 +1,4 @@
-﻿using catiqueue.PaintDotNet.Toolkit.Binding;
+using catiqueue.PaintDotNet.Toolkit.Binding;
 
 namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Base;
 

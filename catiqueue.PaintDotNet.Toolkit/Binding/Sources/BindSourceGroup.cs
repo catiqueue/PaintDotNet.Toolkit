@@ -1,4 +1,4 @@
-﻿namespace catiqueue.PaintDotNet.Toolkit.Binding;
+namespace catiqueue.PaintDotNet.Toolkit.Binding;
 
 /// <summary>
 /// Marker for the arity-generated overloads that combine multiple bind sources into a

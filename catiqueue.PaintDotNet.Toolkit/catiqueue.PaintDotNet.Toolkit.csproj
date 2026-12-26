@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <AssemblyName>catiqueue.PaintDotNet.Toolkit</AssemblyName>
     <RootNamespace>catiqueue.PaintDotNet.Toolkit</RootNamespace>

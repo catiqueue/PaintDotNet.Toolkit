@@ -1,4 +1,4 @@
-﻿using PaintDotNet.IndirectUI;
+using PaintDotNet.IndirectUI;
 using PaintDotNet.PropertySystem;
 
 namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Base;

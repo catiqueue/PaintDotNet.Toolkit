@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 using catiqueue.PaintDotNet.Toolkit.Math;
 using catiqueue.PaintDotNet.Toolkit.UI;
 

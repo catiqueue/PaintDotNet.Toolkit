@@ -52,6 +52,15 @@ if (-not (Test-Path -LiteralPath $findScript -PathType Leaf)) {
   throw "Paint.NET discovery script not found: $findScript"
 }
 
+$encodingCheck = Join-Path $repoRoot 'scripts\Check-TextEncoding.ps1'
+if (-not (Test-Path -LiteralPath $encodingCheck -PathType Leaf)) {
+  throw "Text encoding check script not found: $encodingCheck"
+}
+& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $encodingCheck
+if ($LASTEXITCODE -ne 0) {
+  throw "Text encoding check failed with exit code $LASTEXITCODE."
+}
+
 if (-not $SkipRestore) {
   Invoke-DotNet -Arguments @('restore', $solution, '--nologo')
 }

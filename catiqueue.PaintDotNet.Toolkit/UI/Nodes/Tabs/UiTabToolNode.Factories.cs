@@ -1,4 +1,4 @@
-﻿namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Tabs;
+namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Tabs;
 
 /// <summary>
 /// Marker for arity-generated <c>From</c> factories that combine one to five value nodes

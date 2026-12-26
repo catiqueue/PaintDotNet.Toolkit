@@ -5,16 +5,16 @@ builders, validated keys, a memoized provider-graph binding model, and CPU rende
 
 ## Repository layout
 
-- `catiqueue.PaintDotNet.Toolkit/` — toolkit library and its NuGet package (`README.md` included).
-- `catiqueue.PaintDotNet.Toolkit.Generators/` — Roslyn incremental generators bundled as an
+- `catiqueue.PaintDotNet.Toolkit/` - toolkit library and its NuGet package (`README.md` included).
+- `catiqueue.PaintDotNet.Toolkit.Generators/` - Roslyn incremental generators bundled as an
   analyzer in the toolkit package.
-- `catiqueue.PaintDotNet.Toolkit.Examples/` — example plugins: Xor, Noise, and MathGen.
-- `catiqueue.PaintDotNet.Toolkit.Tests/` — xUnit tests (example sources are compiled directly
+- `catiqueue.PaintDotNet.Toolkit.Examples/` - example plugins: Xor, Noise, and MathGen.
+- `catiqueue.PaintDotNet.Toolkit.Tests/` - xUnit tests (example sources are compiled directly
   into the test assembly).
-- `catiqueue.PaintDotNet.Toolkit.Benchmarks/` — BenchmarkDotNet rendering benchmarks.
-- `scripts/` — Paint.NET discovery and VS Code Debug deployment helpers.
-- `build.ps1` / `build.bat` — local restore/build/verify/test entry point.
-- `.github/workflows/ci.yml` — Windows CI build, package verification, and test workflow.
+- `catiqueue.PaintDotNet.Toolkit.Benchmarks/` - BenchmarkDotNet rendering benchmarks.
+- `scripts/` - Paint.NET discovery and VS Code Debug deployment helpers.
+- `build.ps1` / `build.bat` - local restore/build/verify/test entry point.
+- `.github/workflows/ci.yml` - Windows CI build, package verification, and test workflow.
 
 ## Requirements
 
@@ -31,10 +31,10 @@ builders, validated keys, a memoized provider-graph binding model, and CPU rende
 .\build.ps1
 ```
 
-`build.ps1` restores packages, builds Debug and Release with warnings as errors, verifies the
-Release ILLink/ILRepack single-DLL example output and runs the merged-plugin smoke test, verifies
-the toolkit `.nupkg`/`.snupkg` contents, and runs the xUnit tests. Useful flags: `-SkipRestore`,
-`-SkipTests`, `-PaintDotNetDir <path>`.
+`build.ps1` checks text encoding, restores packages, builds Debug and Release with warnings as
+errors, verifies the Release ILLink/ILRepack single-DLL example output and runs the merged-plugin
+smoke test, verifies the toolkit `.nupkg`/`.snupkg` contents, and runs the xUnit tests. Useful
+flags: `-SkipRestore`, `-SkipTests`, `-PaintDotNetDir <path>`.
 
 Individual commands:
 
@@ -173,18 +173,17 @@ For complete, runnable plugins, see the [example plugins](#example-plugins) belo
 
 ## Example plugins
 
-- [`XorPlugin`](catiqueue.PaintDotNet.Toolkit.Examples/XorPlugin/Plugin.cs) — fluent builder, tool
+- [`XorPlugin`](catiqueue.PaintDotNet.Toolkit.Examples/XorPlugin/Plugin.cs) - fluent builder, tool
   selectors, camera controls, derived filters/painters, and `ManagedColor`.
-- [`NoiseGeneratorPlugin`](catiqueue.PaintDotNet.Toolkit.Examples/NoiseGeneratorPlugin/Plugin.cs) —
+- [`NoiseGeneratorPlugin`](catiqueue.PaintDotNet.Toolkit.Examples/NoiseGeneratorPlugin/Plugin.cs) -
   builder-allocated implicit keys, a tab set with seed/checkbox controls, and deterministic
   hash/PRNG byte generators.
-- [`MathGenPlugin`](catiqueue.PaintDotNet.Toolkit.Examples/MathGenPlugin/Plugin.cs) — deterministic
+- [`MathGenPlugin`](catiqueue.PaintDotNet.Toolkit.Examples/MathGenPlugin/Plugin.cs) - deterministic
   expression generation, compiled postfix evaluation, provider-graph caching, weight presets, and
   block-sampled render quality proxies.
 
 ## Additional documentation
 
-- [`CONTRIBUTING.md`](CONTRIBUTING.md) — architecture invariants and contribution notes.
-- [`AGENTS.md`](AGENTS.md) — detailed project guidance and validation conventions.
-- [`CHANGELOG.md`](CHANGELOG.md) — toolkit versioning convention and release notes.
-- [`ROADMAP.md`](ROADMAP.md) — roadmap and completed items.
+- [`CONTRIBUTING.md`](CONTRIBUTING.md) - architecture invariants and contribution notes.
+- [`AGENTS.md`](AGENTS.md) - detailed project guidance and validation conventions.
+- [`CHANGELOG.md`](CHANGELOG.md) - toolkit versioning convention and release notes.

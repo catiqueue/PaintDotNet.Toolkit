@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
 using catiqueue.PaintDotNet.Toolkit.Binding;
 using catiqueue.PaintDotNet.Toolkit.UI;

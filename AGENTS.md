@@ -29,11 +29,9 @@ recent history, and relevant files before editing. Deeper docs: `README.md` (usa
   `git -c user.name="OpenCode Agent" -c user.email="agent@opencode.local" commit -m "..."`;
   fast-forward merges when possible; never force-push/rewrite shared history. No remote is
   configured; do not push/create PRs unless asked.
-- **Roadmap/TODO:** after a roadmap branch merges, keep its header and replace details beneath
-  it with `completed.`; while unmerged preserve details. Agent tasks live in `TODO.md` with
-  descriptive non-numbered text IDs; use `scripts/Todo.ps1` (see
-  `.opencode/skills/todo-management`). `.opencode/skills/` is tracked; preserve unrelated user
-  work and untracked files.
+- **TODO:** agent tasks live in `TODO.md` with descriptive non-numbered text IDs; use
+  `scripts/Todo.ps1` (see `.opencode/skills/todo-management`). `.opencode/skills/` is tracked;
+  preserve unrelated user work and untracked files.
 - Prefer fail-fast constructor/build validation; use temporary harnesses outside the repository.
   Internal `Guard`/BCL throw helpers preserve exception categories, parameter names, and
   contextual diagnostics.
@@ -57,12 +55,13 @@ recent history, and relevant files before editing. Deeper docs: `README.md` (usa
   are never keys; parameterless roots default to `Root`. Key compatibility guidance is under
   review (`TODO.md` `keys-not-compatibility`).
 - Keep builders options-agnostic; keep model, provider graph, binding, and reactions separate.
-  No general callback/event framework—only declarative build-time `BindReaction` to provider
+  No general callback/event framework; only declarative build-time `BindReaction` to provider
   outputs during token apply. No GPU rendering classes unless explicitly requested.
 - **Organization/style:** one top-level type per file; keep namespaces/API stable; promote nested
   public types; widen helpers only as needed (`internal`) and document why. Prefer enums over
   strings for predefined sets; validate early. XML docs on public types/members and concise
-  comments for non-obvious mechanics; preserve existing encoding/line endings.
+  comments for non-obvious mechanics. Text files are ASCII, UTF-8 without BOM, LF (`.bat` CRLF);
+  see `.opencode/skills/text-encoding` and `scripts/Check-TextEncoding.ps1`.
 - **Detailed rules:** see `CONTRIBUTING.md` for the implementation invariants covering value-node
   lookup, choice lists/enums, tab/tool state, color/seed controls, bindings/provider graph,
   `PluginModel.Apply`, CPU row-span rendering, generators, math types, and examples.
