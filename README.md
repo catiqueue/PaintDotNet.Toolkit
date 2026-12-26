@@ -154,10 +154,12 @@ For complete, runnable plugins, see the [example plugins](#example-plugins) belo
   Builders own mutable construction state, allocate validated `UiKey`/`UiLocalKey` paths, and
   materialize immutable nodes once. Nodes expose only `Key`, `Properties`,
   `BuildControl(PropertyCollection)`, and (for value nodes) `BindSource`.
-- **Keys vs. display names:** keys are dot-separated paths from a dot-free root (default `Root`)
-  and become Paint.NET property names; display labels are separate and never affect keys. Explicit
-  `UiLocalKey` values are optional overrides, while implicit child positions count all siblings.
-  Changing tree order or keys can change persisted configuration tokens.
+- **Keys vs. display names:** keys are dot-separated runtime identifiers from a dot-free root
+  (default `Root`) and become Paint.NET property names for the current compiled UI; they are not
+  a persisted schema or cross-version compatibility contract. Display labels are separate and
+  never affect keys. Explicit `UiLocalKey` values are optional readable naming overrides, while
+  implicit child positions count all siblings. Changing tree order or keys changes generated
+  property names for the current model but is not a compatibility break.
 - **Bindings and model:** `PluginModelBuilder<TOptions>` connects UI value sources to options
   properties. `Map`, `BindSourceGroup.FromProviders`, and generated arity overloads create
   memoized provider graphs; `BindSource.From` creates token-untracked getter sources for ambient

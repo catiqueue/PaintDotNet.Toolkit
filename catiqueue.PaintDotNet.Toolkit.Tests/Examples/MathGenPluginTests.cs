@@ -26,13 +26,9 @@ public sealed class MathGenPluginTests {
   [Fact]
   public void ModelCachesSamplerForUnchangedInputs() {
     var (model, documentSize) = CreateModel();
-    Assert.Equal(
-      [
-        "Root.0", "Root.1", "Root.2", "Root.3", "Root.4", "Root.5",
-        "Root.6", "Root.7", "Root.8", "Root.9",
-        "Root.10", "Root.11"
-      ],
-      model.Ui.PropertyNames);
+    Assert.Contains("Root.Interpreter", model.Ui.PropertyNames);
+    Assert.Contains("Root.Quality", model.Ui.PropertyNames);
+    Assert.Contains("Root.CameraX", model.Ui.PropertyNames);
 
     var properties = model.Ui.CreatePropertyCollection();
     var options = new Options();
@@ -43,14 +39,14 @@ public sealed class MathGenPluginTests {
     model.Apply(properties, options);
     Assert.Same(initialSampler, options.Sampler);
 
-    ((StaticListChoiceProperty) properties["Root.5"]!).Value = InterpreterKind.Rgb;
-    ((StaticListChoiceProperty) properties["Root.10"]!).Value = RenderQuality.Half;
+    ((StaticListChoiceProperty) properties["Root.Interpreter"]!).Value = InterpreterKind.Rgb;
+    ((StaticListChoiceProperty) properties["Root.Quality"]!).Value = RenderQuality.Half;
     model.Apply(properties, options);
     Assert.Same(initialSampler, options.Sampler);
     Assert.Equal(InterpreterKind.Rgb, options.Interpreter);
     Assert.Equal(RenderQuality.Half, options.Quality);
 
-    ((Int32Property) properties["Root.6"]!).Value = 5;
+    ((Int32Property) properties["Root.CameraX"]!).Value = 5;
     model.Apply(properties, options);
     Assert.NotSame(initialSampler, options.Sampler);
     var cameraChangedSampler = options.Sampler;

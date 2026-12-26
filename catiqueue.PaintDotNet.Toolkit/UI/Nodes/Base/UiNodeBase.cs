@@ -19,10 +19,10 @@ public abstract class UiNodeBase : IUiNode {
   /// create a <see cref="UiKey"/> explicitly; builders allocate keys at their public boundary.
   /// </summary>
   /// <remarks>
-  /// Keys become Paint.NET property names and therefore affect configuration
-  /// token/serialization compatibility. Builders normally allocate keys implicitly from
-  /// the hierarchy; raw node construction requires explicit keys, so callers choose the
-  /// persisted names directly.
+  /// Keys become Paint.NET property names for the current compiled UI and identify nodes in
+  /// diagnostics; they are runtime identifiers, not a persisted schema or cross-version
+  /// compatibility contract. Builders normally allocate keys implicitly from the hierarchy;
+  /// raw node construction requires explicit keys.
   /// </remarks>
   protected UiNodeBase(UiKey key) {
     Guard.ArgumentNull(key);

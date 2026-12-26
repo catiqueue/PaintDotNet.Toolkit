@@ -20,19 +20,3 @@ to list, read, add, insert, delete, or get the first/last item by descriptive te
   while preserving fail-fast validation, clear diagnostics, and explicit key/property-name
   compatibility.
 <!-- /todo:item -->
-
-<!-- todo:item id="keys-not-compatibility" -->
-## Stop treating UI keys as a serialization/compatibility contract
-
-- **Context:** Much of the current design, documentation, tests, and changelog guidance assumes
-  UI keys become persisted Paint.NET property/token names, so changing a key layout or property
-  name is treated as a breaking compatibility change. That assumption appears in positional-key
-  warnings, explicit `UiLocalKey` override guidance, semver/changelog rules, exact implicit-key
-  assertions in tests, and comments across the toolkit and examples.
-- **Correction / direction:** UI keys are not a compatibility contract; changing them does not
-  break compatibility. Discuss and redo everything built on the opposite assumption: revisit
-  the key model and whether explicit local-key overrides are needed, revise XML docs, README,
-  CONTRIBUTING, AGENTS, and CHANGELOG guidance, and remove compatibility-based key assertions
-  from tests where they obscure intent. Tests may still use explicit keys when that improves
-  readability. Agree on the intended key semantics before changing code.
-<!-- /todo:item -->

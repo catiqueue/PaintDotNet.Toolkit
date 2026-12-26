@@ -11,12 +11,12 @@ namespace catiqueue.PaintDotNet.Toolkit.UI.Builders;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Keys become Paint.NET property names and therefore define the configuration
-/// token/serialization schema of the effect. Builders normally allocate keys implicitly
-/// from the hierarchy and child positions, so inserting, removing, or reordering controls
-/// can change implicit positional keys. Explicit local keys are optional overrides when a
-/// specific key is desired. Implicit suffixes count all siblings, including explicit-key
-/// siblings.
+/// Keys become Paint.NET property names for the current compiled UI and identify nodes in
+/// diagnostics. They are runtime identifiers, not a persisted schema or cross-version
+/// compatibility contract. Builders normally allocate keys implicitly from the hierarchy and
+/// child positions, so inserting, removing, or reordering controls changes implicit positional
+/// keys. Explicit local keys are optional readable naming overrides. Implicit suffixes count all
+/// siblings, including explicit-key siblings.
 /// </para>
 /// <para>
 /// The root key follows the same dot-free rule as a local key, so it must be non-empty,

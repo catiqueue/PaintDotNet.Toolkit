@@ -4,8 +4,9 @@ namespace catiqueue.PaintDotNet.Toolkit.Binding;
 
 /// <summary>
 /// Immutable, one-time validated diagnostic/composed bind name. Bind names are not UI node
-/// keys, so only non-null/non-whitespace is required; dots and punctuation are allowed for
-/// selector and composed names. Equality and hashing are ordinal on <see cref="Value"/>.
+/// keys or persisted state, so only non-null/non-whitespace is required; dots and punctuation
+/// are allowed for selector and composed names. Equality and hashing are ordinal on
+/// <see cref="Value"/>.
 /// </summary>
 public sealed class BindName : IEquatable<BindName> {
   /// <summary>The validated raw name string used for diagnostics and property lookups.</summary>

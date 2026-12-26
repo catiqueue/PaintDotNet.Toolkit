@@ -22,8 +22,9 @@ automatic debugger attach; see [`README.md`](README.md) for details.
 `catiqueue.PaintDotNet.Toolkit` uses Semantic Versioning (`MAJOR.MINOR.PATCH`) for the assembly
 and NuGet package versions.
 
-- **MAJOR** - breaking public API changes or other compatibility-sensitive changes. Include
-  migration notes in the changelog entry.
+- **MAJOR** - breaking public API changes or other genuinely compatibility-sensitive changes.
+  Include migration notes in the changelog entry. Runtime UI key layout or generated
+  property-name changes are not compatibility-sensitive.
 - **MINOR** - backward-compatible public APIs, controls, generators, or features.
 - **PATCH** - backward-compatible bug fixes, performance work, documentation, tests, and build
   tooling.
@@ -32,8 +33,9 @@ Rules:
 
 - Document public API, UI/behavior, and packaging changes under the next release heading in
   [`CHANGELOG.md`](CHANGELOG.md) as they are made.
-- Changing default builder key layout or property names changes the generated UI property names;
-  describe such changes in the changelog entry.
+- UI keys are runtime identifiers, not a persisted compatibility contract. Changing builder key
+  layout or generated property names is an ordinary behavior change; document notable changes
+  when useful, but do not treat them as compatibility breaks or automatic major bumps.
 - Keep the package version (`<Version>` in
   `catiqueue.PaintDotNet.Toolkit/catiqueue.PaintDotNet.Toolkit.csproj`) and the shared file version
   (`<ToolkitFileVersion>` in `Directory.Build.props`, used for `FileVersion`/wildcard
@@ -53,8 +55,10 @@ Rules:
   Root creation is only through `UiBuilder.Panel` / `Tabset<TEnum>` / `ToolSelect<TResult>`;
   `UiContainerBuilder` has no root `Panel(...)` method.
 - **Key/display separation:** `UiKey`/`UiLocalKey` are validated public key types; display names
-  are applied through `ControlCustomizer` and never become keys or property names. Keys become
-  Paint.NET property names; key compatibility/versioning guidance is under review.
+  are applied through `ControlCustomizer` and never become keys or property names. Keys are
+  runtime identifiers and Paint.NET property names within the current compiled UI, not a
+  persisted schema or cross-version compatibility contract; explicit local keys are optional
+  readable naming overrides.
 - **Validation and diagnostics:** prefer constructor/build-time fail-fast validation. Keep
   `ArgumentException`/`ArgumentNullException`/`ArgumentOutOfRangeException` for invalid inputs and
   `InvalidOperationException` for invalid state or missing/wrong-typed collection entries, with

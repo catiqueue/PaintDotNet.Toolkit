@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using catiqueue.PaintDotNet.Toolkit.Examples.NoiseGeneratorPlugin;
@@ -28,14 +29,17 @@ public sealed class NoisePluginTests {
     }
   }
 
-  /// <summary>The Noise model validates its implicit key tree and binds options.</summary>
+  /// <summary>The Noise model binds its implicit-key controls to options.</summary>
   [Fact]
   public void ModelValidatesAndBinds() {
     var model = CreateModel();
-    Assert.Equal(
-      ["Root.0", "Root.1.0.0", "Root.1.0.1", "Root.1"],
-      model.Ui.PropertyNames);
     Assert.NotNull(model.Ui.BuildControl(model.Ui.CreatePropertyCollection()));
+
+    var precisionName = Assert.Single(model.Ui.Properties.OfType<Int32Property>(),
+      property => property.MinValue == 2 && property.MaxValue == 255).Name;
+    var seedName = Assert.Single(model.Ui.Properties.OfType<Int32Property>(),
+      property => property.MinValue == int.MinValue && property.MaxValue == int.MaxValue).Name;
+    var coloredName = Assert.Single(model.Ui.Properties.OfType<BooleanProperty>()).Name;
 
     var properties = model.Ui.CreatePropertyCollection();
     var options = new Options();
@@ -45,9 +49,9 @@ public sealed class NoisePluginTests {
     var position = new Vector2<int>(3, 5);
     Assert.Equal(new NoiseGenerator(0, false).Execute(position), options.Generator.Execute(position));
 
-    ((Int32Property) properties["Root.0"]!).Value = 16;
-    ((Int32Property) properties["Root.1.0.0"]!).Value = 123;
-    ((BooleanProperty) properties["Root.1.0.1"]!).Value = true;
+    ((Int32Property) properties[precisionName]!).Value = 16;
+    ((Int32Property) properties[seedName]!).Value = 123;
+    ((BooleanProperty) properties[coloredName]!).Value = true;
     model.Apply(properties, options);
     Assert.Equal(16, options.Precision);
     Assert.Equal(new NoiseGenerator(123, true).Execute(position), options.Generator.Execute(position));

@@ -5,7 +5,8 @@ namespace catiqueue.PaintDotNet.Toolkit.UI;
 /// <summary>
 /// Immutable, one-time validated local UI key (a single dot-free path segment) used by
 /// builder root and explicit child-key parameters. It is intentionally not interchangeable
-/// with <see cref="UiKey"/>. Equality and hashing are ordinal on <see cref="Value"/>.
+/// with <see cref="UiKey"/>. Local keys are optional readable naming overrides, not a
+/// compatibility contract. Equality and hashing are ordinal on <see cref="Value"/>.
 /// </summary>
 public sealed class UiLocalKey : IEquatable<UiLocalKey> {
   /// <summary>The validated raw local key string.</summary>

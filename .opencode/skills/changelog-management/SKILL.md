@@ -15,8 +15,10 @@ files by hand so all version locations stay in sync.
   tooling. `1.0.0` becomes `1.0.1`.
 - **minor** - backward-compatible public APIs, controls, generators, or features. `1.0.0` becomes
   `1.1.0` (PATCH resets to 0).
-- **major** - breaking public API or compatibility-sensitive changes. `1.0.0` becomes `2.0.0`
-  (MINOR and PATCH reset to 0). Include migration notes in the entry.
+- **major** - breaking public API or genuinely compatibility-sensitive changes. `1.0.0` becomes
+  `2.0.0` (MINOR and PATCH reset to 0). Include migration notes in the entry. Runtime UI key
+  layout or generated property-name changes are not compatibility-sensitive and do not require
+  a major bump.
 
 Each bump prepends a new `## MAJOR.MINOR.PATCH` section with your entry and updates:
 

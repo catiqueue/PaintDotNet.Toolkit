@@ -13,7 +13,7 @@ using Xunit;
 
 namespace catiqueue.PaintDotNet.Toolkit.Tests.UI;
 
-/// <summary>Tests the public validated UI key types, builder key boundaries, and compatibility.</summary>
+/// <summary>Tests the public validated UI key types and builder key allocation boundaries.</summary>
 public sealed class KeyTypesTests {
   private enum TestTabs {
     First,

@@ -4,6 +4,7 @@ using catiqueue.PaintDotNet.Toolkit.Examples.Extensions;
 using catiqueue.PaintDotNet.Toolkit.Math;
 using catiqueue.PaintDotNet.Toolkit.Plugins;
 using catiqueue.PaintDotNet.Toolkit.Plugins.Rendering;
+using catiqueue.PaintDotNet.Toolkit.UI;
 using catiqueue.PaintDotNet.Toolkit.UI.Builders;
 using PaintDotNet.Imaging;
 
@@ -100,15 +101,19 @@ public sealed partial class Plugin() : CpuPluginBase<Options>(new Info()) {
     var root = ui.Panel();
 
     // A regular integer slider is friendlier for the seed than the increment button.
-    var seed = root.Int(0, int.MinValue, int.MaxValue).Display("Seed");
+    var seed = root.Int(new UiLocalKey("Seed"), 0, int.MinValue, int.MaxValue).Display("Seed");
     // Higher depth grows the tree exponentially; the factory also enforces a node budget, but
     // the label warns users that high complexity settings are much slower per pixel.
-    var complexity = root.Int(4, ExpressionGenerator.ComplexityRange)
+    var complexity = root.Int(new UiLocalKey("Complexity"), 4, ExpressionGenerator.ComplexityRange)
       .Display("Complexity (tree depth; high values are exponentially slower)");
-    var constantRange = root.Int(1024, 128, 16384).Display("Constant value range (-X, X)");
-    var rescaleFactor = root.Double(1d, 1d, 128d).Display("Scale factor (also scales normalized coordinates; no performance cost)");
-    var normalized = root.Checkbox(false).Display("Normalize input values (mostly smooth results)");
+    var constantRange = root.Int(new UiLocalKey("ConstantRange"), 1024, 128, 16384)
+      .Display("Constant value range (-X, X)");
+    var rescaleFactor = root.Double(new UiLocalKey("RescaleFactor"), 1d, 1d, 128d)
+      .Display("Scale factor (also scales normalized coordinates; no performance cost)");
+    var normalized = root.Checkbox(new UiLocalKey("Normalized"), false)
+      .Display("Normalize input values (mostly smooth results)");
     var interpreter = root.ChoiceListFromEnum<InterpreterKind>(
+      new UiLocalKey("Interpreter"),
       kind => kind switch {
         InterpreterKind.Hsv => "HSV",
         InterpreterKind.Rgb => "RGB",
@@ -121,9 +126,8 @@ public sealed partial class Plugin() : CpuPluginBase<Options>(new Info()) {
     // Reuse the same symmetric camera controls as the Xor example.
     var cameraNodes = root.AddSymmetricPixelCamera(ushort.MaxValue, ushort.MaxValue, 512);
     var cameraSource = cameraNodes.ToPixelCameraSource(documentSize);
-    // Append quality and weight presets after the existing controls so persisted implicit keys
-    // stay stable.
     var quality = root.ChoiceListFromEnum<RenderQuality>(
+      new UiLocalKey("Quality"),
       value => value switch {
         RenderQuality.Full => "Full resolution",
         RenderQuality.Half => "Half resolution (2x2 block proxy)",
@@ -134,6 +138,7 @@ public sealed partial class Plugin() : CpuPluginBase<Options>(new Info()) {
         _ => value.ToString()
       }).Display("Quality (reduced quality samples blocks faster)");
     var weightPreset = root.ChoiceListFromEnum<ExpressionWeightPreset>(
+      new UiLocalKey("WeightPreset"),
       preset => preset switch {
         ExpressionWeightPreset.Default => "Balanced (default)",
         ExpressionWeightPreset.Linear => "Linear / coordinates",

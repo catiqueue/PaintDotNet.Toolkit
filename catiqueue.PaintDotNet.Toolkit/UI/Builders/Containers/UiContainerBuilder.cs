@@ -26,11 +26,12 @@ namespace catiqueue.PaintDotNet.Toolkit.UI.Builders;
 /// implicit child produces <c>Root.Seed</c> followed by <c>Root.1</c>.
 /// </para>
 /// <para>
-/// Keys become Paint.NET property names and therefore affect configuration
-/// token/serialization compatibility. Builders normally allocate implicit positional keys;
-/// explicit local-key overloads are optional overrides when a specific key is desired.
-/// Because implicit keys depend on child order, inserting, removing, or reordering controls
-/// can change persisted keys. Local keys must be non-empty, non-whitespace, and dot-free.
+/// Keys become Paint.NET property names for the current compiled UI and identify nodes in
+/// diagnostics. They are runtime identifiers, not a persisted schema or cross-version
+/// compatibility contract. Builders normally allocate implicit positional keys; explicit
+/// local-key overloads are optional readable naming overrides. Because implicit keys depend on
+/// child order, inserting, removing, or reordering controls changes implicit keys. Local keys
+/// must be non-empty, non-whitespace, and dot-free.
 /// </para>
 /// </remarks>
 public abstract class UiContainerBuilder : UiBuilderBase {

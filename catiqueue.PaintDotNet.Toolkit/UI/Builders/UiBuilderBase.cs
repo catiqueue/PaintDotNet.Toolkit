@@ -13,12 +13,12 @@ namespace catiqueue.PaintDotNet.Toolkit.UI.Builders;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Keys become Paint.NET property names and therefore define the configuration
-/// token/serialization schema of the effect. Builders normally allocate keys implicitly
-/// from the hierarchy and child positions so plugin authors do not need to write keys.
-/// Because implicit keys depend on child order, inserting, removing, or reordering controls
-/// can change the persisted schema. Explicit local keys are optional overrides when a
-/// specific key is desired.
+/// Keys become Paint.NET property names for the current compiled UI and identify nodes in
+/// diagnostics. They are runtime identifiers, not a persisted schema or cross-version
+/// compatibility contract. Builders normally allocate keys implicitly from the hierarchy and
+/// child positions so plugin authors do not need to write keys; inserting, removing, or
+/// reordering controls changes implicit positional keys. Explicit local keys are optional
+/// readable naming overrides.
 /// </para>
 /// <para>
 /// Implicit child keys use the child's zero-based position among all children of the same

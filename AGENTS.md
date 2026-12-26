@@ -58,8 +58,9 @@ recent history, and relevant files before editing. Deeper docs: `README.md` (usa
   equality/hash/`ToString`/`.Value`, no implicit string conversions. Builders validate/allocate
   at public boundaries; nodes trust `UiKey`; `UiBuildContext` owns uniqueness. Segments are
   non-empty/non-whitespace/dot-free; implicit child positions count all siblings; display names
-  are never keys; parameterless roots default to `Root`. Key compatibility guidance is under
-  review (`TODO.md` `keys-not-compatibility`).
+  are never keys; parameterless roots default to `Root`. Keys are runtime identifiers within a
+  compiled UI model, not a persisted schema or cross-version compatibility contract; explicit
+  local keys are optional readable naming overrides.
 - Keep builders options-agnostic; keep model, provider graph, binding, and reactions separate.
   No general callback/event framework; only declarative build-time `BindReaction` to provider
   outputs during token apply. No GPU rendering classes unless explicitly requested.

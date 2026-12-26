@@ -5,7 +5,9 @@ namespace catiqueue.PaintDotNet.Toolkit.UI;
 /// <summary>
 /// Immutable, one-time validated full UI node key. A full key is a dot-separated path of
 /// non-empty, non-whitespace, dot-free segments; it becomes the Paint.NET property name for
-/// value nodes. Equality and hashing are ordinal on <see cref="Value"/>.
+/// value nodes. Keys are runtime identifiers within one compiled UI model, not a persisted
+/// schema or cross-version compatibility contract. Equality and hashing are ordinal on
+/// <see cref="Value"/>.
 /// </summary>
 public sealed class UiKey : IEquatable<UiKey> {
   /// <summary>The validated raw key string used for Paint.NET property names and diagnostics.</summary>
