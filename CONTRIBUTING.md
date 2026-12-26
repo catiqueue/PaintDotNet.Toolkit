@@ -58,7 +58,9 @@ Rules:
   are applied through `ControlCustomizer` and never become keys or property names. Keys are
   runtime identifiers and Paint.NET property names within the current compiled UI, not a
   persisted schema or cross-version compatibility contract; explicit local keys are optional
-  readable naming overrides.
+  readable naming overrides. Author-facing builder/binding APIs and raw node constructors accept
+  plain strings via overloads that validate into the typed key/name values; typed overloads
+  remain available and there are no implicit string conversions.
 - **Validation and diagnostics:** prefer constructor/build-time fail-fast validation. Keep
   `ArgumentException`/`ArgumentNullException`/`ArgumentOutOfRangeException` for invalid inputs and
   `InvalidOperationException` for invalid state or missing/wrong-typed collection entries, with

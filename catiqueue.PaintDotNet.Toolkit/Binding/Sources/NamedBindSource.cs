@@ -20,6 +20,10 @@ public sealed class NamedBindSource<T> : IBindSourceProvider<T>, INamedBindSourc
     Source = source;
   }
 
+  /// <summary>Creates an immutable named source wrapper from a name string.</summary>
+  public NamedBindSource(string name, BindSource<T> source)
+    : this(BindName.Create(name, nameof(name)), source) { }
+
   /// <summary>The stable diagnostic and identity name of this source.</summary>
   public BindName Name { get; }
 
@@ -58,6 +62,10 @@ public sealed class NamedBindSource<T> : IBindSourceProvider<T>, INamedBindSourc
     Guard.ArgumentNull(name);
     return new(name, BindSource<T>.ForPropertyName(name));
   }
+
+  /// <summary>Convenience factory for a property-backed source from a name string.</summary>
+  public static NamedBindSource<T> ForPropertyName(string name)
+    => ForPropertyName(BindName.Create(name, nameof(name)));
 
   /// <summary>Allows the source to be passed around as a provider without extra wrapping.</summary>
   INamedBindSource<T> IBindSourceProvider<T>.BindSource => this;

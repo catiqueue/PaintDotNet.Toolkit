@@ -3,7 +3,6 @@ using System.Linq.Expressions;
 using catiqueue.PaintDotNet.Toolkit.Binding;
 using catiqueue.PaintDotNet.Toolkit.Math;
 using catiqueue.PaintDotNet.Toolkit.Plugins;
-using catiqueue.PaintDotNet.Toolkit.UI;
 using catiqueue.PaintDotNet.Toolkit.UI.Builders;
 
 namespace catiqueue.PaintDotNet.Toolkit.Examples.Extensions;
@@ -55,10 +54,10 @@ public static class PixelCameraUtils {
   private static PixelCameraNodes AddPixelCameraControls(UiContainerBuilder parent,
       InclusiveRange<int> xRange, InclusiveRange<int> yRange, InclusiveRange<double> zRange) {
     ArgumentNullException.ThrowIfNull(parent);
-    var x = parent.Int(new UiLocalKey("CameraX"), 0, xRange).Display("Camera X");
-    var y = parent.Int(new UiLocalKey("CameraY"), 0, yRange).Display("Camera Y");
-    var zoom = parent.Double(new UiLocalKey("CameraZoom"), 1d, zRange).Display("Camera zoom");
-    var rotation = parent.Int(new UiLocalKey("CameraRotation"), new InclusiveRange<int>(0, 360)).Display("Camera rotation");
+    var x = parent.Int("CameraX", 0, xRange).Display("Camera X");
+    var y = parent.Int("CameraY", 0, yRange).Display("Camera Y");
+    var zoom = parent.Double("CameraZoom", 1d, zRange).Display("Camera zoom");
+    var rotation = parent.Int("CameraRotation", new InclusiveRange<int>(0, 360)).Display("Camera rotation");
     return new(x, y, zoom, rotation);
   }
 
@@ -83,7 +82,7 @@ public static class PixelCameraUtils {
   public static IBindSourceProvider<ICamera> ToPixelCameraSource(
       this PixelCameraNodes nodes, Func<Size<int>> viewportReader) {
     ArgumentNullException.ThrowIfNull(viewportReader);
-    return nodes.ToPixelCameraSource(BindSource.From(new BindName("DocumentSize"), viewportReader));
+    return nodes.ToPixelCameraSource(BindSource.From("DocumentSize", viewportReader));
   }
 
   /// <summary>

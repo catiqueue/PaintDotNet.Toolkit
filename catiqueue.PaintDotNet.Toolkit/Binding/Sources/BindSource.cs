@@ -31,6 +31,10 @@ public readonly union BindSource<T>(Func<PropertyCollection, T>, Func<T>) {
     return new(props => ReadPropertyValue(props, name));
   }
 
+  /// <summary>Creates a property-reading source from a property name string.</summary>
+  public static BindSource<T> ForPropertyName(string name)
+    => ForPropertyName(BindName.Create(name, nameof(name)));
+
   /// <summary>
   /// Looks up the named property in the collection and returns its validated value.
   /// Existence is checked before reading <see cref="Property.Value"/> so missing keys fail

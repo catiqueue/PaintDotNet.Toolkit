@@ -22,4 +22,8 @@ public sealed class UiConstantTabToolNode<TResult> : UiTabToolNodeBase<TResult> 
     // Constant sources ignore the property collection and simply return the stored value.
     BindSource = new GraphBindSource<TResult>(new BindName(key.Value), new GetterNode<TResult>(key.Value, () => constant));
   }
+
+  /// <summary>Creates a childless tool tab from a full key string that always returns <paramref name="constant"/>.</summary>
+  public UiConstantTabToolNode(string key, string? displayName, TResult constant)
+    : this(UiKey.Create(key, nameof(key)), displayName, constant) { }
 }

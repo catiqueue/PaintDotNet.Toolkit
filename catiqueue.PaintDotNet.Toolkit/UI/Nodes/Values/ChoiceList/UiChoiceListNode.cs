@@ -20,6 +20,10 @@ public sealed class UiChoiceListNode<TValue> : UiValueNodeBase<TValue> where TVa
   public UiChoiceListNode(UiKey key, IEnumerable<UiChoiceListNodeChoice<TValue>> choices, string? displayName = null)
     : this(key, MaterializeChoices(key, choices), displayName) { }
 
+  /// <summary>Creates a choice list node with a full key string, ordered choices, and optional display name.</summary>
+  public UiChoiceListNode(string key, IEnumerable<UiChoiceListNodeChoice<TValue>> choices, string? displayName = null)
+    : this(UiKey.Create(key, nameof(key)), choices, displayName) { }
+
   private UiChoiceListNode(UiKey key, UiChoiceListNodeChoice<TValue>[] choices, string? displayName)
     : base(key, choices[0].Value, displayName) {
     Choices = choices;

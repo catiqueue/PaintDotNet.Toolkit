@@ -31,8 +31,15 @@ public class UiTabPageNode : UiContainerNodeBase {
     );
   }
 
+  /// <summary>Creates a tab page node with a full key string, optional display name, and child nodes.</summary>
+  public UiTabPageNode(string key, string? displayName, params IUiNode[] nodes)
+    : this(UiKey.Create(key, nameof(key)), displayName, nodes) { }
+
   /// <summary>Creates an unlabeled tab page node with its key and child nodes.</summary>
   public UiTabPageNode(UiKey key, params IUiNode[] nodes) : this(key, null, nodes) { }
+
+  /// <summary>Creates an unlabeled tab page node with a full key string and child nodes.</summary>
+  public UiTabPageNode(string key, params IUiNode[] nodes) : this(UiKey.Create(key, nameof(key)), nodes) { }
 
   /// <summary>
   /// Builds a child control and validates that it is a control type a tab page may contain.

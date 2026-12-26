@@ -21,6 +21,19 @@ public sealed class UiLocalKey : IEquatable<UiLocalKey> {
     Value = UiKeyValidation.ValidateLocalKey(value);
   }
 
+  private UiLocalKey(string value, string parameterName) {
+    Value = UiKeyValidation.ValidateLocalKey(value, parameterName);
+  }
+
+  /// <summary>
+  /// Creates a validated local key for a public string overload, reporting the calling
+  /// parameter name for null or invalid input.
+  /// </summary>
+  internal static UiLocalKey Create(string value, string parameterName) {
+    Guard.ArgumentNull(value, parameterName);
+    return new UiLocalKey(value, parameterName);
+  }
+
   /// <summary>Returns the raw key string.</summary>
   public override string ToString() => Value;
 

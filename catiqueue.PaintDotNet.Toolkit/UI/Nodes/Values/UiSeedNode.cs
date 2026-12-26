@@ -20,6 +20,10 @@ public sealed class UiSeedNode : UiIntNode {
     controlCustomizer.AddConfig("ButtonDisplay", control => ConfigureButton(control, null));
   }
 
+  /// <summary>Creates a seed increment-button node with a full key string and optional button label.</summary>
+  public UiSeedNode(string key, string? displayName = null)
+    : this(UiKey.Create(key, nameof(key)), displayName) { }
+
   /// <summary>
   /// Seed buttons show their label via ButtonText instead of the standard DisplayName.
   /// </summary>

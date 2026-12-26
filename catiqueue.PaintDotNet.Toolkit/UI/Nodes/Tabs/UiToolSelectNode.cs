@@ -61,6 +61,10 @@ public sealed class UiToolSelectNode<TResult> : UiNodeBase, IUiValueNode<TResult
     );
   }
 
+  /// <summary>Creates a tool selector using a full key string and ordered tool tabs.</summary>
+  public UiToolSelectNode(string key, params UiTabToolNodeBase<TResult>[] tabs)
+    : this(UiKey.Create(key, nameof(key)), tabs) { }
+
   /// <summary>
   /// Builds a tool tab page control and validates its type before it is added to the selector.
   /// Throws a descriptive exception naming the offending tab node when the type is wrong.

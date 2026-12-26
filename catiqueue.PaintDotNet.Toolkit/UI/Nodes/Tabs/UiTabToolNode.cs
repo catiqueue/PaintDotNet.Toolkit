@@ -19,4 +19,8 @@ public sealed class UiTabToolNode<TResult> : UiTabToolNodeBase<TResult> {
     ArgumentNullException.ThrowIfNull(source);
     BindSource = source.BindSource;
   }
+
+  /// <summary>Creates a source-backed tool tab using a full key string.</summary>
+  public UiTabToolNode(string key, string? displayName, IBindSourceProvider<TResult> source, params IUiNode[] nodes)
+    : this(UiKey.Create(key, nameof(key)), displayName, source, nodes) { }
 }

@@ -17,6 +17,10 @@ public sealed class UiColorwheelNode : UiValueNodeBase<ManagedColor> {
     Property = new ManagedColorProperty(key.Value, defaultValue);
   }
 
+  /// <summary>Creates a color-wheel node with a full key string, default color, and optional display name.</summary>
+  public UiColorwheelNode(string key, ManagedColor defaultValue, string? displayName = null)
+    : this(UiKey.Create(key, nameof(key)), defaultValue, displayName) { }
+
   /// <inheritdoc />
   public override Property Property { get; }
 }

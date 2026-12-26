@@ -25,4 +25,12 @@ public abstract class UiSliderNodeBase<T> : UiValueNodeBase<T> where T : INumber
   /// <summary>Creates a slider that defaults to the lower bound of its range.</summary>
   protected UiSliderNodeBase(UiKey key, InclusiveRange<T> valueRange, string? displayName = null)
     : this(key, valueRange.Min, valueRange, displayName) { }
+
+  /// <summary>Creates a slider node with a full key string, default value, and validated range.</summary>
+  protected UiSliderNodeBase(string key, T defaultValue, InclusiveRange<T> valueRange, string? displayName = null)
+    : this(UiKey.Create(key, nameof(key)), defaultValue, valueRange, displayName) { }
+
+  /// <summary>Creates a slider node with a full key string that defaults to the range minimum.</summary>
+  protected UiSliderNodeBase(string key, InclusiveRange<T> valueRange, string? displayName = null)
+    : this(UiKey.Create(key, nameof(key)), valueRange, displayName) { }
 }

@@ -22,6 +22,19 @@ public sealed class UiKey : IEquatable<UiKey> {
     Value = UiKeyValidation.ValidateFullKey(value);
   }
 
+  private UiKey(string value, string parameterName) {
+    Value = UiKeyValidation.ValidateFullKey(value, parameterName);
+  }
+
+  /// <summary>
+  /// Creates a validated full key for a public string overload, reporting the calling
+  /// parameter name for null or invalid input.
+  /// </summary>
+  internal static UiKey Create(string value, string parameterName) {
+    Guard.ArgumentNull(value, parameterName);
+    return new UiKey(value, parameterName);
+  }
+
   /// <summary>Returns the raw key string.</summary>
   public override string ToString() => Value;
 

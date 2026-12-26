@@ -32,6 +32,7 @@ See the repository's `CHANGELOG.md` for the toolkit versioning convention and re
 
 - UI keys are runtime identifiers and Paint.NET property names within the current compiled UI,
   not a persisted schema or cross-version compatibility contract. Builders allocate implicit
-  positional keys by default; explicit `UiLocalKey` overrides are optional readable naming
-  choices. Changing tree order or keys is not a compatibility break.
+  positional keys by default; author-facing builder/binding APIs and raw node constructors accept
+  plain key/name strings, while explicit `UiLocalKey`/`UiKey`/`BindName` overloads remain
+  available. Changing tree order or keys is not a compatibility break.
 - Paint.NET runtime assemblies are host-provided; the package does not redistribute them.

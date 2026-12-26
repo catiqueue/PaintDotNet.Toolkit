@@ -16,6 +16,10 @@ public sealed class NamedBindTarget<TClass, T> : IEquatable<NamedBindTarget<TCla
     Target = target;
   }
 
+  /// <summary>Creates an immutable named target wrapper from a name string.</summary>
+  public NamedBindTarget(string name, BindTarget<TClass, T> target)
+    : this(BindName.Create(name, nameof(name)), target) { }
+
   /// <summary>The stable diagnostic and identity name of this target.</summary>
   public BindName Name { get; }
 

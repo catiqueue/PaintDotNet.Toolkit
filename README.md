@@ -141,7 +141,7 @@ var model = new PluginModelBuilder<Options>(ui);
 model.BindDerived(width, height, (w, h) => new Size<int>(w, h), options => options.TileSize);
 
 // GetDocumentSize() is inherited from CpuPluginBase<TOptions>.
-var documentSize = BindSource.From(new BindName("DocumentSize"), GetDocumentSize);
+var documentSize = BindSource.From("DocumentSize", GetDocumentSize);
 model.Bind(documentSize, options => options.DocumentSize);
 return model.Build();
 ```
@@ -157,9 +157,10 @@ For complete, runnable plugins, see the [example plugins](#example-plugins) belo
 - **Keys vs. display names:** keys are dot-separated runtime identifiers from a dot-free root
   (default `Root`) and become Paint.NET property names for the current compiled UI; they are not
   a persisted schema or cross-version compatibility contract. Display labels are separate and
-  never affect keys. Explicit `UiLocalKey` values are optional readable naming overrides, while
-  implicit child positions count all siblings. Changing tree order or keys changes generated
-  property names for the current model but is not a compatibility break.
+  never affect keys. Author-facing builders, binding APIs, and raw node constructors accept plain
+  strings for keys and names; explicit typed `UiLocalKey`/`UiKey`/`BindName` overloads remain
+  available. Implicit child positions count all siblings. Changing tree order or keys changes
+  generated property names for the current model but is not a compatibility break.
 - **Bindings and model:** `PluginModelBuilder<TOptions>` connects UI value sources to options
   properties. `Map`, `BindSourceGroup.FromProviders`, and generated arity overloads create
   memoized provider graphs; `BindSource.From` creates token-untracked getter sources for ambient

@@ -16,4 +16,8 @@ public abstract class UiTabToolNodeBase<TResult> : UiTabPageNode, IBindSourcePro
   /// <summary>Creates a tool tab base with its key, optional display name, and child nodes.</summary>
   protected UiTabToolNodeBase(UiKey key, string? displayName, params IUiNode[] nodes)
     : base(key, displayName, nodes) { }
+
+  /// <summary>Creates a tool tab base with a full key string, optional display name, and child nodes.</summary>
+  protected UiTabToolNodeBase(string key, string? displayName, params IUiNode[] nodes)
+    : this(UiKey.Create(key, nameof(key)), displayName, nodes) { }
 }

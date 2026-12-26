@@ -66,6 +66,9 @@ public sealed class UiPageNode<TEnum> : UiNodeBase, IUiValueNode<TEnum>, IUiNode
     );
   }
 
+  /// <summary>Creates an enum-valued tab container using a full key string.</summary>
+  public UiPageNode(string key, params UiTabPageNode[] tabs) : this(UiKey.Create(key, nameof(key)), tabs) { }
+
   /// <summary>
   /// Builds a tab page control and validates its type before it is added to the tab container.
   /// Throws a descriptive exception naming the offending tab node when the type is wrong.

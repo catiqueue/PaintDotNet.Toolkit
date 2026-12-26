@@ -41,6 +41,10 @@ public sealed class UiBuilder {
     return builder;
   }
 
+  /// <summary>Creates a panel as the root node using a dot-free root key string.</summary>
+  public PanelBuilder Panel(string rootKey)
+    => Panel(UiLocalKey.Create(rootKey, nameof(rootKey)));
+
   /// <summary>Creates an enum-valued tab set with the default <c>Root</c> key.</summary>
   public TabsetBuilder<TEnum> Tabset<TEnum>() where TEnum : struct, Enum => Tabset<TEnum>(UiLocalKey.Root);
 
@@ -55,6 +59,10 @@ public sealed class UiBuilder {
     return builder;
   }
 
+  /// <summary>Creates an enum-valued tab set as the root node using a dot-free root key string.</summary>
+  public TabsetBuilder<TEnum> Tabset<TEnum>(string rootKey) where TEnum : struct, Enum
+    => Tabset<TEnum>(UiLocalKey.Create(rootKey, nameof(rootKey)));
+
   /// <summary>Creates a tool selector with the default <c>Root</c> key.</summary>
   public ToolSelectBuilder<TResult> ToolSelect<TResult>() => ToolSelect<TResult>(UiLocalKey.Root);
 
@@ -68,6 +76,10 @@ public sealed class UiBuilder {
     _rootBuilder = builder;
     return builder;
   }
+
+  /// <summary>Creates a tool selector as the root node using a dot-free root key string.</summary>
+  public ToolSelectBuilder<TResult> ToolSelect<TResult>(string rootKey)
+    => ToolSelect<TResult>(UiLocalKey.Create(rootKey, nameof(rootKey)));
 
   /// <summary>
   /// Materializes and returns the root UI node; fails if no root was created. Repeated access

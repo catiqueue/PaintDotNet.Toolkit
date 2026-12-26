@@ -16,9 +16,17 @@ public sealed class UiDoubleNode : UiSliderNodeBase<double> {
     Property = new DoubleProperty(key.Value, defaultValue, valueRange.Min, valueRange.Max);
   }
 
+  /// <summary>Creates a double slider with a full key string, default value, range, and optional display name.</summary>
+  public UiDoubleNode(string key, double defaultValue, InclusiveRange<double> valueRange, string? displayName = null)
+    : this(UiKey.Create(key, nameof(key)), defaultValue, valueRange, displayName) { }
+
   /// <summary>Creates a double slider whose default is the lower bound of the range.</summary>
   public UiDoubleNode(UiKey key, InclusiveRange<double> valueRange, string? displayName = null)
     : this(key, valueRange.Min, valueRange, displayName) { }
+
+  /// <summary>Creates a double slider with a full key string whose default is the lower bound.</summary>
+  public UiDoubleNode(string key, InclusiveRange<double> valueRange, string? displayName = null)
+    : this(UiKey.Create(key, nameof(key)), valueRange, displayName) { }
 
   /// <inheritdoc />
   public override Property Property { get; }

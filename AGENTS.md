@@ -55,8 +55,10 @@ recent history, and relevant files before editing. Deeper docs: `README.md` (usa
   `Build()`/`RootNode` expose roots to non-plugin consumers. Handles only (no `Up()`/`out`).
 - **Keys/names:** `UiKey` (full dot-separated path), `UiLocalKey` (dot-free local/root key), and
   `BindName` (non-whitespace diagnostic name) are immutable sealed classes with ordinal
-  equality/hash/`ToString`/`.Value`, no implicit string conversions. Builders validate/allocate
-  at public boundaries; nodes trust `UiKey`; `UiBuildContext` owns uniqueness. Segments are
+  equality/hash/`ToString`/`.Value`, no implicit string conversions. Author-facing builder/binding
+  APIs and raw node constructors accept plain strings via overloads that validate into the typed
+  values; typed overloads remain for advanced callers. Builders validate/allocate at public
+  boundaries; nodes trust `UiKey`; `UiBuildContext` owns uniqueness. Segments are
   non-empty/non-whitespace/dot-free; implicit child positions count all siblings; display names
   are never keys; parameterless roots default to `Root`. Keys are runtime identifiers within a
   compiled UI model, not a persisted schema or cross-version compatibility contract; explicit

@@ -19,6 +19,20 @@ public sealed class BindName : IEquatable<BindName> {
     Value = value;
   }
 
+  private BindName(string value, string parameterName) {
+    Guard.NotNullOrWhiteSpace(value, "A bind name cannot be null, empty, or whitespace.", parameterName);
+    Value = value;
+  }
+
+  /// <summary>
+  /// Creates a validated bind name for a public string overload, reporting the calling
+  /// parameter name for null or invalid input.
+  /// </summary>
+  internal static BindName Create(string value, string parameterName) {
+    Guard.ArgumentNull(value, parameterName);
+    return new BindName(value, parameterName);
+  }
+
   /// <summary>Returns the raw name string.</summary>
   public override string ToString() => Value;
 

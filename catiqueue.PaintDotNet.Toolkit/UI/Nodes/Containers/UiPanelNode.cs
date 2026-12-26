@@ -28,6 +28,9 @@ public sealed class UiPanelNode : UiContainerNodeBase {
     );
   }
 
+  /// <summary>Creates the root panel using a dot-free root key string.</summary>
+  public UiPanelNode(string key, params IUiNode[] nodes) : this(UiKey.Create(key, nameof(key)), nodes) { }
+
   /// <summary>
   /// Builds a child control and validates that it is a control type a panel may contain.
   /// Rejects null and tab-page controls with a descriptive exception naming the child node.

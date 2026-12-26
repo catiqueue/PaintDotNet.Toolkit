@@ -127,6 +127,11 @@ public sealed class ArityGenerator : IIncrementalGenerator {
       sb.AppendLine($"      UiKey key, {nodeParameters}, Func<{mapParameters}, TResult> map)");
       sb.AppendLine($"    => new(key, null, {map}, {arguments});");
       sb.AppendLine();
+      sb.AppendLine($"  /// <summary>Creates a tool tab node from a full key string by mapping {arity} value node source(s).</summary>");
+      sb.AppendLine($"  public static UiTabToolNode<TResult> From<{typeParameters}>(");
+      sb.AppendLine($"      string key, {nodeParameters}, Func<{mapParameters}, TResult> map)");
+      sb.AppendLine($"    => From(UiKey.Create(key, nameof(key)), {arguments}, map);");
+      sb.AppendLine();
     }
     sb.AppendLine("}");
     return sb.ToString();

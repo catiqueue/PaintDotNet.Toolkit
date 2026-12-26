@@ -14,6 +14,10 @@ public sealed class UiCheckboxNode : UiValueNodeBase<bool> {
     Property = new BooleanProperty(key.Value, defaultValue);
   }
 
+  /// <summary>Creates a checkbox node with a full key string, default value, and optional display name.</summary>
+  public UiCheckboxNode(string key, bool defaultValue, string? displayName = null)
+    : this(UiKey.Create(key, nameof(key)), defaultValue, displayName) { }
+
   /// <inheritdoc />
   public override Property Property { get; }
 }

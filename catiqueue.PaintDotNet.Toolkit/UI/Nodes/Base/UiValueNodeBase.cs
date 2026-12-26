@@ -69,6 +69,10 @@ public abstract class UiValueNodeBase<T> : UiNodeBase, IUiValueNode<T> {
     BindSource = new GraphBindSource<T>(bindName, new PropertyNode<T>(bindName, bindName));
   }
 
+  /// <summary>Creates a leaf value node with a full key string, default value, and optional display name.</summary>
+  protected UiValueNodeBase(string key, T defaultValue, string? displayName = null)
+    : this(UiKey.Create(key, nameof(key)), defaultValue, displayName) { }
+
   /// <summary>
   /// Finds the property control for this node and applies any customizations. Missing or
   /// wrong-typed properties throw a descriptive <see cref="InvalidOperationException"/>

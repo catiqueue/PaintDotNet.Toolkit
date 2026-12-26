@@ -16,9 +16,17 @@ public class UiIntNode : UiSliderNodeBase<int> {
     Property = new Int32Property(key.Value, defaultValue, valueRange.Min, valueRange.Max);
   }
 
+  /// <summary>Creates an integer slider with a full key string, default value, range, and optional display name.</summary>
+  public UiIntNode(string key, int defaultValue, InclusiveRange<int> valueRange, string? displayName = null)
+    : this(UiKey.Create(key, nameof(key)), defaultValue, valueRange, displayName) { }
+
   /// <summary>Creates an integer slider whose default is the lower bound of the range.</summary>
   public UiIntNode(UiKey key, InclusiveRange<int> valueRange, string? displayName = null)
     : this(key, valueRange.Min, valueRange, displayName) { }
+
+  /// <summary>Creates an integer slider with a full key string whose default is the lower bound.</summary>
+  public UiIntNode(string key, InclusiveRange<int> valueRange, string? displayName = null)
+    : this(UiKey.Create(key, nameof(key)), valueRange, displayName) { }
 
   /// <inheritdoc />
   public override Property Property { get; }

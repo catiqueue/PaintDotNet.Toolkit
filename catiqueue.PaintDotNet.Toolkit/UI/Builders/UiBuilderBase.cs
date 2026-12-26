@@ -50,6 +50,9 @@ public abstract class UiBuilderBase {
     Key = key;
   }
 
+  /// <summary>Creates a custom builder with a validated full key string.</summary>
+  protected UiBuilderBase(string key) : this(UiKey.Create(key, nameof(key))) { }
+
   internal UiBuilderBase(UiBuildContext context, UiKey key) : this(key) {
     Guard.ArgumentNull(context);
     _context = context;

@@ -99,7 +99,7 @@ public sealed class BindingValidationTests {
     Assert.Contains("value of type 'null'", nullNonnullable.Message, StringComparison.Ordinal);
 
     Assert.Equal(7, BindSource<int?>.ForPropertyName(new BindName("Root.Number")).Get(numbers));
-    Assert.ThrowsAny<ArgumentException>(() => BindSource<int>.ForPropertyName(null!));
+    Assert.ThrowsAny<ArgumentException>(() => BindSource<int>.ForPropertyName((BindName) null!));
     Assert.ThrowsAny<ArgumentException>(() => BindSource<int>.ForPropertyName(new BindName("   ")));
     Assert.ThrowsAny<ArgumentException>(() => NamedBindSource<int>.ForPropertyName(new BindName("")));
     Assert.Throws<ArgumentNullException>(() => direct.Get(null!));

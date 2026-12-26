@@ -37,6 +37,10 @@ public sealed class ToolSelectBuilder<TResult> : UiBuilderBase, IBindSourceProvi
     return ToolCore(localKey);
   }
 
+  /// <summary>Adds a source-backed tool tab with a local key string.</summary>
+  public ToolTabBuilder<TResult> Tool(string localKey)
+    => Tool(UiLocalKey.Create(localKey, nameof(localKey)));
+
   /// <summary>Shared tool-tab allocation for implicit and explicit local keys.</summary>
   private ToolTabBuilder<TResult> ToolCore(UiLocalKey? localKey) {
     var key = AllocateChildKey(localKey);
@@ -61,6 +65,10 @@ public sealed class ToolSelectBuilder<TResult> : UiBuilderBase, IBindSourceProvi
     _tabs.Add(builder);
     return builder;
   }
+
+  /// <summary>Adds a childless constant tool tab with a local key string.</summary>
+  public ConstantToolBuilder<TResult> ConstantTool(string localKey, TResult constant)
+    => ConstantTool(UiLocalKey.Create(localKey, nameof(localKey)), constant);
 
   /// <summary>Materializes every tool tab and wraps them in the selector node.</summary>
   protected override IUiNode CreateNode() {

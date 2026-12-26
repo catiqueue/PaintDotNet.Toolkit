@@ -35,6 +35,10 @@ public sealed class TabsetBuilder<TEnum> : UiBuilderBase, IBindSourceProvider<TE
     return PageCore(localKey);
   }
 
+  /// <summary>Adds a tab page with a local key string.</summary>
+  public TabPageBuilder Page(string localKey)
+    => Page(UiLocalKey.Create(localKey, nameof(localKey)));
+
   /// <summary>Shared tab-page allocation for implicit and explicit local keys.</summary>
   private TabPageBuilder PageCore(UiLocalKey? localKey) {
     var key = AllocateChildKey(localKey);

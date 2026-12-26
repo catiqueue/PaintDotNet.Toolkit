@@ -33,6 +33,10 @@ public abstract class UiContainerNodeBase : UiNodeBase, IUiNodeWithChildren {
     _nodes = materialized;
   }
 
+  /// <summary>Creates a container node with a full key string and optional child nodes.</summary>
+  protected UiContainerNodeBase(string key, IEnumerable<IUiNode>? nodes = null)
+    : this(UiKey.Create(key, nameof(key)), nodes) { }
+
   /// <summary>All properties from all children, in display order.</summary>
   public override IEnumerable<Property> Properties => _nodes.SelectMany(n => n.Properties);
 }

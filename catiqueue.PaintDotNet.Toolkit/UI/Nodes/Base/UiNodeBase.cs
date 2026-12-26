@@ -15,19 +15,23 @@ public abstract class UiNodeBase : IUiNode {
   public UiKey Key { get; }
 
   /// <summary>
-  /// Stores an already-validated full node key. Raw node construction requires callers to
-  /// create a <see cref="UiKey"/> explicitly; builders allocate keys at their public boundary.
+  /// Stores an already-validated full node key. Raw node construction accepts either a full
+  /// key string or an explicit <see cref="UiKey"/>; builders allocate keys at their public
+  /// boundary.
   /// </summary>
   /// <remarks>
   /// Keys become Paint.NET property names for the current compiled UI and identify nodes in
   /// diagnostics; they are runtime identifiers, not a persisted schema or cross-version
   /// compatibility contract. Builders normally allocate keys implicitly from the hierarchy;
-  /// raw node construction requires explicit keys.
+  /// raw node construction uses explicit full keys (string or <see cref="UiKey"/>).
   /// </remarks>
   protected UiNodeBase(UiKey key) {
     Guard.ArgumentNull(key);
     Key = key;
   }
+
+  /// <summary>Stores a validated full node key created from a key string.</summary>
+  protected UiNodeBase(string key) : this(UiKey.Create(key, nameof(key))) { }
 
   /// <summary>Properties contributed by this node and any children.</summary>
   public abstract IEnumerable<Property> Properties { get; }

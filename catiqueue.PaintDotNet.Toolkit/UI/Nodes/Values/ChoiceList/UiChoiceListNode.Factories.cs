@@ -26,6 +26,14 @@ public static class UiChoiceListNode {
     return new(key, values.Select(value => new UiChoiceListNodeChoice<TEnum>(value, map(value))), displayName);
   }
 
+  /// <summary>Creates a choice list from all values of an enum using a full key string.</summary>
+  public static UiChoiceListNode<TEnum> FromEnum<TEnum>(
+      string key,
+      Func<TEnum, string>? nameMapper = null,
+      string? displayName = null)
+    where TEnum : struct, Enum
+    => FromEnum(UiKey.Create(key, nameof(key)), nameMapper, displayName);
+
   /// <summary>
   /// Creates a choice list from arbitrary values. Display text comes from ToString(),
   /// falling back to the item index if ToString returns null.
@@ -47,4 +55,12 @@ public static class UiChoiceListNode {
     return new(key, materialized.Select((value, index) =>
       new UiChoiceListNodeChoice<TValue>(value, value.ToString() ?? index.ToString(CultureInfo.InvariantCulture))), displayName);
   }
+
+  /// <summary>Creates a choice list from arbitrary values using a full key string.</summary>
+  public static UiChoiceListNode<TValue> FromValues<TValue>(
+      string key,
+      IEnumerable<TValue> values,
+      string? displayName = null)
+    where TValue : notnull
+    => FromValues(UiKey.Create(key, nameof(key)), values, displayName);
 }

@@ -15,6 +15,12 @@ public static class BindSource {
   }
 
   /// <summary>
+  /// Creates a provider backed by a token-untracked getter from a diagnostic name string.
+  /// </summary>
+  public static IBindSourceProvider<T> From<T>(string name, Func<T> getter)
+    => From(BindName.Create(name, nameof(name)), getter);
+
+  /// <summary>
   /// Creates a provider backed by a token-untracked getter with the default diagnostic name.
   /// </summary>
   public static IBindSourceProvider<T> From<T>(Func<T> getter)
