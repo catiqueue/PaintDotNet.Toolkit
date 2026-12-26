@@ -29,7 +29,7 @@ public sealed class MathGenPluginTests {
     Assert.Equal(
       [
         "Root.0", "Root.1", "Root.2", "Root.3", "Root.4", "Root.5",
-        "Root.CameraX", "Root.CameraY", "Root.CameraZoom", "Root.CameraRotation",
+        "Root.6", "Root.7", "Root.8", "Root.9",
         "Root.10", "Root.11"
       ],
       model.Ui.PropertyNames);
@@ -50,7 +50,7 @@ public sealed class MathGenPluginTests {
     Assert.Equal(InterpreterKind.Rgb, options.Interpreter);
     Assert.Equal(RenderQuality.Half, options.Quality);
 
-    ((Int32Property) properties["Root.CameraX"]!).Value = 5;
+    ((Int32Property) properties["Root.6"]!).Value = 5;
     model.Apply(properties, options);
     Assert.NotSame(initialSampler, options.Sampler);
     var cameraChangedSampler = options.Sampler;

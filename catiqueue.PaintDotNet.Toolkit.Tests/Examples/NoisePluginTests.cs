@@ -10,7 +10,7 @@ using Xunit;
 
 namespace catiqueue.PaintDotNet.Toolkit.Tests.Examples;
 
-/// <summary>Tests Noise example option validation and raw-node model construction.</summary>
+/// <summary>Tests Noise example option validation and model construction.</summary>
 public sealed class NoisePluginTests {
   /// <summary>Options.Precision rejects values outside 2..255 on assignment.</summary>
   [Fact]
@@ -28,12 +28,12 @@ public sealed class NoisePluginTests {
     }
   }
 
-  /// <summary>The raw-node Noise model validates its explicit key tree and binds options.</summary>
+  /// <summary>The Noise model validates its implicit key tree and binds options.</summary>
   [Fact]
-  public void RawNodeModelValidatesAndBinds() {
+  public void ModelValidatesAndBinds() {
     var model = CreateModel();
     Assert.Equal(
-      ["Root.Precision", "Root.NoiseGen.Default.Seed", "Root.NoiseGen.Default.Colored", "Root.NoiseGen"],
+      ["Root.0", "Root.1.0.0", "Root.1.0.1", "Root.1"],
       model.Ui.PropertyNames);
     Assert.NotNull(model.Ui.BuildControl(model.Ui.CreatePropertyCollection()));
 
@@ -45,9 +45,9 @@ public sealed class NoisePluginTests {
     var position = new Vector2<int>(3, 5);
     Assert.Equal(new NoiseGenerator(0, false).Execute(position), options.Generator.Execute(position));
 
-    ((Int32Property) properties["Root.Precision"]!).Value = 16;
-    ((Int32Property) properties["Root.NoiseGen.Default.Seed"]!).Value = 123;
-    ((BooleanProperty) properties["Root.NoiseGen.Default.Colored"]!).Value = true;
+    ((Int32Property) properties["Root.0"]!).Value = 16;
+    ((Int32Property) properties["Root.1.0.0"]!).Value = 123;
+    ((BooleanProperty) properties["Root.1.0.1"]!).Value = true;
     model.Apply(properties, options);
     Assert.Equal(16, options.Precision);
     Assert.Equal(new NoiseGenerator(123, true).Execute(position), options.Generator.Execute(position));

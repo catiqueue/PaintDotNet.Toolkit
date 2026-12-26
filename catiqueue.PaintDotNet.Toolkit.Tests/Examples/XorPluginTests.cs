@@ -80,24 +80,24 @@ public sealed class XorPluginTests {
     Assert.Same(HsvPainter.Instance, options.Painter);
     Assert.IsType<PixelCamera>(options.Camera);
 
-    ((StaticListChoiceProperty) properties["Root.Operation"]!).Value = Operation.AND;
+    ((StaticListChoiceProperty) properties["Root.5"]!).Value = Operation.AND;
     model.Apply(properties, options);
     Assert.Equal(Operation.AND, options.Operation);
 
-    ((TabContainerStateProperty) properties["Root.Filter"]!).Value = new TabContainerState(1);
-    ((Int32Property) properties["Root.Filter.Divisible.Divisor"]!).Value = 7;
+    ((TabContainerStateProperty) properties["Root.4"]!).Value = new TabContainerState(1);
+    ((Int32Property) properties["Root.4.1.0"]!).Value = 7;
     model.Apply(properties, options);
     var divisible = Assert.IsType<DivisibleFilter>(options.Filter);
     Assert.True(divisible.Filter(14));
     Assert.False(divisible.Filter(15));
 
-    ((TabContainerStateProperty) properties["Root.Painter"]!).Value = new TabContainerState(1);
-    ((ManagedColorProperty) properties["Root.Painter.Solid.Color"]!).Value = ManagedColor.Create(SrgbColors.White);
+    ((TabContainerStateProperty) properties["Root.6"]!).Value = new TabContainerState(1);
+    ((ManagedColorProperty) properties["Root.6.1.0"]!).Value = ManagedColor.Create(SrgbColors.White);
     model.Apply(properties, options);
     var solid = Assert.IsType<SolidPainter>(options.Painter);
     Assert.Equal(new ColorBgra32(255, 255, 255, 255), solid.Paint(123));
 
-    ((TabContainerStateProperty) properties["Root.Painter"]!).Value = new TabContainerState(2);
+    ((TabContainerStateProperty) properties["Root.6"]!).Value = new TabContainerState(2);
     Assert.Throws<InvalidOperationException>(() => model.Apply(properties, options));
   }
 
