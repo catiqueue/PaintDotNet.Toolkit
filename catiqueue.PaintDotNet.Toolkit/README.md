@@ -26,6 +26,8 @@ Derive from `CpuPluginBase<TOptions>`, build a UI tree with `UiBuilder`, bind co
 plugins in the repository (`XorPlugin`, `NoiseGeneratorPlugin`, and `MathGenPlugin`) for complete
 usage patterns.
 
+See the repository's `CHANGELOG.md` for the toolkit versioning convention and release notes.
+
 ## Notes
 
 - UI keys become Paint.NET property names and affect token/serialization compatibility. Builders
