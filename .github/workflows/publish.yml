@@ -28,7 +28,7 @@ jobs:
 
       - name: Install Paint.NET runtime
         shell: pwsh
-        run: choco install paint.net -y --no-progress
+        run: ./scripts/Install-PaintDotNet.ps1
 
       - name: Build, verify Release output/package, and test
         shell: pwsh
