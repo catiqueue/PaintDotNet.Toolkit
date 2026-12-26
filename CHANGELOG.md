@@ -3,6 +3,7 @@
 ## 1.0.1
 
 - Pinned Paint.NET.Plugin.SDK to 5.2.1 for reproducible builds.
+- Adopted four-part file/assembly/product versions while keeping SemVer package versions.
 
 ## 1.0.0
 

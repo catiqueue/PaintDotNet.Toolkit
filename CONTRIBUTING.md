@@ -49,12 +49,14 @@ Rules:
   layout or generated property names is an ordinary behavior change; document notable changes
   when useful, but do not treat them as compatibility breaks or automatic major bumps.
 - Keep the package version (`<Version>` in
-  `catiqueue.PaintDotNet.Toolkit/catiqueue.PaintDotNet.Toolkit.csproj`) and the shared file version
-  (`<ToolkitFileVersion>` in `Directory.Build.props`, used for `FileVersion`/wildcard
-  `AssemblyVersion`) in sync with the newest changelog entry. For example, changelog `1.0.0`
-  corresponds to `<Version>1.0.0</Version>` and `<ToolkitFileVersion>1.0</ToolkitFileVersion>`.
+  `catiqueue.PaintDotNet.Toolkit/catiqueue.PaintDotNet.Toolkit.csproj`) and the encoded file
+  version (`<ToolkitFileVersion>` in `Directory.Build.props`) in sync with the newest changelog
+  entry. `ToolkitFileVersion` stores `MAJOR.(MINOR*100+PATCH)`, and the four-part
+  file/assembly/product version is
+  `MAJOR.(MINOR*100+PATCH).<days-since-2000>.<seconds/2>`. For example, changelog `1.0.1`
+  corresponds to `<Version>1.0.1</Version>` and `<ToolkitFileVersion>1.1</ToolkitFileVersion>`.
   Use `scripts/Changelog.ps1 -Action patch|minor|major` to add a release entry and update these
-  versions together.
+  versions together. Patch numbers must stay in `0..99` to fit the encoding.
 
 ## Architecture invariants
 

@@ -23,7 +23,10 @@ files by hand so all version locations stay in sync.
 Each bump prepends a new `## MAJOR.MINOR.PATCH` section with your entry and updates:
 
 - `<Version>` in `catiqueue.PaintDotNet.Toolkit/catiqueue.PaintDotNet.Toolkit.csproj`
-- `<ToolkitFileVersion>` in `Directory.Build.props` to `MAJOR.MINOR`
+- `<ToolkitFileVersion>` in `Directory.Build.props` to `MAJOR.(MINOR*100+PATCH)`
+
+The four-part file/assembly/product version is
+`MAJOR.(MINOR*100+PATCH).<days-since-2000>.<seconds/2>`. Patch numbers must stay in `0..99`.
 
 ## Tool: `scripts/Changelog.ps1`
 
