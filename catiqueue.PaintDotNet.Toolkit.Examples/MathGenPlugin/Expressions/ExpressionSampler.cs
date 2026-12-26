@@ -7,9 +7,11 @@ namespace catiqueue.PaintDotNet.Toolkit.Examples.MathGenPlugin;
 /// <summary>
 /// Prepared sampling state for a generated expression set. It evaluates camera-mapped world
 /// coordinates, computes channel ranges once for the document size and camera transform, and
-/// normalizes each evaluated channel safely to [0, 1]. The sampler is built in the plugin
-/// binding from the same document-size getter provider used by the pixel camera, so every
-/// pixel and output tile shares identical coordinates and normalization.
+/// normalizes each evaluated channel safely to [0, 1]. Normalized mode divides coordinates by
+/// the document extents (using 1 for degenerate axes) and then multiplies by the rescale
+/// factor, so the coordinate span across the document equals the rescale factor. The sampler is
+/// built in the plugin binding from the same document-size getter provider used by the pixel
+/// camera, so every pixel and output tile shares identical coordinates and normalization.
 /// </summary>
 internal sealed class ExpressionSampler {
   private readonly ExpressionSet _expressions;
@@ -40,12 +42,13 @@ internal sealed class ExpressionSampler {
       throw new InvalidOperationException(
         $"Compiled expression stack depth {maxStack} exceeds the supported maximum of {ExpressionGenerator.ComplexityRange.Max}.");
 
-    // Normalized mode collapses document extents to one unit, keeping patterns smooth on large
-    // documents; non-normalized mode keeps the user-visible rescale factor.
+    // Normalized mode collapses document extents to one unit and then applies the rescale
+    // factor, so the coordinate span across the document is the rescale factor; non-normalized
+    // mode multiplies world coordinates by the rescale factor directly.
     var extentX = documentSize.Width > 1 ? documentSize.Width - 1 : 1;
     var extentY = documentSize.Height > 1 ? documentSize.Height - 1 : 1;
-    _scaleX = normalized ? 1f / extentX : rescaleFactor;
-    _scaleY = normalized ? 1f / extentY : rescaleFactor;
+    _scaleX = normalized ? rescaleFactor / extentX : rescaleFactor;
+    _scaleY = normalized ? rescaleFactor / extentY : rescaleFactor;
 
     // The camera is affine, so its world-space extrema over the document occur at pixel corners.
     var (minX, maxX, minY, maxY) = ComputeWorldBounds(camera, documentSize);

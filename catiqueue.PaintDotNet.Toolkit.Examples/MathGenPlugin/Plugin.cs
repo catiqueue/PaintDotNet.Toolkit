@@ -106,7 +106,7 @@ public sealed partial class Plugin() : CpuPluginBase<Options>(new Info()) {
     var complexity = root.Int(4, ExpressionGenerator.ComplexityRange)
       .Display("Complexity (tree depth; high values are exponentially slower)");
     var constantRange = root.Int(1024, 128, 16384).Display("Constant value range (-X, X)");
-    var rescaleFactor = root.Double(1d, 1d, 128d).Display("Scale factor (doesn't affect performance)");
+    var rescaleFactor = root.Double(1d, 1d, 128d).Display("Scale factor (also scales normalized coordinates; no performance cost)");
     var normalized = root.Checkbox(false).Display("Normalize input values (mostly smooth results)");
     var interpreter = root.ChoiceListFromEnum<InterpreterKind>(
       kind => kind switch {

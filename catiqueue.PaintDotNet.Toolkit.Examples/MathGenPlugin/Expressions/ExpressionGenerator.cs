@@ -26,6 +26,11 @@ namespace catiqueue.PaintDotNet.Toolkit.Examples.MathGenPlugin;
 /// Adversarial binary-only weights can reach the 1,024-instruction ceiling (~5-8 microseconds per
 /// pixel, around 1.5-2 seconds for 512x512), which is the documented worst-case bound.
 /// </para>
+/// <para>
+/// The rescale factor multiplies coordinates in both modes: non-normalized mode scales world
+/// coordinates directly, while normalized mode divides coordinates by the document extent
+/// (using 1 for a degenerate 1-pixel axis) before applying the same rescale factor.
+/// </para>
 /// </remarks>
 public sealed class ExpressionGenerator {
   /// <summary>

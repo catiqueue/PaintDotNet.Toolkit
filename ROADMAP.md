@@ -106,23 +106,7 @@ completed.
 completed.
 
 ### 5.4 MathGen improvements — P1/P2
-- Performance/rebuild/complexity fixes in §3.1 and §3.2.
-- **Decision:** Expose `ExpressionWeights` through a UI choice list of curated
-  `ExpressionWeightPreset` profiles (`ExpressionWeightPresets`), covering focused operation
-  families and combinations.
-- **Decision:** In normalized mode, apply `RescaleFactor` as well (normalized coordinates are
-  multiplied by the rescale factor, rather than ignoring it); document the interaction and
-  update the UI label/README accordingly. Keep degenerate `1x1` documents safe.
-- Review/verify expression range heuristics with property-based/fuzz tests: every evaluated
-  value must be finite and `Normalize` must return `[0,1]`; check `Modulo`/`Divide` edge cases,
-  extreme `constantRange`/`complexity`, and all unary/binary operators against a direct
-  evaluator (including `Cosh`/`Cube` clamping and NaN avoidance).
-- **Decision:** Cache compiled/evaluated expressions and precomputed channel ranges for
-  unchanged settings; add tests for camera rotation/zoom corner bounds (including descending
-  ranges and `1xN`/`Nx1` documents).
-- **Decision:** `Options.Sampler` must be explicitly bound before rendering; standalone
-  construction should not silently render a `1x1` sampler. Make unbound state explicit/invalid
-  or otherwise require binding initialization, and test/document that contract.
+completed.
 
 ---
 
@@ -200,3 +184,14 @@ completed.
 
 ### 8.2 Validate node/builder keys once with public key types — P2
 completed.
+
+### 8.3 Simplify example Options models and cloning — P2
+- **Context:** Example `Options` types are accumulating per-example machinery (manual
+  `ICloneable` implementations, shallow-clone docs, setter validation, and explicit unbound
+  state such as `Sampler`). Options were meant to be simple models.
+- **Observation / questions:** Some values cannot be assigned at declaration, but nullable
+  properties are ugly and `null` may be a legitimate value. Would a wrapper solve unbound /
+  required state? If a wrapper is introduced, it might as well require the item to be
+  cloneable. Could `ICloneable` be auto-implemented for options with a trick, or through a
+  typed base with constructor inputs / auto-generated base options? Worth thinking through
+  before adding more per-example Options infrastructure.
