@@ -2,8 +2,8 @@
 
 Onboarding guide for `catiqueue.PaintDotNet.Toolkit`. Inspect `git status --short --branch`,
 recent history, and relevant files before editing. Deeper docs: `README.md` (usage/layout),
-`CONTRIBUTING.md` (full invariants), `CHANGELOG.md` (versioning), `TODO.md` (tasks via
-`scripts/Todo.ps1`), `.opencode/skills/`.
+`CONTRIBUTING.md` (full invariants and versioning), `CHANGELOG.md` (release notes), `TODO.md`
+(tasks via `scripts/Todo.ps1`), `.opencode/skills/`.
 
 ## Workflow, build, debug, tooling
 

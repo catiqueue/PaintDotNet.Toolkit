@@ -1,28 +1,4 @@
-# Changelog and versioning
-
-`catiqueue.PaintDotNet.Toolkit` uses Semantic Versioning (`MAJOR.MINOR.PATCH`) for both the
-assembly/package version and the documented API surface.
-
-## Versioning convention
-
-- **MAJOR** — breaking public API changes, or changes that alter the default builder key layout,
-  property names, or persisted Paint.NET configuration-token compatibility. Include migration
-  notes in the changelog entry.
-- **MINOR** — backward-compatible public APIs, controls, generators, or features. Adding new
-  optional overloads or UI controls that do not reorder existing implicit keys fits here.
-- **PATCH** — backward-compatible bug fixes, performance work, documentation, tests, and build
-  tooling that do not change public API or key/property behavior.
-
-Notes:
-
-- Keys become Paint.NET property names and affect token/serialization compatibility. Adding,
-  removing, or reordering implicit builder children changes implicit positional keys even when the
-  public API is otherwise compatible; call this out explicitly in the changelog and treat it as a
-  compatibility-sensitive change.
-- Keep the package version in `catiqueue.PaintDotNet.Toolkit/catiqueue.PaintDotNet.Toolkit.csproj`
-  in sync with the newest changelog entry.
-- Document public API, key-layout, and packaging changes under the next release heading as they
-  are made.
+# Changelog
 
 ## 1.0.0
 

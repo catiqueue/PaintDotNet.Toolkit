@@ -16,6 +16,29 @@ For Paint.NET debugging, select `Launch Paint.NET with Debugger` in VS Code and 
 Debug deployment script copies output into `Effects\catiqueue-examples` and launches Paint.NET for
 automatic debugger attach; see [`README.md`](README.md) for details.
 
+## Versioning and changelog
+
+`catiqueue.PaintDotNet.Toolkit` uses Semantic Versioning (`MAJOR.MINOR.PATCH`) for the assembly
+and NuGet package versions.
+
+- **MAJOR** — breaking public API changes or other compatibility-sensitive changes. Include
+  migration notes in the changelog entry.
+- **MINOR** — backward-compatible public APIs, controls, generators, or features.
+- **PATCH** — backward-compatible bug fixes, performance work, documentation, tests, and build
+  tooling.
+
+Rules:
+
+- Document public API, UI/behavior, and packaging changes under the next release heading in
+  [`CHANGELOG.md`](CHANGELOG.md) as they are made.
+- Changing default builder key layout or property names changes the generated UI property names;
+  describe such changes in the changelog entry.
+- Keep the package version (`<Version>` in
+  `catiqueue.PaintDotNet.Toolkit/catiqueue.PaintDotNet.Toolkit.csproj`) and the shared file version
+  (`<ToolkitFileVersion>` in `Directory.Build.props`, used for `FileVersion`/wildcard
+  `AssemblyVersion`) in sync with the newest changelog entry. For example, changelog `1.0.0`
+  corresponds to `<Version>1.0.0</Version>` and `<ToolkitFileVersion>1.0</ToolkitFileVersion>`.
+
 ## Architecture invariants
 
 - **Immutable UI nodes:** nodes are construct-only data with validation. All data arrives through
