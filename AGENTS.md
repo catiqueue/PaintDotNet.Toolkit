@@ -36,8 +36,8 @@ recent history, and relevant files before editing. Deeper docs: `README.md` (usa
   `scripts/Changelog.ps1 -Action patch|minor|major`; it bumps `CHANGELOG.md`, `<Version>`, and
   `<ToolkitFileVersion>` together (see `.opencode/skills/changelog-management`).
 - **Open questions:** if an open design question has high-impact answers that could change
-  architecture, public APIs, or scope significantly, ask the user for input before proceeding;
-  do not guess.
+  architecture, public APIs, or scope significantly, ask the user for input before proceeding
+  with the `question` tool (present concrete options and a recommendation); do not guess.
 - Prefer fail-fast constructor/build validation; use temporary harnesses outside the repository.
   Internal `Guard`/BCL throw helpers preserve exception categories, parameter names, and
   contextual diagnostics.
