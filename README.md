@@ -98,58 +98,6 @@ Each project folder has its own README.
   `scripts/Find-PaintDotNet.ps1`).
 - `Paint.NET.Plugin.SDK` is compile-time only; Paint.NET supplies the runtime assemblies.
 
-## Build and test
-
-```powershell
-.\build.ps1
-```
-
-This checks text encoding, restores packages, builds Debug and Release with warnings as errors,
-verifies the Release merged example plugin and its smoke test, verifies the NuGet package, and
-runs the tests. Flags: `-SkipRestore`, `-SkipTests`, `-PaintDotNetDir <path>`.
-
-Individual commands:
-
-```powershell
-dotnet build PaintDotNet.Toolkit.slnx -c Debug --no-restore
-dotnet build PaintDotNet.Toolkit.slnx -c Release --no-restore
-dotnet test catiqueue.PaintDotNet.Toolkit.Tests/catiqueue.PaintDotNet.Toolkit.Tests.csproj -c Debug --no-build
-dotnet run --project catiqueue.PaintDotNet.Toolkit.Benchmarks/catiqueue.PaintDotNet.Toolkit.Benchmarks.csproj -c Release -- --filter "*"
-```
-
-`run-tests.bat` and `run-benchmarks.bat` discover Paint.NET and forward arguments.
-
-### Publishing the NuGet package
-
-Development integrates on `dev`; feature branches target `dev`. `main` is release-only: merge
-`dev` into `main` when a version is ready to publish. Pushes to `main` run
-`.github/workflows/publish.yml`, which builds/tests/validates the project and publishes the
-package via NuGet Trusted Publishing (OIDC) - no long-lived NuGet API key secret is required.
-
-Configure NuGet Trusted Publishing before the first publish:
-- On nuget.org, create a Trusted Publishing policy for repository owner `catiqueue`, repository
-  `PaintDotNet.Toolkit`, and workflow file `publish.yml` (file name only; leave environment empty
-  unless the workflow uses one). Choose the package scope for `catiqueue.PaintDotNet.Toolkit`.
-- In GitHub repository secrets, set `NUGET_USER` to your nuget.org profile name (not email).
-
-Manual publish (still supported with a NuGet API key):
-
-```powershell
-$env:NUGET_API_KEY = '<api key>'
-.\scripts\Publish-NuGet.ps1
-```
-
-`Publish-NuGet.ps1` packs the Release package and pushes both `.nupkg` and `.snupkg` to
-nuget.org. Pass `-ApiKey` to supply the key directly, or use `-Source`, `-SymbolSource`,
-`-OutputDirectory`, and `-SkipDuplicate` to override the defaults. The `Publish` workflow calls
-it with `-SkipDuplicate` using the short-lived API key from `NuGet/login@v1`.
-
-### Debugging in Paint.NET (VS Code)
-
-Press F5 with `Launch Paint.NET with Debugger`. It builds the Debug example plugin, deploys it
-with `scripts/Deploy-Debug.ps1` (elevating only to copy files into `Effects\catiqueue-examples`),
-launches Paint.NET non-elevated, and attaches the debugger.
-
 ## Usage examples
 
 ### 1. Minimal configurable effect
