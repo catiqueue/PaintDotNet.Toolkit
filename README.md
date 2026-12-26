@@ -1,40 +1,111 @@
 # catiqueue.PaintDotNet.Toolkit
 
-A small toolkit for building configurable Paint.NET effects with immutable UI nodes, fluent
-builders, validated keys, a memoized provider-graph binding model, and CPU rendering helpers.
+A small toolkit for building configurable Paint.NET effects: build the UI with a fluent builder
+instead of hand-wired properties and string keys, bind controls to an options class, and render
+pixels with helpers for coordinates, strides, and cancellation. A bundled source generator handles
+plugin metadata and multi-source overloads.
+
+## Quick start
+
+```powershell
+dotnet add package catiqueue.PaintDotNet.Toolkit
+```
+
+Then:
+
+- derive your plugin from `CpuPluginBase<TOptions>` (use `ColorBgra32` or a custom `TPixel`);
+- build the UI with `UiBuilder` (`Panel`, `Tabset<TEnum>`, or `ToolSelect<T>`);
+- connect controls to an options class with `PluginModelBuilder<TOptions>` (`Bind`,
+  `BindDerived`, `BindReaction`, `BindSource.From`);
+- render in `OnPixelRender` (per pixel) or `OnRowRender` (per row span).
+
+The package README lists every node type and the idea behind it:
+[`catiqueue.PaintDotNet.Toolkit/README.md`](catiqueue.PaintDotNet.Toolkit/README.md). Project
+folders each link to their own README below.
+
+## Why this library exists
+
+Paint.NET effects are wired together from `Property` objects, `ControlInfo` controls, and string
+property names. The usual pattern is an enum of property names that gets converted to strings
+with `ToString()` in several places: once to create the property, again to read it in
+`OnSetToken`, and again wherever it is needed. Each lookup comes with null-forgiving operators and
+casts, and the UI layout is built separately from the properties it refers to. The toolkit removes
+that boilerplate:
+
+- **No keys to name by hand.** Controls are added through a fluent UI builder and automatically
+  given their Paint.NET properties, so there is no name enum, no repeated `ToString()`, and no
+  casts or null-forgiving lookups. Keys are still generated under the hood, but you rarely see
+  them.
+- **Controls and options are one declaration.** Binding a control to a property on an options
+  class replaces reading properties in `OnSetToken`, and an option can be derived from several
+  controls or built as an object (a filter, a painter, a generator) when they change.
+- **A structured UI tree** that is validated and testable without Paint.NET running, instead of
+  properties and controls kept in sync by hand.
+- **Values from outside the controls**, such as document size, can be bound alongside UI values
+  and stay fresh between configuration changes and render tiles.
+- **A safer CPU render loop** that handles locking, strides, document coordinates on any tile, and
+  cancellation checks for you.
+- **Early, descriptive validation** that names the offending control instead of failing later as a
+  null reference or invalid cast. These are runtime checks thrown when the UI is built and when
+  bindings are registered.
+
+## UI nodes at a glance
+
+Layout: `UiPanelNode` (root), `UiTabPageNode`, `UiPageNode<TEnum>` (enum-valued tabs),
+`UiToolSelectNode<TResult>` (tab per tool, each producing a result), and the two tool-tab kinds
+(`UiTabToolNode<TResult>` with child controls, `UiConstantTabToolNode<TResult>` childless).
+
+Value controls: `UiIntNode`, `UiDoubleNode`, `UiCheckboxNode`, `UiChoiceListNode<TValue>`,
+`UiColorwheelNode`, and `UiSeedNode` (a "reseed" button). See the package README for what each
+one is for.
+
+## Source generator
+
+The toolkit ships a Roslyn source generator inside the package, so one install covers both:
+
+- **Plugin support info:** emits the `[PluginSupportInfo]` attribute on partial classes derived
+  from `CpuPluginBase<...>`, so you do not have to write it yourself. Nested plugin classes are
+  not supported and produce warning `PDTGEN001`.
+- **Arity overloads:** generates the 1-to-5 source overloads behind `BindDerived`,
+  `BindSourceGroup.FromProviders`, tuple `Map`, `ToolTabBuilder.Value`, and `UiTabToolNode.From`.
 
 ## Repository layout
 
-- `catiqueue.PaintDotNet.Toolkit/` - toolkit library and its NuGet package (`README.md` included).
-- `catiqueue.PaintDotNet.Toolkit.Generators/` - Roslyn incremental generators bundled as an
-  analyzer in the toolkit package.
-- `catiqueue.PaintDotNet.Toolkit.Examples/` - example plugins: Xor, Noise, and MathGen.
-- `catiqueue.PaintDotNet.Toolkit.Tests/` - xUnit tests (example sources are compiled directly
-  into the test assembly).
-- `catiqueue.PaintDotNet.Toolkit.Benchmarks/` - BenchmarkDotNet rendering benchmarks.
-- `scripts/` - Paint.NET discovery and VS Code Debug deployment helpers.
-- `build.ps1` / `build.bat` - local restore/build/verify/test entry point.
-- `.github/workflows/ci.yml` - Windows CI build, package verification, and test workflow.
+- [`catiqueue.PaintDotNet.Toolkit/`](catiqueue.PaintDotNet.Toolkit/README.md) - the library and its
+  NuGet package.
+- [`catiqueue.PaintDotNet.Toolkit.Generators/`](catiqueue.PaintDotNet.Toolkit.Generators/README.md) -
+  the Roslyn source generator bundled into the package.
+- [`catiqueue.PaintDotNet.Toolkit.Examples/`](catiqueue.PaintDotNet.Toolkit.Examples/README.md) -
+  example plugins ([XorPlugin](catiqueue.PaintDotNet.Toolkit.Examples/XorPlugin/README.md),
+  [NoiseGeneratorPlugin](catiqueue.PaintDotNet.Toolkit.Examples/NoiseGeneratorPlugin/README.md),
+  [MathGenPlugin](catiqueue.PaintDotNet.Toolkit.Examples/MathGenPlugin/README.md)) and their
+  Release trim-and-merge build that produces one plugin DLL.
+- [`catiqueue.PaintDotNet.Toolkit.Tests/`](catiqueue.PaintDotNet.Toolkit.Tests/README.md) - xUnit
+  tests, including generator tests.
+- [`catiqueue.PaintDotNet.Toolkit.Benchmarks/`](catiqueue.PaintDotNet.Toolkit.Benchmarks/README.md) -
+  BenchmarkDotNet rendering benchmarks.
+- `scripts/` - Paint.NET discovery, debug deployment, encoding check, changelog and TODO helpers.
+- `build.ps1` / `build.bat` - local restore, build, package verification, and test entry point.
+
+Each project folder has its own README.
 
 ## Requirements
 
 - Windows with the .NET 11 SDK.
 - A local Paint.NET installation for tests, benchmarks, and the VS Code debug workflow
-  (`PaintDotNetRuntimeDir` / `PAINTDOTNET_DIR` can override discovery; see
+  (`PaintDotNetRuntimeDir` / `PAINTDOTNET_DIR` override discovery; see
   `scripts/Find-PaintDotNet.ps1`).
-- The `Paint.NET.Plugin.SDK` NuGet package is compile-time only; Paint.NET supplies the runtime
-  assemblies.
+- `Paint.NET.Plugin.SDK` is compile-time only; Paint.NET supplies the runtime assemblies.
 
-## Build, test, and package
+## Build and test
 
 ```powershell
 .\build.ps1
 ```
 
-`build.ps1` checks text encoding, restores packages, builds Debug and Release with warnings as
-errors, verifies the Release ILLink/ILRepack single-DLL example output and runs the merged-plugin
-smoke test, verifies the toolkit `.nupkg`/`.snupkg` contents, and runs the xUnit tests. Useful
-flags: `-SkipRestore`, `-SkipTests`, `-PaintDotNetDir <path>`.
+This checks text encoding, restores packages, builds Debug and Release with warnings as errors,
+verifies the Release merged example plugin and its smoke test, verifies the NuGet package, and
+runs the tests. Flags: `-SkipRestore`, `-SkipTests`, `-PaintDotNetDir <path>`.
 
 Individual commands:
 
@@ -47,36 +118,17 @@ dotnet run --project catiqueue.PaintDotNet.Toolkit.Benchmarks/catiqueue.PaintDot
 
 `run-tests.bat` and `run-benchmarks.bat` discover Paint.NET and forward arguments.
 
-### Debugging the example plugin in Paint.NET (VS Code)
+### Debugging in Paint.NET (VS Code)
 
-Press F5 with the `Launch Paint.NET with Debugger` configuration selected. The pre-launch
-tasks build the Debug example plugin and run `scripts/Deploy-Debug.ps1`, which:
-
-1. Finds Paint.NET (`scripts/Find-PaintDotNet.ps1`).
-2. Stops any running Paint.NET instance.
-3. Requests UAC elevation only to copy the Debug output files into
-   `Effects\catiqueue-examples`.
-4. Launches Paint.NET from the non-elevated session and waits for its window.
-5. Lets VS Code attach the `coreclr` debugger automatically.
-
-## NuGet package
-
-The toolkit project packs as `catiqueue.PaintDotNet.Toolkit` with package metadata, symbols, and
-SourceLink. The source generator is bundled at `analyzers/dotnet/cs` so plugin authors install one
-package; the generator project itself is not separately packable.
-
-```powershell
-dotnet add package catiqueue.PaintDotNet.Toolkit
-```
-
-See [`catiqueue.PaintDotNet.Toolkit/README.md`](catiqueue.PaintDotNet.Toolkit/README.md) and
-[`CHANGELOG.md`](CHANGELOG.md) for package notes and the versioning convention.
+Press F5 with `Launch Paint.NET with Debugger`. It builds the Debug example plugin, deploys it
+with `scripts/Deploy-Debug.ps1` (elevating only to copy files into `Effects\catiqueue-examples`),
+launches Paint.NET non-elevated, and attaches the debugger.
 
 ## Usage examples
 
 ### 1. Minimal configurable effect
 
-This plugin adds a slider to Paint.NET and brightens every pixel by the selected amount.
+Adds a slider and brightens every pixel by the selected amount.
 
 ```csharp
 using System;
@@ -122,9 +174,9 @@ public sealed partial class MyPlugin() : CpuPluginBase<Options>(new Info()) {
 
 ### 2. Derived bindings and ambient values
 
-Use `BindDerived` when one options property is computed from several controls. Use
-`BindSource.From` for values that should be read again when the token is applied or a render tile
-starts, such as the current document size.
+Use `BindDerived` when one option is computed from several controls. Use `BindSource.From` for
+values that should be read again when the configuration is applied or a render tile starts, such
+as the current document size.
 
 ```csharp
 // Add: using catiqueue.PaintDotNet.Toolkit.Binding;
@@ -146,46 +198,16 @@ model.Bind(documentSize, options => options.DocumentSize);
 return model.Build();
 ```
 
-For complete, runnable plugins, see the [example plugins](#example-plugins) below.
-
-## Architecture summary
-
-- **UI construction:** `UiBuilder` creates a single root panel, tab set, or tool selector.
-  Builders own mutable construction state, allocate validated `UiKey`/`UiLocalKey` paths, and
-  materialize immutable nodes once. Nodes expose only `Key`, `Properties`,
-  `BuildControl(PropertyCollection)`, and (for value nodes) `BindSource`.
-- **Keys vs. display names:** keys are dot-separated runtime identifiers from a dot-free root
-  (default `Root`) and become Paint.NET property names for the current compiled UI; they are not
-  a persisted schema or cross-version compatibility contract. Display labels are separate and
-  never affect keys. Author-facing builders, binding APIs, and raw node constructors accept plain
-  strings for keys and names; explicit typed `UiLocalKey`/`UiKey`/`BindName` overloads remain
-  available. Implicit child positions count all siblings. Changing tree order or keys changes
-  generated property names for the current model but is not a compatibility break.
-- **Bindings and model:** `PluginModelBuilder<TOptions>` connects UI value sources to options
-  properties. `Map`, `BindSourceGroup.FromProviders`, and generated arity overloads create
-  memoized provider graphs; `BindSource.From` creates token-untracked getter sources for ambient
-  values such as document size. `BindReaction` runs on token apply only.
-- **Rendering:** `CpuPluginBase<TOptions>` uses `ColorBgra32`; the generic base derives the output
-  pixel format from `TPixel`. `CpuRenderingContext<TPixel>` exposes safe coordinate APIs plus
-  stride-aware source/destination row spans, chunked at 1024 pixels with cancellation checks.
-  No GPU rendering classes are implemented; future context mapping is documented on the
-  rendering interfaces.
-- **Diagnostics:** internal `Guard` helpers provide concise runtime validation; public `UiKey`,
-  `UiLocalKey`, and `BindName` types validate once and expose ordinal equality/hash/`Value`.
-
 ## Example plugins
 
-- [`XorPlugin`](catiqueue.PaintDotNet.Toolkit.Examples/XorPlugin/Plugin.cs) - fluent builder, tool
-  selectors, camera controls, derived filters/painters, and `ManagedColor`.
-- [`NoiseGeneratorPlugin`](catiqueue.PaintDotNet.Toolkit.Examples/NoiseGeneratorPlugin/Plugin.cs) -
-  builder-allocated implicit keys, a tab set with seed/checkbox controls, and deterministic
-  hash/PRNG byte generators.
-- [`MathGenPlugin`](catiqueue.PaintDotNet.Toolkit.Examples/MathGenPlugin/Plugin.cs) - deterministic
-  expression generation, compiled postfix evaluation, provider-graph caching, weight presets, and
-  block-sampled render quality proxies.
+- [`XorPlugin`](catiqueue.PaintDotNet.Toolkit.Examples/XorPlugin/README.md) - tool selectors,
+  camera controls, derived filters and painters, and `ManagedColor`.
+- [`NoiseGeneratorPlugin`](catiqueue.PaintDotNet.Toolkit.Examples/NoiseGeneratorPlugin/README.md) -
+  a tab set with seed and checkbox controls and deterministic noise generators.
+- [`MathGenPlugin`](catiqueue.PaintDotNet.Toolkit.Examples/MathGenPlugin/README.md) - generated
+  expressions, provider-graph caching, weight presets, and block-sampled render quality.
 
 ## Additional documentation
 
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) - architecture invariants and contribution notes.
-- [`AGENTS.md`](AGENTS.md) - detailed project guidance and validation conventions.
-- [`CHANGELOG.md`](CHANGELOG.md) - toolkit versioning convention and release notes.
+- [`CHANGELOG.md`](CHANGELOG.md) - versioning convention and release notes.
