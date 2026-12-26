@@ -32,6 +32,9 @@ recent history, and relevant files before editing. Deeper docs: `README.md` (usa
 - **TODO:** agent tasks live in `TODO.md` with descriptive non-numbered text IDs; use
   `scripts/Todo.ps1` (see `.opencode/skills/todo-management`). `.opencode/skills/` is tracked;
   preserve unrelated user work and untracked files.
+- **Open questions:** if an open design question has high-impact answers that could change
+  architecture, public APIs, or scope significantly, ask the user for input before proceeding;
+  do not guess.
 - Prefer fail-fast constructor/build validation; use temporary harnesses outside the repository.
   Internal `Guard`/BCL throw helpers preserve exception categories, parameter names, and
   contextual diagnostics.
