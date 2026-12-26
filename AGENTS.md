@@ -24,17 +24,24 @@ recent history, and relevant files before editing. Deeper docs: `README.md` (usa
   toolkit NuGet package bundles the generator at `analyzers/dotnet/cs`; the generator project is
   not separately packable. `CleanMergedOutput` removes only build intermediates and ILLink
   `output` inside the Release target directory.
-- **Git:** integrate on `main`; feature branches use `ai/`. Do not commit/merge without explicit
-  user direction. Commit with
+- **Git:** integrate feature work on `dev`; feature branches use `ai/` and target `dev`. `main`
+  is release-only: merge `dev` into `main` only when publishing a version, and only if you have
+  permission. Never commit directly to `main` or try to push to protected branches; agents without
+  main access should target `dev` via branches/PRs. Do not commit/merge without explicit user
+  direction. Commit with
   `git -c user.name="OpenCode Agent" -c user.email="agent@opencode.local" commit -m "..."`;
   fast-forward merges when possible; never force-push/rewrite shared history. No remote is
-  configured; do not push/create PRs unless asked.
+  configured in this checkout; if a remote exists, follow its branch protection and do not
+  push/create PRs unless asked.
 - **TODO:** agent tasks live in `TODO.md` with descriptive non-numbered text IDs; use
   `scripts/Todo.ps1` (see `.opencode/skills/todo-management`). `.opencode/skills/` is tracked;
   preserve unrelated user work and untracked files.
 - **Changelog/versioning:** add release entries with
   `scripts/Changelog.ps1 -Action patch|minor|major`; it bumps `CHANGELOG.md`, `<Version>`, and
   `<ToolkitFileVersion>` together (see `.opencode/skills/changelog-management`).
+- **Publishing:** pushes to `main` run `.github/workflows/publish.yml`, which validates with
+  `build.ps1` and publishes via `scripts/Publish-NuGet.ps1 -SkipDuplicate` using the
+  `NUGET_API_KEY` secret. Publish only by merging `dev` into `main`.
 - **Open questions:** if an open design question has high-impact answers that could change
   architecture, public APIs, or scope significantly, ask the user for input before proceeding
   with the `question` tool (present concrete options and a recommendation); do not guess.

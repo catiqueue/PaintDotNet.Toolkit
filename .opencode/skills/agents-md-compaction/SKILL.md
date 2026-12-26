@@ -30,7 +30,7 @@ rationale, examples, and historical details into `README.md`, `CONTRIBUTING.md`,
 2. Extract the must-keep facts:
    - project purpose and scope;
    - exact validation/build/debug commands and runtime requirements;
-   - git/merge/commit, TODO, and skill/untracked-file conventions;
+   - git/dev-main/merge/commit, TODO, and skill/untracked-file conventions;
    - UI/model/binding/rendering architecture invariants;
    - validation/exception/comment/encoding standards;
    - generator, package, and example responsibilities.

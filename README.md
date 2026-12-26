@@ -84,7 +84,8 @@ The toolkit ships a Roslyn source generator inside the package, so one install c
   tests, including generator tests.
 - [`catiqueue.PaintDotNet.Toolkit.Benchmarks/`](catiqueue.PaintDotNet.Toolkit.Benchmarks/README.md) -
   BenchmarkDotNet rendering benchmarks.
-- `scripts/` - Paint.NET discovery, debug deployment, encoding check, changelog and TODO helpers.
+- `scripts/` - Paint.NET discovery, debug deployment, encoding check, NuGet publishing, changelog
+  and TODO helpers.
 - `build.ps1` / `build.bat` - local restore, build, package verification, and test entry point.
 
 Each project folder has its own README.
@@ -117,6 +118,26 @@ dotnet run --project catiqueue.PaintDotNet.Toolkit.Benchmarks/catiqueue.PaintDot
 ```
 
 `run-tests.bat` and `run-benchmarks.bat` discover Paint.NET and forward arguments.
+
+### Publishing the NuGet package
+
+Development integrates on `dev`; feature branches target `dev`. `main` is release-only: merge
+`dev` into `main` when a version is ready to publish. Pushes to `main` run
+`.github/workflows/publish.yml`, which builds/tests/validates the project and then publishes the
+package using the `NUGET_API_KEY` repository secret. Configure that secret in the GitHub repository
+settings before relying on the workflow.
+
+Manual publish:
+
+```powershell
+$env:NUGET_API_KEY = '<api key>'
+.\scripts\Publish-NuGet.ps1
+```
+
+`Publish-NuGet.ps1` packs the Release package and pushes both `.nupkg` and `.snupkg` to
+nuget.org. Pass `-ApiKey` to supply the key directly, or use `-Source`, `-SymbolSource`,
+`-OutputDirectory`, and `-SkipDuplicate` to override the defaults. The `Publish` workflow calls
+it with `-SkipDuplicate` so rerunning against an already-published version is safe.
 
 ### Debugging in Paint.NET (VS Code)
 

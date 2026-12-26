@@ -5,13 +5,17 @@ covered by tests, and follow the conventions below.
 
 ## Development workflow
 
-1. Work on a feature branch.
+1. Work on a feature branch from `dev` (agents use `ai/` branches and target `dev`).
 2. Make the change using ASCII text, UTF-8 without BOM, and LF line endings (CRLF only for
    `.bat` files); see `.opencode/skills/text-encoding/SKILL.md`.
 3. Run `.\build.ps1` (or the individual Debug/Release build and test commands in
    [`README.md`](README.md)). Both Debug and Release builds must finish with zero warnings and
    zero errors.
 4. Update [`CHANGELOG.md`](CHANGELOG.md) when changing public APIs or behavior.
+5. Merge the feature branch into `dev`. When a version is ready to publish, merge `dev` into
+   `main`; pushes to `main` run the `Publish` GitHub Actions workflow, which builds/tests/validates
+   the project and publishes the NuGet package. `main` is release-only and may be protected;
+   contributors without main push access should target `dev`.
 
 For Paint.NET debugging, select `Launch Paint.NET with Debugger` in VS Code and press F5. The
 Debug deployment script copies output into `Effects\catiqueue-examples` and launches Paint.NET for
@@ -42,7 +46,8 @@ Rules:
   `AssemblyVersion`) in sync with the newest changelog entry. For example, changelog `1.0.0`
   corresponds to `<Version>1.0.0</Version>` and `<ToolkitFileVersion>1.0</ToolkitFileVersion>`.
   Use `scripts/Changelog.ps1 -Action patch|minor|major` to add a release entry and update these
-  versions together.
+  versions together. Publish a version by merging `dev` into `main`; the `Publish` GitHub Actions
+  workflow validates `main` and pushes the package using the `NUGET_API_KEY` repository secret.
 
 ## Architecture invariants
 
