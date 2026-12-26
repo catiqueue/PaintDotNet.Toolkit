@@ -29,14 +29,30 @@ public sealed class ExpressionEngineTests {
     return weights;
   }
 
+  private static ExpressionWeights ConstantOnlyWeights() {
+    var weights = new ExpressionWeights();
+    foreach (var property in typeof(ExpressionWeights).GetProperties(Flags)) {
+      if (property.PropertyType == typeof(float) && property.CanWrite)
+        property.SetValue(weights, 0f);
+    }
+    void Set(string name, float value)
+      => typeof(ExpressionWeights).GetProperty(name, Flags)!.SetValue(weights, value);
+    Set("Constant", 1f);
+    Set("Unary", 1f);
+    Set("Negate", 1f);
+    // The binary category must keep a positive total for validation even when unused.
+    Set("Add", 1f);
+    return weights;
+  }
+
   /// <summary>Generation is deterministic, bounded by the node budget, and validates constructor inputs.</summary>
   [Fact]
   public void DeterministicGenerationAndValidation() {
     var size = new Size<int>(24, 24);
     var camera = new PixelCamera(new Vector2<float>(0, 0), size);
     foreach (var complexity in new[] { 2, 4, 8, 16 }) {
-      var first = new ExpressionGenerator(7, complexity, 1024, 1f, false);
-      var second = new ExpressionGenerator(7, complexity, 1024, 1f, false);
+      var first = new ExpressionGenerator(7, 0, complexity, 1024, 1f, CoordinateMapping.ViewportBounds);
+      var second = new ExpressionGenerator(7, 0, complexity, 1024, 1f, CoordinateMapping.ViewportBounds);
       Assert.InRange(first.MaxChannelInstructionCount, 1, ExpressionGenerator.MaxNodesPerChannel);
       var samplerA = first.CreateSampler(size, camera);
       var samplerB = second.CreateSampler(size, camera);
@@ -48,15 +64,34 @@ public sealed class ExpressionEngineTests {
 
     foreach (var invalidComplexity in new[] { int.MinValue, 0, 1, 17, int.MaxValue })
       Assert.Throws<ArgumentOutOfRangeException>(
-        () => new ExpressionGenerator(0, invalidComplexity, 1024, 1f, false));
+        () => new ExpressionGenerator(0, 0, invalidComplexity, 1024, 1f, CoordinateMapping.ViewportBounds));
     foreach (var invalidRange in new[] { int.MinValue, 0, 1_000_001, int.MaxValue })
       Assert.Throws<ArgumentOutOfRangeException>(
-        () => new ExpressionGenerator(0, 4, invalidRange, 1f, false));
+        () => new ExpressionGenerator(0, 0, 4, invalidRange, 1f, CoordinateMapping.ViewportBounds));
     foreach (var invalidRescale in new[] { 0f, -1f, float.NaN, float.PositiveInfinity })
       Assert.Throws<ArgumentOutOfRangeException>(
-        () => new ExpressionGenerator(0, 4, 1024, invalidRescale, false));
+        () => new ExpressionGenerator(0, 0, 4, 1024, invalidRescale, CoordinateMapping.ViewportBounds));
+    Assert.Throws<ArgumentOutOfRangeException>(
+      () => new ExpressionGenerator(0, 0, 4, 1024, 1f, (CoordinateMapping) 999));
     Assert.Throws<ArgumentException>(
-      () => new ExpressionGenerator(0, 4, 1024, 1f, false, new ExpressionWeights { Sin = float.NaN }));
+      () => new ExpressionGenerator(0, 0, 4, 1024, 1f, CoordinateMapping.ViewportBounds, new ExpressionWeights { Sin = float.NaN }));
+  }
+
+  /// <summary>Random constants use their own seed stream and scale down from the maximum range.</summary>
+  [Fact]
+  public void ConstantsUseSeparateRngAndScaleFromMaximumRange() {
+    var weights = ConstantOnlyWeights();
+    var context = new ExpressionContext(
+      new Vector2<float>(0, 0), new ExpressionRange(0f, 1f), new ExpressionRange(0f, 1f));
+    float Evaluate(int seed, int constantSeed, int constantRange)
+      => ExpressionFactory.CreateSet(seed, constantSeed, 4, constantRange, weights).R.Evaluate(context);
+
+    var smallRange = Evaluate(7, 11, 100);
+    var largeRange = Evaluate(7, 11, 1000);
+    Assert.InRange(MathF.Abs(smallRange), 0f, 100f);
+    Assert.InRange(MathF.Abs(largeRange), 0f, 1000f);
+    Assert.Equal(smallRange * 10f, largeRange, 4);
+    Assert.NotEqual(smallRange, Evaluate(7, 12, 100));
   }
 
   /// <summary>Every unary and binary operation produces finite normalized channels for all sample pixels.</summary>
@@ -68,7 +103,7 @@ public sealed class ExpressionEngineTests {
     operations.AddRange(Enum.GetNames<UnaryOperation>().Select(name => (true, name)));
     operations.AddRange(Enum.GetNames<BinaryOperation>().Select(name => (false, name)));
     foreach (var (unary, name) in operations) {
-      var generator = new ExpressionGenerator(0, 6, 1024, 1f, false, IsolatedWeights(unary, name));
+      var generator = new ExpressionGenerator(0, 0, 6, 1024, 1f, CoordinateMapping.ViewportBounds, IsolatedWeights(unary, name));
       Assert.InRange(generator.MaxChannelInstructionCount, 1, ExpressionGenerator.MaxNodesPerChannel);
       var sampler = generator.CreateSampler(size, camera);
       for (var y = 0; y < size.Height; y++) {
@@ -99,9 +134,9 @@ public sealed class ExpressionEngineTests {
     foreach (var preset in presets) {
       var weights = ExpressionWeightPresets.Get(preset);
       Assert.True(distinct.Add(weights), $"Preset {preset} is not distinct.");
-      var generator = new ExpressionGenerator(0, 8, 1024, 1f, false, weights);
+      var generator = new ExpressionGenerator(0, 0, 8, 1024, 1f, CoordinateMapping.ViewportBounds, weights);
       var sampler = generator.CreateSampler(size, camera);
-      var repeat = new ExpressionGenerator(0, 8, 1024, 1f, false, ExpressionWeightPresets.Get(preset));
+      var repeat = new ExpressionGenerator(0, 0, 8, 1024, 1f, CoordinateMapping.ViewportBounds, ExpressionWeightPresets.Get(preset));
       var repeatSampler = repeat.CreateSampler(size, camera);
       for (var y = 0; y < size.Height; y += 2) {
         for (var x = 0; x < size.Width; x += 2) {

@@ -5,30 +5,37 @@ namespace catiqueue.PaintDotNet.Toolkit.Examples.MathGenPlugin;
 
 /// <summary>
 /// Deterministic expression-tree builder. Each channel uses its own seeded
-/// <see cref="DeterministicRandom"/> stream, so generation is reproducible across .NET versions
-/// and sibling subtrees draw sequentially, making left and right operands distinct instead of
-/// mirrored expressions. Depth decreases on every recursive call, and each channel also has a
-/// hard node budget (<see cref="ExpressionGenerator.MaxNodesPerChannel"/>) so generation and
-/// compiled evaluation cost stay bounded even at maximum complexity. Which leaves and operations
-/// appear is controlled by <see cref="ExpressionWeights"/>.
+/// <see cref="DeterministicRandom"/> stream for tree structure and a separate stream seeded from
+/// the constant seed for random constants, so generation is reproducible across .NET versions and
+/// sibling subtrees draw sequentially, making left and right operands distinct instead of
+/// mirrored expressions. Constants are generated in the maximum
+/// <see cref="ExpressionGenerator.ConstantRange"/> and scaled to the selected range so changing
+/// the range scales values rather than re-rolling them. Depth decreases on every recursive call,
+/// and each channel also has a hard node budget
+/// (<see cref="ExpressionGenerator.MaxNodesPerChannel"/>) so generation and compiled evaluation
+/// cost stay bounded even at maximum complexity. Which leaves and operations appear is controlled
+/// by <see cref="ExpressionWeights"/>.
 /// </summary>
 internal static class ExpressionFactory {
   /// <summary>Creates the four channel expressions with independent derived seeds.</summary>
-  public static ExpressionSet CreateSet(int seed, int complexity, int constantRange, ExpressionWeights weights) {
-    var r = CreateChannel(unchecked(seed ^ 0x55555555), complexity, constantRange, weights);
-    var g = CreateChannel(unchecked(seed ^ 0x33333333), complexity, constantRange, weights);
-    var b = CreateChannel(unchecked(seed ^ 0x0F0F0F0F), complexity, constantRange, weights);
-    var a = CreateChannel(unchecked(seed ^ 0x00FF00FF), complexity, constantRange, weights);
+  public static ExpressionSet CreateSet(
+      int seed, int constantSeed, int complexity, int constantRange, ExpressionWeights weights) {
+    var r = CreateChannel(unchecked(seed ^ 0x55555555), unchecked(constantSeed ^ (int) 0xA5A5A5A5), complexity, constantRange, weights);
+    var g = CreateChannel(unchecked(seed ^ 0x33333333), unchecked(constantSeed ^ 0x5A5A5A5A), complexity, constantRange, weights);
+    var b = CreateChannel(unchecked(seed ^ 0x0F0F0F0F), unchecked(constantSeed ^ 0x3C3C3C3C), complexity, constantRange, weights);
+    var a = CreateChannel(unchecked(seed ^ 0x00FF00FF), unchecked(constantSeed ^ (int) 0xC3C3C3C3), complexity, constantRange, weights);
     return new ExpressionSet(r, g, b, a);
   }
 
-  /// <summary>Builds one channel expression from a deterministic random stream and node budget.</summary>
+  /// <summary>Builds one channel expression from deterministic random streams and node budget.</summary>
   private static IGeneratorExpression CreateChannel(
-      int seed, int complexity, int constantRange, ExpressionWeights weights) {
+      int seed, int constantSeed, int complexity, int constantRange, ExpressionWeights weights) {
     var random = new DeterministicRandom(seed);
+    var constantRandom = new DeterministicRandom(constantSeed);
     var nodeCount = 0;
     return CreateExpression(
       random,
+      constantRandom,
       complexity,
       complexity,
       constantRange,
@@ -44,6 +51,7 @@ internal static class ExpressionFactory {
   /// </summary>
   private static IGeneratorExpression CreateExpression(
       DeterministicRandom random,
+      DeterministicRandom constantRandom,
       int remainingDepth,
       int complexity,
       int constantRange,
@@ -52,20 +60,20 @@ internal static class ExpressionFactory {
       ref int nodeCount) {
     var remainingNodes = nodeLimit - nodeCount;
     if (remainingDepth <= 1 || remainingNodes <= 1)
-      return CreateLeaf(random, constantRange, weights, ref nodeCount);
+      return CreateLeaf(random, constantRandom, constantRange, weights, ref nodeCount);
 
     var endChance = complexity <= 1
       ? 1f
       : (complexity - remainingDepth) / (float) (complexity - 1);
     if (random.NextSingle() < endChance)
-      return CreateLeaf(random, constantRange, weights, ref nodeCount);
+      return CreateLeaf(random, constantRandom, constantRange, weights, ref nodeCount);
 
     bool isBinary;
     if (remainingNodes < 3) {
       // A binary node plus two leaves needs three nodes; keep the budget honest by either
       // emitting a unary node when enabled or terminating the branch.
       if (weights.Unary <= 0f)
-        return CreateLeaf(random, constantRange, weights, ref nodeCount);
+        return CreateLeaf(random, constantRandom, constantRange, weights, ref nodeCount);
       isBinary = false;
     } else {
       isBinary = ChooseWeighted(random, ExpressionWeightCategory.OperationKind, [
@@ -79,22 +87,26 @@ internal static class ExpressionFactory {
       nodeCount++; // Reserve the operation node before building its operands.
       // Reserve one node for the right operand so the left subtree cannot consume the budget.
       var left = CreateExpression(
-        random, remainingDepth - 1, complexity, constantRange, weights, nodeLimit - 1, ref nodeCount);
+        random, constantRandom, remainingDepth - 1, complexity, constantRange, weights, nodeLimit - 1, ref nodeCount);
       var right = CreateExpression(
-        random, remainingDepth - 1, complexity, constantRange, weights, nodeLimit, ref nodeCount);
+        random, constantRandom, remainingDepth - 1, complexity, constantRange, weights, nodeLimit, ref nodeCount);
       return new BinaryGeneratorExpression(operation, left, right);
     }
 
     var unaryOperation = ChooseUnaryOperation(random, weights);
     nodeCount++; // Reserve the operation node before building its argument.
     var argument = CreateExpression(
-      random, remainingDepth - 1, complexity, constantRange, weights, nodeLimit, ref nodeCount);
+      random, constantRandom, remainingDepth - 1, complexity, constantRange, weights, nodeLimit, ref nodeCount);
     return new UnaryGeneratorExpression(unaryOperation, argument);
   }
 
   /// <summary>Creates a constant, coordinate, or named mathematical constant leaf.</summary>
   private static IGeneratorExpression CreateLeaf(
-      DeterministicRandom random, int constantRange, ExpressionWeights weights, ref int nodeCount) {
+      DeterministicRandom random,
+      DeterministicRandom constantRandom,
+      int constantRange,
+      ExpressionWeights weights,
+      ref int nodeCount) {
     nodeCount++;
     var kind = ChooseWeighted(random, ExpressionWeightCategory.Leaf, [
       (LeafKind.Constant, weights.Constant),
@@ -105,7 +117,7 @@ internal static class ExpressionFactory {
       (LeafKind.Tau, weights.Tau)
     ]);
     return kind switch {
-      LeafKind.Constant => new ConstantGeneratorExpression(random.Next(-constantRange, constantRange + 1)),
+      LeafKind.Constant => new ConstantGeneratorExpression(CreateConstant(constantRandom, constantRange)),
       LeafKind.X => new ParameterGeneratorExpression(ParameterAxis.X),
       LeafKind.Y => new ParameterGeneratorExpression(ParameterAxis.Y),
       LeafKind.Pi => new ConstantGeneratorExpression(MathF.PI),
@@ -113,6 +125,16 @@ internal static class ExpressionFactory {
       LeafKind.Tau => new ConstantGeneratorExpression(MathF.Tau),
       _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Unknown leaf kind.")
     };
+  }
+
+  /// <summary>
+  /// Draws a random constant in the maximum constant range and scales it down to the selected
+  /// range, so changing the range scales the constant instead of re-rolling it.
+  /// </summary>
+  private static float CreateConstant(DeterministicRandom constantRandom, int constantRange) {
+    var maxRange = ExpressionGenerator.ConstantRange.Max;
+    var sample = constantRandom.Next(-maxRange, maxRange + 1);
+    return sample * ((float) constantRange / maxRange);
   }
 
   /// <summary>Selects one unary operation using the channel random stream and unary weights.</summary>

@@ -27,9 +27,10 @@ namespace catiqueue.PaintDotNet.Toolkit.Examples.MathGenPlugin;
 /// pixel, around 1.5-2 seconds for 512x512), which is the documented worst-case bound.
 /// </para>
 /// <para>
-/// The rescale factor multiplies coordinates in both modes: non-normalized mode scales world
-/// coordinates directly, while normalized mode divides coordinates by the document extent
-/// (using 1 for a degenerate 1-pixel axis) before applying the same rescale factor.
+/// The scale factor multiplies coordinates in all modes: <see cref="CoordinateMapping.ViewportBounds"/>
+/// uses world coordinates directly, while <see cref="CoordinateMapping.UnitInterval"/> and
+/// <see cref="CoordinateMapping.RadianRange"/> map the viewport world bounds to [0, 1] or [0, 2pi]
+/// before applying the same scale factor.
 /// </para>
 /// </remarks>
 public sealed class ExpressionGenerator {
@@ -46,7 +47,8 @@ public sealed class ExpressionGenerator {
   internal const int MaxStackDepth = 16;
 
   /// <summary>
-  /// The allowed range (inclusive) for the <c>constantRange</c> magnitude parameter.
+  /// The allowed range (inclusive) for the <c>constantRange</c> magnitude parameter. Random
+  /// constants are generated in this maximum range and scaled down to the selected range.
   /// </summary>
   public static InclusiveRange<int> ConstantRange { get; } = new(1, 1_000_000);
 
@@ -60,7 +62,8 @@ public sealed class ExpressionGenerator {
   public const int MaxNodesPerChannel = 256;
 
   /// <summary>The default generator matching the example's initial UI settings.</summary>
-  public static ExpressionGenerator Default { get; } = new(0, 4, 1024, 1f, false);
+  public static ExpressionGenerator Default { get; } =
+    new(0, 0, 4, 1024, 1f, CoordinateMapping.ViewportBounds);
 
   /// <summary>The generated channel expressions.</summary>
   private readonly ExpressionSet _expressions;
@@ -68,8 +71,8 @@ public sealed class ExpressionGenerator {
   /// <summary>Multiplier applied to document coordinates during sampling.</summary>
   private readonly float _rescaleFactor;
 
-  /// <summary>Whether document coordinates are normalized to the document extent before scaling.</summary>
-  private readonly bool _normalized;
+  /// <summary>How world coordinates are mapped into expression coordinates before scaling.</summary>
+  private readonly CoordinateMapping _coordinateMapping;
 
   /// <summary>
   /// Creates a validated expression generator from UI settings and an optional weight table.
@@ -77,10 +80,11 @@ public sealed class ExpressionGenerator {
   /// </summary>
   public ExpressionGenerator(
       int seed,
+      int constantSeed,
       int complexity,
       int constantRange,
       float rescaleFactor,
-      bool normalized,
+      CoordinateMapping coordinateMapping,
       ExpressionWeights? weights = null) {
     if (!ComplexityRange.Contains(complexity))
       throw new ArgumentOutOfRangeException(
@@ -94,17 +98,19 @@ public sealed class ExpressionGenerator {
         $"Constant range must be between {ConstantRange.Min} and {ConstantRange.Max}.");
     if (!float.IsFinite(rescaleFactor) || rescaleFactor <= 0f)
       throw new ArgumentOutOfRangeException(nameof(rescaleFactor), rescaleFactor, "Rescale factor must be positive and finite.");
+    if (!Enum.IsDefined(typeof(CoordinateMapping), coordinateMapping))
+      throw new ArgumentOutOfRangeException(nameof(coordinateMapping), coordinateMapping, "Unknown coordinate mapping.");
 
     weights ??= ExpressionWeights.Default;
     weights.Validate();
-    _expressions = ExpressionFactory.CreateSet(seed, complexity, constantRange, weights);
+    _expressions = ExpressionFactory.CreateSet(seed, constantSeed, complexity, constantRange, weights);
     _rescaleFactor = rescaleFactor;
-    _normalized = normalized;
+    _coordinateMapping = coordinateMapping;
   }
 
   /// <summary>Creates a sampler whose channel ranges match the supplied document size and camera.</summary>
   internal ExpressionSampler CreateSampler(Size<int> documentSize, ICamera camera)
-    => new(_expressions, documentSize, camera, _rescaleFactor, _normalized);
+    => new(_expressions, documentSize, camera, _rescaleFactor, _coordinateMapping);
 
   /// <summary>The largest compiled instruction count across the four channels (diagnostics/benchmarks).</summary>
   internal int MaxChannelInstructionCount => System.Math.Max(

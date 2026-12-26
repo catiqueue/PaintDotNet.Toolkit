@@ -107,10 +107,18 @@ public sealed partial class Plugin() : CpuPluginBase<Options>(new Info()) {
       .Display("Complexity (tree depth; high values are exponentially slower)");
     var constantRange = root.Int("ConstantRange", 1024, 128, 16384)
       .Display("Constant value range (-X, X)");
+    var constantSeed = root.Int("ConstantSeed", 0, int.MinValue, int.MaxValue)
+      .Display("Constant seed");
     var rescaleFactor = root.Double("RescaleFactor", 1d, 1d, 128d)
-      .Display("Scale factor (also scales normalized coordinates; no performance cost)");
-    var normalized = root.Checkbox("Normalized", false)
-      .Display("Normalize input values (mostly smooth results)");
+      .Display("Scale factor (also scales mapped coordinates; no performance cost)");
+    var coordinateMapping = root.ChoiceListFromEnum<CoordinateMapping>(
+      "CoordinateMapping",
+      mapping => mapping switch {
+        CoordinateMapping.ViewportBounds => "As is",
+        CoordinateMapping.UnitInterval => "Map to [0, 1]",
+        CoordinateMapping.RadianRange => "Map to radians ([0, 2pi])",
+        _ => mapping.ToString()
+      }).Display("Coordinate mapping (how viewport world coordinates feed expressions)");
     var interpreter = root.ChoiceListFromEnum<InterpreterKind>(
       "Interpreter",
       kind => kind switch {
@@ -170,17 +178,18 @@ public sealed partial class Plugin() : CpuPluginBase<Options>(new Info()) {
     // Group the generator controls into memoized sources, then combine them with the camera
     // source and document size so the sampler knows both the document bounds and the camera's
     // world transform. The generator is reused across camera/document-size changes.
-    var baseSettings = BindSourceGroup.FromProviders(seed, complexity, constantRange, rescaleFactor)
-      .Map((seedValue, complexityValue, constantRangeValue, rescaleValue) =>
-        (seedValue, complexityValue, constantRangeValue, rescaleValue));
-    var generatorSource = BindSourceGroup.FromProviders(baseSettings, normalized, weightPreset)
-      .Map((settings, normalizedValue, weightPresetValue) =>
+    var baseSettings = BindSourceGroup.FromProviders(seed, constantSeed, complexity, constantRange, rescaleFactor)
+      .Map((seedValue, constantSeedValue, complexityValue, constantRangeValue, rescaleValue) =>
+        (seedValue, constantSeedValue, complexityValue, constantRangeValue, rescaleValue));
+    var generatorSource = BindSourceGroup.FromProviders(baseSettings, coordinateMapping, weightPreset)
+      .Map((settings, coordinateMappingValue, weightPresetValue) =>
         new ExpressionGenerator(
           settings.Item1,
           settings.Item2,
           settings.Item3,
-          (float) settings.Item4,
-          normalizedValue,
+          settings.Item4,
+          (float) settings.Item5,
+          coordinateMappingValue,
           ExpressionWeightPresets.Get(weightPresetValue)));
     model.BindDerived(
       documentSize,

@@ -26,6 +26,7 @@ public sealed class MathGenPluginTests {
   [Fact]
   public void ModelCachesSamplerForUnchangedInputs() {
     var (model, documentSize) = CreateModel();
+    Assert.Contains("Root.ConstantSeed", model.Ui.PropertyNames);
     Assert.Contains("Root.Interpreter", model.Ui.PropertyNames);
     Assert.Contains("Root.Quality", model.Ui.PropertyNames);
     Assert.Contains("Root.CameraX", model.Ui.PropertyNames);

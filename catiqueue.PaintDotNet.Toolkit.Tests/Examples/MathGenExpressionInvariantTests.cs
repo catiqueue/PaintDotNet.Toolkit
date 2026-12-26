@@ -28,42 +28,79 @@ public sealed class MathGenExpressionInvariantTests {
     Assert.True(range.Min <= range.Max, $"Range [{range.Min}, {range.Max}] is inverted.");
   }
 
-  /// <summary>Normalized sampling divides by document extent and applies the rescale factor.</summary>
+  /// <summary>Coordinate mappings scale viewport bounds for viewport, unit, and radian modes.</summary>
   [Fact]
-  public void NormalizedSamplingAppliesRescaleFactor() {
+  public void CoordinateMappingScalesViewportBounds() {
     var size = new Size<int>(5, 3);
     var camera = new PixelCamera(new Vector2<float>(2, -3), size) {
       Zoom = 2f,
       Rotation = (Radian) new DegreeAngle(30)
     };
+    var corners = new[] {
+      new Vector2<int>(0, 0),
+      new Vector2<int>(size.Width - 1, 0),
+      new Vector2<int>(0, size.Height - 1),
+      new Vector2<int>(size.Width - 1, size.Height - 1)
+    };
+    var worlds = corners.Select(camera.ScreenToWorld).ToArray();
+    var minX = worlds.Min(point => point.X);
+    var maxX = worlds.Max(point => point.X);
+    var minY = worlds.Min(point => point.Y);
+    var maxY = worlds.Max(point => point.Y);
+    var rescale = 2.5f;
 
-    var normalized = new ExpressionGenerator(0, 4, 1024, 2.5f, normalized: true)
+    var viewport = new ExpressionGenerator(0, 0, 4, 1024, rescale, CoordinateMapping.ViewportBounds)
       .CreateSampler(size, camera);
-    Assert.Equal(2.5f / 4f, GetField<float>(normalized, "_scaleX"), 5);
-    Assert.Equal(2.5f / 2f, GetField<float>(normalized, "_scaleY"), 5);
+    Assert.Equal(rescale, GetField<float>(viewport, "_scaleX"), 5);
+    Assert.Equal(rescale, GetField<float>(viewport, "_scaleY"), 5);
+    Assert.Equal(0f, GetField<float>(viewport, "_offsetX"), 5);
+    Assert.Equal(0f, GetField<float>(viewport, "_offsetY"), 5);
+    var viewportX = GetField<ExpressionRange>(viewport, "_xRange");
+    Assert.Equal(minX * rescale, viewportX.Min, 4);
+    Assert.Equal(maxX * rescale, viewportX.Max, 4);
 
-    var unnormalized = new ExpressionGenerator(0, 4, 1024, 2.5f, normalized: false)
+    var unit = new ExpressionGenerator(0, 0, 4, 1024, rescale, CoordinateMapping.UnitInterval)
       .CreateSampler(size, camera);
-    Assert.Equal(2.5f, GetField<float>(unnormalized, "_scaleX"), 5);
-    Assert.Equal(2.5f, GetField<float>(unnormalized, "_scaleY"), 5);
+    var unitScaleX = rescale / (maxX - minX);
+    var unitScaleY = rescale / (maxY - minY);
+    Assert.Equal(unitScaleX, GetField<float>(unit, "_scaleX"), 4);
+    Assert.Equal(unitScaleY, GetField<float>(unit, "_scaleY"), 4);
+    Assert.Equal(-minX * unitScaleX, GetField<float>(unit, "_offsetX"), 4);
+    Assert.Equal(-minY * unitScaleY, GetField<float>(unit, "_offsetY"), 4);
+    var unitX = GetField<ExpressionRange>(unit, "_xRange");
+    var unitY = GetField<ExpressionRange>(unit, "_yRange");
+    Assert.Equal(0f, unitX.Min, 4);
+    Assert.Equal(rescale, unitX.Max, 4);
+    Assert.Equal(0f, unitY.Min, 4);
+    Assert.Equal(rescale, unitY.Max, 4);
 
-    foreach (var (width, height) in new[] { (1, 1), (1, 5), (5, 1) }) {
-      var degenerateSize = new Size<int>(width, height);
-      var degenerateCamera = new PixelCamera(Vector2<float>.Zero, degenerateSize);
-      var sampler = new ExpressionGenerator(0, 4, 1024, 2.5f, normalized: true)
-        .CreateSampler(degenerateSize, degenerateCamera);
-      var expectedX = 2.5f / (width > 1 ? width - 1 : 1);
-      var expectedY = 2.5f / (height > 1 ? height - 1 : 1);
-      Assert.Equal(expectedX, GetField<float>(sampler, "_scaleX"), 5);
-      Assert.Equal(expectedY, GetField<float>(sampler, "_scaleY"), 5);
-      for (var y = 0; y < height; y++)
-        for (var x = 0; x < width; x++) {
-          var channels = sampler.Evaluate(degenerateCamera.ScreenToWorld(new Vector2<int>(x, y)));
-          AssertFiniteUnit(channels.R);
-          AssertFiniteUnit(channels.G);
-          AssertFiniteUnit(channels.B);
-          AssertFiniteUnit(channels.A);
-        }
+    var radians = new ExpressionGenerator(0, 0, 4, 1024, rescale, CoordinateMapping.RadianRange)
+      .CreateSampler(size, camera);
+    var targetSpan = rescale * MathF.Tau;
+    Assert.Equal(targetSpan / (maxX - minX), GetField<float>(radians, "_scaleX"), 4);
+    Assert.Equal(targetSpan / (maxY - minY), GetField<float>(radians, "_scaleY"), 4);
+    var radiansX = GetField<ExpressionRange>(radians, "_xRange");
+    var radiansY = GetField<ExpressionRange>(radians, "_yRange");
+    Assert.Equal(0f, radiansX.Min, 4);
+    Assert.Equal(targetSpan, radiansX.Max, 4);
+    Assert.Equal(0f, radiansY.Min, 4);
+    Assert.Equal(targetSpan, radiansY.Max, 4);
+
+    foreach (var mapping in Enum.GetValues<CoordinateMapping>()) {
+      foreach (var (width, height) in new[] { (1, 1), (1, 5), (5, 1) }) {
+        var degenerateSize = new Size<int>(width, height);
+        var degenerateCamera = new PixelCamera(Vector2<float>.Zero, degenerateSize);
+        var sampler = new ExpressionGenerator(0, 0, 4, 1024, rescale, mapping)
+          .CreateSampler(degenerateSize, degenerateCamera);
+        for (var y = 0; y < height; y++)
+          for (var x = 0; x < width; x++) {
+            var channels = sampler.Evaluate(degenerateCamera.ScreenToWorld(new Vector2<int>(x, y)));
+            AssertFiniteUnit(channels.R);
+            AssertFiniteUnit(channels.G);
+            AssertFiniteUnit(channels.B);
+            AssertFiniteUnit(channels.A);
+          }
+      }
     }
   }
 
@@ -83,7 +120,7 @@ public sealed class MathGenExpressionInvariantTests {
         Zoom = 2.75f,
         Rotation = (Radian) new DegreeAngle(37)
       };
-      var generator = new ExpressionGenerator(5, 6, 1024, rescale, normalized: false);
+      var generator = new ExpressionGenerator(5, 0, 6, 1024, rescale, CoordinateMapping.ViewportBounds);
       var sampler = generator.CreateSampler(size, camera);
 
       var corners = new[] {
@@ -160,7 +197,7 @@ public sealed class MathGenExpressionInvariantTests {
     }) {
       foreach (var complexity in new[] { 2, 8, 16 }) {
         foreach (var constantRange in new[] { 1, 1_000_000 }) {
-          var set = ExpressionFactory.CreateSet(0, complexity, constantRange, ExpressionWeightPresets.Get(preset));
+          var set = ExpressionFactory.CreateSet(0, 0, complexity, constantRange, ExpressionWeightPresets.Get(preset));
           var stack = new float[ExpressionGenerator.MaxStackDepth];
           foreach (var (tree, compiled) in new[] {
             (set.R, set.CompiledR), (set.G, set.CompiledG), (set.B, set.CompiledB), (set.A, set.CompiledA)
@@ -217,23 +254,25 @@ public sealed class MathGenExpressionInvariantTests {
       Zoom = 1.75f,
       Rotation = (Radian) new DegreeAngle(23)
     };
-    foreach (var preset in new[] {
-      ExpressionWeightPreset.Default, ExpressionWeightPreset.Constants,
-      ExpressionWeightPreset.BinaryOnly, ExpressionWeightPreset.Chaos
-    }) {
-      foreach (var complexity in new[] { 2, 16 }) {
-        foreach (var constantRange in new[] { 1, 1_000_000 }) {
-          var generator = new ExpressionGenerator(
-            42, complexity, constantRange, 3f, normalized: true, ExpressionWeightPresets.Get(preset));
-          var sampler = generator.CreateSampler(size, camera);
-          for (var y = 0; y < size.Height; y++)
-            for (var x = 0; x < size.Width; x++) {
-              var channels = sampler.Evaluate(camera.ScreenToWorld(new Vector2<int>(x, y)));
-              AssertFiniteUnit(channels.R);
-              AssertFiniteUnit(channels.G);
-              AssertFiniteUnit(channels.B);
-              AssertFiniteUnit(channels.A);
-            }
+    foreach (var mapping in Enum.GetValues<CoordinateMapping>()) {
+      foreach (var preset in new[] {
+        ExpressionWeightPreset.Default, ExpressionWeightPreset.Constants,
+        ExpressionWeightPreset.BinaryOnly, ExpressionWeightPreset.Chaos
+      }) {
+        foreach (var complexity in new[] { 2, 16 }) {
+          foreach (var constantRange in new[] { 1, 1_000_000 }) {
+            var generator = new ExpressionGenerator(
+              42, 0, complexity, constantRange, 3f, mapping, ExpressionWeightPresets.Get(preset));
+            var sampler = generator.CreateSampler(size, camera);
+            for (var y = 0; y < size.Height; y++)
+              for (var x = 0; x < size.Width; x++) {
+                var channels = sampler.Evaluate(camera.ScreenToWorld(new Vector2<int>(x, y)));
+                AssertFiniteUnit(channels.R);
+                AssertFiniteUnit(channels.G);
+                AssertFiniteUnit(channels.B);
+                AssertFiniteUnit(channels.A);
+              }
+          }
         }
       }
     }
