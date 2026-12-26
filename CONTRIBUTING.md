@@ -39,6 +39,8 @@ Rules:
   (`<ToolkitFileVersion>` in `Directory.Build.props`, used for `FileVersion`/wildcard
   `AssemblyVersion`) in sync with the newest changelog entry. For example, changelog `1.0.0`
   corresponds to `<Version>1.0.0</Version>` and `<ToolkitFileVersion>1.0</ToolkitFileVersion>`.
+  Use `scripts/Changelog.ps1 -Action patch|minor|major` to add a release entry and update these
+  versions together.
 
 ## Architecture invariants
 

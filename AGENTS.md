@@ -2,8 +2,8 @@
 
 Onboarding guide for `catiqueue.PaintDotNet.Toolkit`. Inspect `git status --short --branch`,
 recent history, and relevant files before editing. Deeper docs: `README.md` (usage/layout),
-`CONTRIBUTING.md` (full invariants and versioning), `CHANGELOG.md` (release notes), `TODO.md`
-(tasks via `scripts/Todo.ps1`), `.opencode/skills/`.
+`CONTRIBUTING.md` (full invariants and versioning), `CHANGELOG.md` (release notes via
+`scripts/Changelog.ps1`), `TODO.md` (tasks via `scripts/Todo.ps1`), `.opencode/skills/`.
 
 ## Workflow, build, debug, tooling
 
@@ -32,6 +32,9 @@ recent history, and relevant files before editing. Deeper docs: `README.md` (usa
 - **TODO:** agent tasks live in `TODO.md` with descriptive non-numbered text IDs; use
   `scripts/Todo.ps1` (see `.opencode/skills/todo-management`). `.opencode/skills/` is tracked;
   preserve unrelated user work and untracked files.
+- **Changelog/versioning:** add release entries with
+  `scripts/Changelog.ps1 -Action patch|minor|major`; it bumps `CHANGELOG.md`, `<Version>`, and
+  `<ToolkitFileVersion>` together (see `.opencode/skills/changelog-management`).
 - **Open questions:** if an open design question has high-impact answers that could change
   architecture, public APIs, or scope significantly, ask the user for input before proceeding;
   do not guess.
