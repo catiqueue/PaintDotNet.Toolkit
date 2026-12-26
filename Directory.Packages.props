@@ -5,8 +5,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Paint.NET is host-provided; use a floating SDK version so builds pick the latest APIs. -->
-    <PackageVersion Include="Paint.NET.Plugin.SDK" Version="*-*" />
+    <!-- Paint.NET is host-provided; pin the SDK version so builds use a known API surface. -->
+    <PackageVersion Include="Paint.NET.Plugin.SDK" Version="5.2.1" />
     <PackageVersion Include="Microsoft.NET.ILLink.Tasks" Version="11.0.*-*" />
     <PackageVersion Include="ILRepack" Version="2.0.48" />
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.9.0" />

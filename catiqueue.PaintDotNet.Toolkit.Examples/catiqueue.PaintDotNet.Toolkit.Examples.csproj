@@ -26,8 +26,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Use *-* for the plugin SDK reference so that the latest version is always used. This makes sure 
-         you always have the latest APIs available, and that deprecated APIs are not accidentally used. -->
+    <!-- Paint.NET is host-provided and compile-time only; the SDK version is pinned centrally
+         in Directory.Packages.props. -->
     <PackageReference Include="Paint.NET.Plugin.SDK">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>compile; build; native; analyzers</IncludeAssets>
