@@ -4,19 +4,15 @@
         {
             "name": "Launch Paint.NET with Debugger",
             "type": "coreclr",
-            "request": "launch",
-            "preLaunchTask": "build",
-            "program": "C:\\Program Files\\paint.net\\PaintDotNet.exe",
-            "args": [],
-            "cwd": "${workspaceFolder}",
-            "stopAtEntry": false,
-            "console": "internalConsole",
+            "request": "attach",
+            "preLaunchTask": "deploy-debug",
+            "processName": "PaintDotNet",
             "justMyCode": false,
             "enableStepFiltering": true,
             "suppressJITOptimizations": true,
             "symbolOptions": {
                 "searchPaths": [
-                    "${workspaceFolder}/catiqueue.PaintDotNet.Toolkit.Examples/bin/Debug/net11.0-windows",
+                    "${workspaceFolder}/catiqueue.PaintDotNet.Toolkit.Examples/bin/Debug/net11.0-windows"
                 ],
                 "searchMicrosoftSymbolServer": true,
                 "searchNuGetOrgSymbolServer": true

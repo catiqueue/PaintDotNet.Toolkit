@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
-Builds the Release single-DLL example plugin, copies it into Paint.NET's Effects\examples
-folder with administrator privileges, and launches Paint.NET.
+Builds the Release single-DLL example plugin, copies it into Paint.NET's
+Effects\catiqueue-examples folder with administrator privileges, and launches Paint.NET.
 
 .DESCRIPTION
 Run from any PowerShell session:
@@ -25,7 +25,7 @@ param(
 $ErrorActionPreference = 'Stop'
 
 $ReleaseDllName = 'catiqueue.PaintDotNet.Toolkit.Examples.dll'
-$DestinationFolder = 'C:\Program Files\Paint.NET\Effects\examples'
+$DestinationFolder = 'C:\Program Files\Paint.NET\Effects\catiqueue-examples'
 $PaintNetExe = 'C:\Program Files\Paint.NET\paintdotnet.exe'
 
 # Copies the built DLL to the destination, creating the folder and overwriting any existing file.
@@ -42,6 +42,9 @@ function Copy-ReleaseDll {
   $parent = Split-Path -Parent $To
   if (-not (Test-Path -LiteralPath $parent -PathType Container)) {
     New-Item -ItemType Directory -Path $parent -Force | Out-Null
+  } else {
+    Get-ChildItem -LiteralPath $parent -Force | Remove-Item -Recurse -Force
+    Write-Host "Cleared destination directory: $parent"
   }
 
   # -Force replaces the existing installed plugin DLL every time.

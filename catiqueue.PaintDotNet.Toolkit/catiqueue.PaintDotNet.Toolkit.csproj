@@ -1,37 +1,55 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net11.0-windows</TargetFramework>
     <AssemblyName>catiqueue.PaintDotNet.Toolkit</AssemblyName>
-    <Nullable>enable</Nullable>
     <RootNamespace>catiqueue.PaintDotNet.Toolkit</RootNamespace>
-    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
-    <ProduceReferenceAssembly>False</ProduceReferenceAssembly>
-    <!-- Set up AssemblyFileVersion so the Build and Revision fields are auto-generated based on the
-         local time. This removes the need for you to manually update the version every time you
-         release a new update for your plugin. The FileVersion element doesn't accept wildcards, so
-         it is the more static "product" version. -->
-    <FileVersion>5.2</FileVersion>
-    <AssemblyVersion>$(FileVersion).*</AssemblyVersion>
-    <!-- Deterministic build is not allowed when using a wildcard version. -->
-    <Deterministic>False</Deterministic>
+    <IsPackable>true</IsPackable>
+    <PackageId>catiqueue.PaintDotNet.Toolkit</PackageId>
+    <Version>5.2.0</Version>
+    <Authors>catiqueue</Authors>
+    <Company>catiqueue</Company>
+    <Description>Paint.NET plugin toolkit with immutable UI nodes, fluent builders, validated keys, provider-graph bindings, and CPU rendering helpers.</Description>
+    <PackageTags>Paint.NET;plugin;toolkit;UI;binding;rendering</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>https://github.com/catiqueue/PaintDotNet.Toolkit</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/catiqueue/PaintDotNet.Toolkit.git</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
   </PropertyGroup>
   <ItemGroup>
-    <!-- Use *-* for the plugin SDK reference so that the latest version is always used. This makes sure 
+    <!-- Use *-* for the plugin SDK reference so that the latest version is always used. This makes sure
          you always have the latest APIs available, and that deprecated APIs are not accidentally used. -->
     <!-- Compile-time only: Paint.NET supplies these DLLs at runtime.
-         Do NOT remove PrivateAssets/IncludeAssets — without them, ILRepack
+         Do NOT remove PrivateAssets/IncludeAssets - without them, ILRepack
          merges a second view of SDK/BCL types into the plugin and breaks
          expression trees (MemberExpression identity). -->
-    <PackageReference Include="Paint.NET.Plugin.SDK" Version="*-*">
+    <PackageReference Include="Paint.NET.Plugin.SDK">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>compile; build; native; analyzers</IncludeAssets>
     </PackageReference>
-    <!-- Breaks merging if unused -->
-    <!-- <PackageReference Include="ComputeSharp.D2D1" Version="3.2.0" /> -->
-    <PackageReference Include="AutoConstructor" Version="5.6.0">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
+    <PackageReference Include="Microsoft.SourceLink.GitHub" PrivateAssets="all" />
     <ProjectReference Include="..\catiqueue.PaintDotNet.Toolkit.Generators\catiqueue.PaintDotNet.Toolkit.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+  <PropertyGroup>
+    <!-- The source generator is shipped as an analyzer inside this package so plugin authors need one package. -->
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);IncludeGeneratorInPackage</TargetsForTfmSpecificContentInPackage>
+  </PropertyGroup>
+  <Target Name="IncludeGeneratorInPackage" DependsOnTargets="ResolveProjectReferences">
+    <MSBuild Projects="..\catiqueue.PaintDotNet.Toolkit.Generators\catiqueue.PaintDotNet.Toolkit.Generators.csproj"
+             Targets="GetTargetPath"
+             Properties="Configuration=$(Configuration)">
+      <Output TaskParameter="TargetOutputs" ItemName="_ToolkitGeneratorAssembly" />
+    </MSBuild>
+    <ItemGroup>
+      <TfmSpecificPackageFile Include="@(_ToolkitGeneratorAssembly)">
+        <PackagePath>analyzers/dotnet/cs</PackagePath>
+      </TfmSpecificPackageFile>
+    </ItemGroup>
+  </Target>
 </Project>

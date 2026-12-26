@@ -1,20 +1,9 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   
   <PropertyGroup>
-    <TargetFramework>net11.0-windows</TargetFramework>
     <AssemblyName>catiqueue.PaintDotNet.Toolkit.Examples</AssemblyName>
-    <Nullable>enable</Nullable>
     <RootNamespace>catiqueue.PaintDotNet.Toolkit.Examples</RootNamespace>
-    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
-    <ProduceReferenceAssembly>False</ProduceReferenceAssembly>
-    <!-- Set up AssemblyFileVersion so the Build and Revision fields are auto-generated based on the
-         local time. This removes the need for you to manually update the version every time you
-         release a new update for your plugin. The FileVersion element doesn't accept wildcards, so
-         it is the more static "product" version. -->
-    <FileVersion>5.2</FileVersion>
-    <AssemblyVersion>$(FileVersion).*</AssemblyVersion>
-    <!-- Deterministic build is not allowed when using a wildcard version. -->
-    <Deterministic>False</Deterministic>
+    <IsPackable>false</IsPackable>
   </PropertyGroup>
   
   <ItemGroup>
@@ -25,15 +14,9 @@
   <ItemGroup>
     <!-- Use *-* for the plugin SDK reference so that the latest version is always used. This makes sure 
          you always have the latest APIs available, and that deprecated APIs are not accidentally used. -->
-    <PackageReference Include="Paint.NET.Plugin.SDK" Version="*-*">
+    <PackageReference Include="Paint.NET.Plugin.SDK">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>compile; build; native; analyzers</IncludeAssets>
-    </PackageReference>
-    <!-- Breaks merging if unused -->
-    <!-- <PackageReference Include="ComputeSharp.D2D1" Version="3.2.0" /> -->
-    <PackageReference Include="AutoConstructor" Version="5.6.0">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
   </ItemGroup>
 
@@ -45,8 +28,8 @@
 
   <!-- Packages used for trimming and merging -->
   <ItemGroup>
-    <PackageReference Include="Microsoft.NET.ILLink.Tasks" Version="11.0.*-*" />
-    <PackageReference Include="ILRepack" Version="2.0.48">
+    <PackageReference Include="Microsoft.NET.ILLink.Tasks" />
+    <PackageReference Include="ILRepack">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
@@ -124,17 +107,21 @@
   </Target>
 
   <!-- Cleanup target -->
+  <!-- Release builds leave only the merged plugin DLL and PDB in $(TargetDir). This target deletes
+       only build-produced intermediates: the runtime/project assemblies that were merged, the
+       deps/runtimeconfig files, and the ILLink output folder. It never recursively deletes other
+       files or directories in $(TargetDir), so unrelated user files are left untouched. -->
   <Target Name="CleanMergedOutput" AfterTargets="TrimAndMerge" Condition="'$(Configuration)' == 'Release'">
     <ItemGroup>
-      <!-- Remove everything in the output dir -->
-      <_OutputFileToDelete Include="$(TargetDir)**\*" />
-      <!-- except the merged plugin DLL  -->
-      <_OutputFileToDelete Remove="$(TargetPath)" />
-      <!-- and its PDB -->
-      <_OutputFileToDelete Remove="$(TargetDir)$(TargetName).pdb" />
+      <_MergedIntermediateFile Include="@(_MergeAssemblyName->'$(TargetDir)%(Identity).dll')" />
+      <_MergedIntermediateFile Include="@(_MergeAssemblyName->'$(TargetDir)%(Identity).pdb')" />
+      <_MergedIntermediateFile Include="$(TargetDir)$(TargetName).deps.json" />
+      <_MergedIntermediateFile Include="$(TargetDir)$(TargetName).runtimeconfig.json" />
+      <_MergedIntermediateFile Remove="$(TargetPath)" />
+      <_MergedIntermediateFile Remove="$(TargetDir)$(TargetName).pdb" />
     </ItemGroup>
-    
-    <RemoveDir Directories="$(TargetDir)output" ContinueOnError="true" />
-    <Delete Files="@(_OutputFileToDelete)" ContinueOnError="true" />
+
+    <RemoveDir Directories="$(TargetDir)output" ContinueOnError="false" Condition="Exists('$(TargetDir)output')" />
+    <Delete Files="@(_MergedIntermediateFile)" ContinueOnError="false" />
   </Target>
 </Project>

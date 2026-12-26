@@ -1,0 +1,29 @@
+<Project>
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <!-- Plugin projects target Windows and Paint.NET; the source generator stays on netstandard2.0. -->
+    <TargetFramework Condition="'$(MSBuildProjectName)' != 'catiqueue.PaintDotNet.Toolkit.Generators'">net11.0-windows</TargetFramework>
+    <AllowUnsafeBlocks Condition="'$(MSBuildProjectName)' != 'catiqueue.PaintDotNet.Toolkit.Generators'">true</AllowUnsafeBlocks>
+    <PaintDotNetRuntimeDir Condition="'$(PaintDotNetRuntimeDir)' == ''">C:\Program Files\paint.net</PaintDotNetRuntimeDir>
+    <ToolkitFileVersion>5.2</ToolkitFileVersion>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'catiqueue.PaintDotNet.Toolkit' Or '$(MSBuildProjectName)' == 'catiqueue.PaintDotNet.Toolkit.Examples'">
+    <!-- Set up AssemblyFileVersion so the Build and Revision fields are auto-generated based on the
+         local time. This removes the need to manually update the version every time you release
+         a new update to your plugin. The FileVersion element doesn't accept wildcards, so it is
+         the more static (product) version. -->
+    <FileVersion>$(ToolkitFileVersion)</FileVersion>
+    <AssemblyVersion>$(FileVersion).*</AssemblyVersion>
+    <!-- Deterministic build is not allowed when using a wildcard version. -->
+    <Deterministic>False</Deterministic>
+    <ProduceReferenceAssembly>False</ProduceReferenceAssembly>
+  </PropertyGroup>
+
+  <!-- SourceLink requires a configured git remote. Local repositories may have none, so only
+       query git in CI (CI=true) or when explicitly requested with -p:EnableSourceLink=true. -->
+  <PropertyGroup Condition="'$(CI)' != 'true' And '$(EnableSourceLink)' == ''">
+    <EnableSourceLink>false</EnableSourceLink>
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+  </PropertyGroup>
+</Project>

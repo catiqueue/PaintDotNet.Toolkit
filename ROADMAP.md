@@ -116,23 +116,7 @@ completed.
 completed.
 
 ### 6.2 Build, package, and CI automation — P1
-- **Decision:** Centralize shared build properties via `Directory.Build.props`/
-  `Directory.Packages.props` (and the Paint.NET SDK version), but **keep the existing wildcard
-  assembly version / non-deterministic behavior**; reproducible/deterministic release builds
-  are not required yet.
-- Remove unused `AutoConstructor` PackageReference from both toolkit and examples csproj files
-  (search shows no attribute usage) and clean up commented-out `ComputeSharp.D2D1` references
-  if not planned.
-- **Decision:** Add a **local build script and a CI workflow** that builds Debug/Release with
-  warnings as errors, runs tests, and verifies the Release ILLink/ILRepack output; document the
-  trim/merge target's `CleanMergedOutput` deletion behavior and make sure it cannot delete user
-  files or outputs unexpectedly.
-- Update `.vscode/launch.json` to avoid a hard-coded `C:\Program Files\paint.net\PaintDotNet.exe`
-  path (use a configurable environment variable/documentation) and add a solution-level build
-  task in `tasks.json` alongside the examples project build.
-- **Decision:** The toolkit is intended as a **NuGet package** for plugin authors; add package
-  metadata (version, authors, license, README, symbols/source link) and verify the
-  toolkit/generator packaging story.
+completed.
 
 ### 6.3 Documentation and cleanup — P2
 - Add a root `README.md` with repository layout, build/debug instructions, architecture

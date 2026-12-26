@@ -1,23 +1,20 @@
 <Project Sdk="Microsoft.NET.Sdk">
+
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net11.0-windows</TargetFramework>
-    <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <IsPackable>false</IsPackable>
-    <!-- Runtime assemblies are not in the SDK package (reference assemblies only); copy them from a local Paint.NET install.
-         Override PaintDotNetRuntimeDir or use scripts/Find-PaintDotNet.ps1 to discover the install directory. -->
-    <PaintDotNetRuntimeDir Condition="'$(PaintDotNetRuntimeDir)' == ''">C:\Program Files\paint.net</PaintDotNetRuntimeDir>
   </PropertyGroup>
+
   <ItemGroup>
-    <PackageReference Include="BenchmarkDotNet" Version="0.16.0-preview.2" />
-    <PackageReference Include="Paint.NET.Plugin.SDK" Version="*-*">
+    <PackageReference Include="BenchmarkDotNet" />
+    <PackageReference Include="Paint.NET.Plugin.SDK">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>compile; build; native; analyzers</IncludeAssets>
     </PackageReference>
     <ProjectReference Include="..\catiqueue.PaintDotNet.Toolkit\catiqueue.PaintDotNet.Toolkit.csproj" />
   </ItemGroup>
+
   <Target Name="CopyPaintDotNetRuntime" AfterTargets="Build" Condition="Exists('$(PaintDotNetRuntimeDir)')">
     <ItemGroup>
       <PaintDotNetRuntimeFiles Include="$(PaintDotNetRuntimeDir)\PaintDotNet*.dll" Exclude="$(PaintDotNetRuntimeDir)\paintdotnet.ni.dll" />
