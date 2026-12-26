@@ -5,21 +5,29 @@ covered by tests, and follow the conventions below.
 
 ## Development workflow
 
-1. Work on a feature branch from `dev` (agents use `ai/` branches and target `dev`).
+1. Work on a feature branch from `dev`.
 2. Make the change using ASCII text, UTF-8 without BOM, and LF line endings (CRLF only for
-   `.bat` files); see `.opencode/skills/text-encoding/SKILL.md`.
-3. Run `.\build.ps1` (or the individual Debug/Release build and test commands in
-   [`README.md`](README.md)). Both Debug and Release builds must finish with zero warnings and
+   `.bat` files); `scripts/Check-TextEncoding.ps1` enforces this.
+3. Run `.\build.ps1`. Both Debug and Release builds must finish with zero warnings and
    zero errors.
 4. Update [`CHANGELOG.md`](CHANGELOG.md) when changing public APIs or behavior.
-5. Merge the feature branch into `dev`. When a version is ready to publish, merge `dev` into
-   `main`; pushes to `main` run the `Publish` GitHub Actions workflow, which builds/tests/validates
-   the project and publishes the NuGet package. `main` is release-only and may be protected;
-   contributors without main push access should target `dev`.
+5. Merge the feature branch into `dev`. `main` is release-only and maintained by the project
+   maintainers.
+
+Individual commands:
+
+```powershell
+dotnet build PaintDotNet.Toolkit.slnx -c Debug --no-restore
+dotnet build PaintDotNet.Toolkit.slnx -c Release --no-restore
+dotnet test catiqueue.PaintDotNet.Toolkit.Tests/catiqueue.PaintDotNet.Toolkit.Tests.csproj -c Debug --no-build
+dotnet run --project catiqueue.PaintDotNet.Toolkit.Benchmarks/catiqueue.PaintDotNet.Toolkit.Benchmarks.csproj -c Release -- --filter "*"
+```
+
+`run-tests.bat` and `run-benchmarks.bat` discover Paint.NET and forward arguments.
 
 For Paint.NET debugging, select `Launch Paint.NET with Debugger` in VS Code and press F5. The
 Debug deployment script copies output into `Effects\catiqueue-examples` and launches Paint.NET for
-automatic debugger attach; see [`README.md`](README.md) for details.
+automatic debugger attach; see `scripts/Deploy-Debug.ps1`.
 
 ## Versioning and changelog
 
@@ -46,9 +54,7 @@ Rules:
   `AssemblyVersion`) in sync with the newest changelog entry. For example, changelog `1.0.0`
   corresponds to `<Version>1.0.0</Version>` and `<ToolkitFileVersion>1.0</ToolkitFileVersion>`.
   Use `scripts/Changelog.ps1 -Action patch|minor|major` to add a release entry and update these
-  versions together. Publish a version by merging `dev` into `main`; the `Publish` GitHub Actions
-  workflow validates `main` and pushes the package via NuGet Trusted Publishing (OIDC) using the
-  `NUGET_USER` repository secret; no long-lived NuGet API key secret is required for CI.
+  versions together.
 
 ## Architecture invariants
 
