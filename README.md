@@ -86,9 +86,8 @@ using catiqueue.PaintDotNet.Toolkit.Plugins.Rendering;
 using catiqueue.PaintDotNet.Toolkit.UI.Builders;
 using PaintDotNet.Imaging;
 
-public sealed class Options : IPluginOptions<Options>, ICloneable {
+public sealed class Options : PluginOptions<Options> {
   public int Amount { get; set; } = 32;
-  public object Clone() => new Options { Amount = Amount };
 }
 
 public sealed class Info : PluginInfoBase {

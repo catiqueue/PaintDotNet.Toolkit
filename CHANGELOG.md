@@ -5,6 +5,8 @@
 - Added public validated `UiKey`, `UiLocalKey`, and `BindName` types; migrated builders, nodes,
   bindings, generated overloads, examples, and tests (breaking key/bind-name API change).
 - Added internal `Guard` validation helpers and tightened repeated validation diagnostics.
+- Added `PluginOptions<TSelf>` base for automatic shallow option cloning; simplified example
+  options models to derive from it.
 - Added memoized provider-graph bindings, render-refresh getter sources, and token-apply
   `BindReaction` bindings.
 - Added CPU row-span rendering with cancellation checks, rendering tests, and benchmarks.

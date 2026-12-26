@@ -3,20 +3,6 @@
 This file stores active TODO items between machine-readable markers. Use `scripts/Todo.ps1`
 to list, read, add, insert, delete, or get the first/last item by descriptive text ID.
 
-<!-- todo:item id="options-model-simplification" -->
-## Simplify example Options models and cloning
-
-- **Context:** Example `Options` types are accumulating per-example machinery (manual
-  `ICloneable` implementations, shallow-clone docs, setter validation, and explicit unbound
-  state such as `Sampler`). Options were meant to be simple models.
-- **Observation / questions:** Some values cannot be assigned at declaration, but nullable
-  properties are ugly and `null` may be a legitimate value. Would a wrapper solve unbound /
-  required state? If a wrapper is introduced, it might as well require the item to be
-  cloneable. Could `ICloneable` be auto-implemented for options with a trick, or through a
-  typed base with constructor inputs / auto-generated base options? Worth thinking through
-  before adding more per-example Options infrastructure.
-<!-- /todo:item -->
-
 <!-- todo:item id="frictionless-key-apis" -->
 ## Keep key/bind-name APIs frictionless for plugin authors
 

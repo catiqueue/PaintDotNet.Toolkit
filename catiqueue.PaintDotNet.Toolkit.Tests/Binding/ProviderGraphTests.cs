@@ -28,7 +28,7 @@ public sealed class ProviderGraphTests {
     Second
   }
 
-  private sealed class TestOptions : IPluginOptions<TestOptions>, ICloneable {
+  private sealed class TestOptions : PluginOptions<TestOptions> {
     public int Value { get; set; }
     public Box? Box { get; set; }
     public int A { get; set; }
@@ -36,15 +36,6 @@ public sealed class ProviderGraphTests {
     public Box? RefreshBox { get; set; }
     public ICamera? Camera { get; set; }
     public ManagedColor Color { get; set; } = ManagedColor.Create(SrgbColors.Black);
-    public object Clone() => new TestOptions {
-      Value = Value,
-      Box = Box,
-      A = A,
-      B = B,
-      RefreshBox = RefreshBox,
-      Camera = Camera,
-      Color = Color
-    };
   }
 
   private static TestOptions RenderOptions(PluginModel<TestOptions> model, TestOptions options) {

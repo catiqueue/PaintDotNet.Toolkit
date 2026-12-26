@@ -94,11 +94,14 @@ Rules:
   `ClassPropertySelector`). `NamedBindSource<T>` is the public/legacy wrapper; graph-aware
   sources use internal `GraphBindSource<T>` with immutable `ProviderNode`s.
 - `PluginModelBuilder<TOptions>` requires `IPluginOptions<TOptions>`, `ICloneable`, `new()`;
-  accepts `UiBuilder` or raw root; build-once; rejects duplicate target options properties at
-  registration by selected property name. Generated `BindDerived` covers 1..5 sources; semantic
-  types stay hand-written. `CompiledUi` validates tree/properties/uniqueness; `BindingTable`
-  applies bindings in order and rejects duplicate targets. Diagnostic names stay readable
-  (`"A, B -> Type"`; `Binder.ToString()` is `"source -> target"`).
+  deriving options from `PluginOptions<TSelf>` supplies a shallow `MemberwiseClone`
+  implementation automatically (reference values are shared and must be immutable/stateless;
+  override `Clone()` for mutable reference state). It accepts `UiBuilder` or raw root; build-once;
+  rejects duplicate target options properties at registration by selected property name. Generated
+  `BindDerived` covers 1..5 sources; semantic types stay hand-written. `CompiledUi` validates
+  tree/properties/uniqueness; `BindingTable` applies bindings in order and rejects duplicate
+  targets. Diagnostic names stay readable (`"A, B -> Type"`; `Binder.ToString()` is
+  `"source -> target"`).
 - Provider graph: `Map`, `BindSourceGroup.FromProviders`, and generated overloads create
   memoized `DerivedNode`/`CompositeNode` graphs; `PluginModel` owns internal `ProviderRuntime`
   caching typed values and preserving `EqualityComparer<T>.Default` semantics (including records,

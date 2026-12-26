@@ -14,10 +14,9 @@ namespace catiqueue.PaintDotNet.Toolkit.Tests.Binding;
 
 /// <summary>Tests binding source/target diagnostics, equality, duplicate targets, and build-once behavior.</summary>
 public sealed class BindingValidationTests {
-  private sealed class TestOptions : IPluginOptions<TestOptions>, ICloneable {
+  private sealed class TestOptions : PluginOptions<TestOptions> {
     public int A { get; set; }
     public int B { get; set; }
-    public object Clone() => new TestOptions { A = A, B = B };
   }
 
   /// <summary>Named source/target equality is name-only and Binder/Map/group names stay readable.</summary>

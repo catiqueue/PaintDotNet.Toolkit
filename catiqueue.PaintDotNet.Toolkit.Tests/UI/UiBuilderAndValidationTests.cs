@@ -28,10 +28,9 @@ public sealed class UiBuilderAndValidationTests {
     Default
   }
 
-  private sealed class SampleOptions : IPluginOptions<SampleOptions>, ICloneable {
+  private sealed class SampleOptions : PluginOptions<SampleOptions> {
     public bool Flag { get; set; }
     public int Count { get; set; }
-    public object Clone() => new SampleOptions { Flag = Flag, Count = Count };
   }
 
   private sealed class MismatchedValueNode(UiKey key) : UiValueNodeBase<int>(key, 0) {

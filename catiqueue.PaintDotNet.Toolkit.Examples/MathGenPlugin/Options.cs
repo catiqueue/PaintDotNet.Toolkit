@@ -10,7 +10,7 @@ namespace catiqueue.PaintDotNet.Toolkit.Examples.MathGenPlugin;
 /// interpreter and quality are bound directly from their choice lists. Standalone options are
 /// unbound until the model populates the sampler; accessing it before binding throws.
 /// </summary>
-public sealed class Options : IPluginOptions<Options>, ICloneable {
+public sealed class Options : PluginOptions<Options> {
   private ExpressionSampler? sampler;
 
   /// <summary>Camera mapping screen pixels into expression world coordinates.</summary>
@@ -36,15 +36,4 @@ public sealed class Options : IPluginOptions<Options>, ICloneable {
   /// low-resolution proxy, cutting expression evaluation cost by the block area.
   /// </summary>
   public RenderQuality Quality { get; internal set; } = RenderQuality.Full;
-
-  /// <summary>Creates a new snapshot for rendering and regeneration hooks, preserving bound state.</summary>
-  public object Clone() {
-    var clone = new Options {
-      Camera = Camera,
-      Interpreter = Interpreter,
-      Quality = Quality
-    };
-    clone.sampler = sampler;
-    return clone;
-  }
 }
