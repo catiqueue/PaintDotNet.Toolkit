@@ -20,10 +20,11 @@ recent history, and relevant files before editing. Deeper docs: `README.md` (usa
   elevates only to copy Debug output into `Effects\catiqueue-examples`, launches Paint.NET
   non-elevated, and attaches the debugger.
 - **Build/tooling:** shared properties/package versions live in `Directory.Build.props` /
-  `Directory.Packages.props`; keep wildcard assembly versioning/non-deterministic behavior. The
-  toolkit NuGet package bundles the generator at `analyzers/dotnet/cs`; the generator project is
-  not separately packable. `CleanMergedOutput` removes only build intermediates and ILLink
-  `output` inside the Release target directory.
+  `Directory.Packages.props`; keep non-deterministic four-part versioning
+  (`ToolkitFileVersion` stores `MAJOR.(MINOR*100+PATCH)`; `AssemblyVersion`/`FileVersion`/
+  `ProductVersion` add time-based build/revision). The toolkit NuGet package bundles the generator
+  at `analyzers/dotnet/cs`; the generator project is not separately packable. `CleanMergedOutput`
+  removes only build intermediates and ILLink `output` inside the Release target directory.
 - **Git:** integrate feature work on `dev`; feature branches use `ai/` and target `dev`. `main`
   is release-only and protected: only the repository owner/maintainer explicitly cutting a
   release merges `dev` into `main`. Never commit directly to `main` or try to bypass branch

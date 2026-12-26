@@ -19,7 +19,8 @@ Actions:
 
 patch/minor/major prepend a new release section to CHANGELOG.md, update <Version> in
 catiqueue.PaintDotNet.Toolkit.csproj, and update <ToolkitFileVersion> in
-Directory.Build.props to MAJOR.MINOR. The new version is printed on success.
+Directory.Build.props to MAJOR.(MINOR*100+PATCH) for four-part versions.
+The new version is printed on success.
 
 .PARAMETER Action
 One of: list, read, current, patch, minor, major.
@@ -237,9 +238,20 @@ switch ($Action) {
     $newSection = "## $newVersion`n`n$formattedEntry"
     $updatedChangelog = "$before`n`n$newSection`n`n$after`n"
 
-    $majorMinor = (($newVersion -split '\.')[0..1] -join '.')
+    $parts = $newVersion -split '\.'
+    $major = [int]$parts[0]
+    $minor = [int]$parts[1]
+    $patch = [int]$parts[2]
+    if ($patch -gt 99) {
+      throw "Cannot encode patch $patch into the four-part version; patch must be 0..99."
+    }
+    $encodedMinor = ($minor * 100) + $patch
+    if ($encodedMinor -gt 65534) {
+      throw "Encoded minor version $encodedMinor exceeds the 16-bit assembly version limit."
+    }
+    $encodedFileVersion = "$major.$encodedMinor"
     $updatedVersionFile = Get-UpdatedVersionText -Path $versionFilePath -Tag 'Version' -NewValue $newVersion
-    $updatedPropsFile = Get-UpdatedVersionText -Path $propsPath -Tag 'ToolkitFileVersion' -NewValue $majorMinor
+    $updatedPropsFile = Get-UpdatedVersionText -Path $propsPath -Tag 'ToolkitFileVersion' -NewValue $encodedFileVersion
 
     Write-TextDocument -Path $changelogPath -Text $updatedChangelog
     Write-TextDocument -Path $versionFilePath -Text $updatedVersionFile
