@@ -4,7 +4,7 @@
     <RootNamespace>catiqueue.PaintDotNet.Toolkit</RootNamespace>
     <IsPackable>true</IsPackable>
     <PackageId>catiqueue.PaintDotNet.Toolkit</PackageId>
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
     <Authors>catiqueue</Authors>
     <Company>catiqueue</Company>
     <Description>Paint.NET plugin toolkit with immutable UI nodes, fluent builders, validated keys, provider-graph bindings, and CPU rendering helpers.</Description>
@@ -20,12 +20,10 @@
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
   </PropertyGroup>
   <ItemGroup>
-    <!-- Use *-* for the plugin SDK reference so that the latest version is always used. This makes sure
-         you always have the latest APIs available, and that deprecated APIs are not accidentally used. -->
-    <!-- Compile-time only: Paint.NET supplies these DLLs at runtime.
-         Do NOT remove PrivateAssets/IncludeAssets - without them, ILRepack
-         merges a second view of SDK/BCL types into the plugin and breaks
-         expression trees (MemberExpression identity). -->
+    <!-- Paint.NET is host-provided and compile-time only; the SDK version is pinned centrally
+         in Directory.Packages.props. Do NOT remove PrivateAssets/IncludeAssets - without them,
+         ILRepack merges a second view of SDK/BCL types into the plugin and breaks expression
+         trees (MemberExpression identity). -->
     <PackageReference Include="Paint.NET.Plugin.SDK">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>compile; build; native; analyzers</IncludeAssets>

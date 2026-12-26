@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- Pinned Paint.NET.Plugin.SDK to 5.2.1 for reproducible builds.
+
 ## 1.0.0
 
 - Added public validated `UiKey`, `UiLocalKey`, and `BindName` types; migrated builders, nodes,
