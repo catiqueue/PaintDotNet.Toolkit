@@ -16,14 +16,19 @@ Actions:
   patch    Add a new release bumping PATCH (MAJOR.MINOR.PATCH+1).
   minor    Add a new release bumping MINOR and resetting PATCH to 0.
   major    Add a new release bumping MAJOR and resetting MINOR and PATCH to 0.
+  amend    Update the newest release section: optionally retitle it with -Version and/or
+           append entries with -Entry or -EntryFile.
 
 patch/minor/major prepend a new release section to CHANGELOG.md, update <Version> in
 catiqueue.PaintDotNet.Toolkit.csproj, and update <ToolkitFileVersion> in
 Directory.Build.props to MAJOR.(MINOR*100+PATCH) for four-part versions.
-The new version is printed on success.
+amend updates the newest release heading and version files when -Version is supplied and
+appends entries when -Entry or -EntryFile is supplied. At least one of -Version, -Entry, or
+-EntryFile is required.
+The resulting release version is printed on success.
 
 .PARAMETER Action
-One of: list, read, current, patch, minor, major.
+One of: list, read, current, patch, minor, major, amend.
 
 .PARAMETER File
 Path to the changelog file. Defaults to CHANGELOG.md at the repository root.
@@ -37,20 +42,20 @@ Path to Directory.Build.props containing <ToolkitFileVersion>. Defaults to
 Directory.Build.props at the repository root.
 
 .PARAMETER Version
-Release version for read (for example 1.0.0).
+Release version for read or amend (for example 1.0.0).
 
 .PARAMETER Entry
-Markdown entry text for patch/minor/major. Lines without an existing bullet marker are
+Markdown entry text for patch/minor/major/amend. Lines without an existing bullet marker are
 prefixed with "- ".
 
 .PARAMETER EntryFile
-Optional path to a file containing raw markdown entries for patch/minor/major. Overrides
+Optional path to a file containing raw markdown entries for patch/minor/major/amend. Overrides
 -Entry and is inserted without automatic bullet prefixing.
 #>
 [CmdletBinding()]
 param(
   [Parameter(Mandatory)]
-  [ValidateSet('list', 'read', 'current', 'patch', 'minor', 'major')]
+  [ValidateSet('list', 'read', 'current', 'patch', 'minor', 'major', 'amend')]
   [string]$Action,
 
   [string]$File,
@@ -180,6 +185,25 @@ function Get-NextVersion {
   return "$major.$minor.$patch"
 }
 
+function Get-EncodedFileVersion {
+  param([string]$Version)
+  if ($Version -notmatch '^\d+\.\d+\.\d+$') {
+    throw "Invalid release version '$Version'. Expected MAJOR.MINOR.PATCH."
+  }
+  $parts = $Version -split '\.'
+  $major = [int]$parts[0]
+  $minor = [int]$parts[1]
+  $patch = [int]$parts[2]
+  if ($patch -gt 99) {
+    throw "Cannot encode patch $patch into the four-part version; patch must be 0..99."
+  }
+  $encodedMinor = ($minor * 100) + $patch
+  if ($encodedMinor -gt 65534) {
+    throw "Encoded minor version $encodedMinor exceeds the 16-bit assembly version limit."
+  }
+  return "$major.$encodedMinor"
+}
+
 function Get-UpdatedVersionText {
   param([string]$Path, [string]$Tag, [string]$NewValue)
   $text = Read-TextDocument -Path $Path
@@ -221,6 +245,67 @@ switch ($Action) {
     Write-Output $found[0].Section
     break
   }
+  'amend' {
+    if ($releases.Count -eq 0) {
+      throw 'Changelog has no release headings to amend.'
+    }
+    $currentRelease = $releases[0]
+    $newVersion = $currentRelease.Version
+    $versionChanged = $false
+    if (-not [string]::IsNullOrWhiteSpace($Version)) {
+      $requestedVersion = $Version.Trim()
+      [void] (Get-EncodedFileVersion -Version $requestedVersion)
+      if ($requestedVersion -ne $currentRelease.Version) {
+        if (@($releases | Where-Object { $_.Version -eq $requestedVersion }).Count -gt 0) {
+          throw "Changelog release already exists: $requestedVersion"
+        }
+        $newVersion = $requestedVersion
+        $versionChanged = $true
+      }
+    }
+
+    $hasEntry = -not [string]::IsNullOrWhiteSpace($Entry) -or -not [string]::IsNullOrWhiteSpace($EntryFile)
+    if (-not $versionChanged -and -not $hasEntry) {
+      throw 'amend requires -Version and/or -Entry or -EntryFile.'
+    }
+
+    $sectionEnd = if ($releases.Count -gt 1) { $releases[1].Start } else { $document.Length }
+    $sectionText = $document.Substring($currentRelease.Start, $sectionEnd - $currentRelease.Start).TrimEnd()
+    if ($versionChanged) {
+      $firstNewline = $sectionText.IndexOf("`n")
+      $sectionBody = if ($firstNewline -ge 0) { $sectionText.Substring($firstNewline) } else { '' }
+      $sectionText = "## $newVersion$sectionBody"
+    }
+    if ($hasEntry) {
+      $inputEntry = Get-InputEntry
+      $formattedEntry = Format-Entry -Text $inputEntry.Text -Raw $inputEntry.Raw
+      $firstNewline = $sectionText.IndexOf("`n")
+      $hasBody = $firstNewline -ge 0 -and
+        -not [string]::IsNullOrWhiteSpace($sectionText.Substring($firstNewline + 1))
+      $separator = if ($hasBody) { "`n" } else { "`n`n" }
+      $sectionText = "$sectionText$separator$formattedEntry"
+    }
+
+    $before = $document.Substring(0, $currentRelease.Start).TrimEnd()
+    $after = $document.Substring($sectionEnd).Trim()
+    $updatedChangelog = if ($after.Length -gt 0) {
+      "$before`n`n$sectionText`n`n$after`n"
+    } else {
+      "$before`n`n$sectionText`n"
+    }
+
+    if ($versionChanged) {
+      $encodedFileVersion = Get-EncodedFileVersion -Version $newVersion
+      $updatedVersionFile = Get-UpdatedVersionText -Path $versionFilePath -Tag 'Version' -NewValue $newVersion
+      $updatedPropsFile = Get-UpdatedVersionText -Path $propsPath -Tag 'ToolkitFileVersion' -NewValue $encodedFileVersion
+      Write-TextDocument -Path $versionFilePath -Text $updatedVersionFile
+      Write-TextDocument -Path $propsPath -Text $updatedPropsFile
+    }
+
+    Write-TextDocument -Path $changelogPath -Text $updatedChangelog
+    Write-Output $newVersion
+    break
+  }
   default {
     if ($releases.Count -eq 0) {
       throw 'Changelog has no release headings to bump.'
@@ -238,18 +323,7 @@ switch ($Action) {
     $newSection = "## $newVersion`n`n$formattedEntry"
     $updatedChangelog = "$before`n`n$newSection`n`n$after`n"
 
-    $parts = $newVersion -split '\.'
-    $major = [int]$parts[0]
-    $minor = [int]$parts[1]
-    $patch = [int]$parts[2]
-    if ($patch -gt 99) {
-      throw "Cannot encode patch $patch into the four-part version; patch must be 0..99."
-    }
-    $encodedMinor = ($minor * 100) + $patch
-    if ($encodedMinor -gt 65534) {
-      throw "Encoded minor version $encodedMinor exceeds the 16-bit assembly version limit."
-    }
-    $encodedFileVersion = "$major.$encodedMinor"
+    $encodedFileVersion = Get-EncodedFileVersion -Version $newVersion
     $updatedVersionFile = Get-UpdatedVersionText -Path $versionFilePath -Tag 'Version' -NewValue $newVersion
     $updatedPropsFile = Get-UpdatedVersionText -Path $propsPath -Tag 'ToolkitFileVersion' -NewValue $encodedFileVersion
 

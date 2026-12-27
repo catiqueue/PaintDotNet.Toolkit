@@ -37,8 +37,9 @@ recent history, and relevant files before editing. Deeper docs: `README.md` (usa
   `scripts/Todo.ps1` (see `.opencode/skills/todo-management`). `.opencode/skills/` is tracked;
   preserve unrelated user work and untracked files.
 - **Changelog/versioning:** add release entries with
-  `scripts/Changelog.ps1 -Action patch|minor|major`; it bumps `CHANGELOG.md`, `<Version>`, and
-  `<ToolkitFileVersion>` together (see `.opencode/skills/changelog-management`).
+  `scripts/Changelog.ps1 -Action patch|minor|major`; use `-Action amend` to retitle or append to
+  the newest unreleased section. It keeps `CHANGELOG.md`, `<Version>`, and `<ToolkitFileVersion>`
+  together (see `.opencode/skills/changelog-management`).
 - **Publishing (maintainer-only release step):** only the repository owner/maintainer needs this
   workflow; external agents targeting `dev` can ignore it. Pushes to `main` run
   `.github/workflows/publish.yml`, which validates with `build.ps1` and publishes via NuGet Trusted

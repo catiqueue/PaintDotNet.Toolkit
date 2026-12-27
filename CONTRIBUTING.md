@@ -56,7 +56,9 @@ Rules:
   `MAJOR.(MINOR*100+PATCH).<days-since-2000>.<seconds/2>`. For example, changelog `1.0.1`
   corresponds to `<Version>1.0.1</Version>` and `<ToolkitFileVersion>1.1</ToolkitFileVersion>`.
   Use `scripts/Changelog.ps1 -Action patch|minor|major` to add a release entry and update these
-  versions together. Patch numbers must stay in `0..99` to fit the encoding.
+  versions together. Use `-Action amend` to retitle the newest unreleased section or append
+  entries to it without creating a duplicate heading. Patch numbers must stay in `0..99` to fit
+  the encoding.
 
 ## Architecture invariants
 

@@ -1,9 +1,15 @@
 # Changelog
 
-## 1.0.1
+## 2.0.0
 
 - Pinned Paint.NET.Plugin.SDK to 5.2.1 for reproducible builds.
 - Adopted four-part file/assembly/product versions while keeping SemVer package versions.
+- Added deferred builder configuration APIs for sliders, checkboxes, color wheels, seed buttons, and choice lists: `.Display(...)`, `.Range(...)`, `.Default(...)`, `.Choices(...)`, and `.Values(...)` configure builders before immutable node materialization, with validation at build time.
+- Added low-argument builder entry points (`Int()`, `Double()`, `Checkbox()`, `Colorwheel()`, `Seed()`, and empty choice-list builders) and `UiChoiceListNodeChoice.Create(...)` for inferred choice entries.
+- Added concrete public builder types (`UiIntSliderValueBuilder`, `UiDoubleSliderValueBuilder`, `UiCheckboxValueBuilder`, `UiColorwheelValueBuilder`, `UiSeedValueBuilder`, `UiChoiceListValueBuilder<T>`, and `UiEnumChoiceListValueBuilder<T>`) plus the shared `UiChoiceListBuilder<T>` base; built-in `UiContainerBuilder` methods now return concrete builder types.
+- Changed builder configuration to reject duplicate calls to `.Display(...)`, `.Default(...)`, `.Range(...)`, `.Choices(...)`, and `.Values(...)`, including conflicting choice/value configuration; previously repeated `.Display(...)` calls overwrote the existing value.
+- Added initial-value constructors to `UiSeedNode` for explicit seed defaults.
+- Breaking migration: recompile plugins against the updated toolkit, remove repeated builder configuration calls, and configure each setting at most once before building the UI.
 
 ## 1.0.0
 

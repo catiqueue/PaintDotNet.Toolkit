@@ -39,6 +39,8 @@ Run from the repository root:
 .\scripts\Changelog.ps1 -Action patch -Entry "Fixed edge-case validation in example options."
 .\scripts\Changelog.ps1 -Action minor -Entry "Added a new public helper API."
 .\scripts\Changelog.ps1 -Action major -Entry "Removed obsolete APIs.`n`nMigration: replace X with Y."
+.\scripts\Changelog.ps1 -Action amend -Version 2.0.0 -Entry "Updated unreleased release notes."
+.\scripts\Changelog.ps1 -Action amend -Entry "Added an entry to the newest release."
 .\scripts\Changelog.ps1 -Action patch -EntryFile .\entry.md
 ```
 
@@ -48,6 +50,10 @@ Behavior notes:
 - `current` prints the newest release version.
 - `read -Version <x.y.z>` prints the release heading and entries.
 - `patch`, `minor`, and `major` print the new version on success.
+- `amend` updates the newest release section: `-Version` retitles it and updates the version
+  files, while `-Entry`/`-EntryFile` appends entries. At least one of `-Version`, `-Entry`, or
+  `-EntryFile` is required. Use it for unreleased sections that need relabeling or additional
+  entries.
 - `-Entry` accepts one or more lines; non-indented lines without a bullet marker are prefixed
   with `- `. Existing bullets and indented continuation lines are preserved.
 - `-EntryFile <path>` inserts raw markdown entries without automatic bullet prefixing and
@@ -61,5 +67,7 @@ Behavior notes:
 1. Run `-Action current` (or `-Action list`) to see the current version.
 2. Decide whether the change is a patch, minor, or major bump using the levels above.
 3. Run the matching action with a concise entry describing the user-visible change.
-4. Do not delete or rewrite existing release headings unless the user explicitly asks.
-5. Let the script update the project version files; do not edit them separately.
+4. For an unreleased newest release section that only needs a relabel or more entries, use
+   `-Action amend` with `-Version` and/or `-Entry`/`-EntryFile`.
+5. Do not delete or rewrite existing release headings unless the user explicitly asks.
+6. Let the script update the project version files; do not edit them separately.
