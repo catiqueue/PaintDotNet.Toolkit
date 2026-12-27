@@ -33,6 +33,9 @@ public sealed partial class ToolTabBuilder<TResult> : UiContainerBuilder, IBindS
   public ToolTabBuilder<TResult> Display(string displayName) {
     ArgumentNullException.ThrowIfNull(displayName);
     ThrowIfBuilt();
+    if (_displayName is not null)
+      throw new InvalidOperationException(
+        $"UI builder '{Key}' display name has already been configured.");
     _displayName = displayName;
     return this;
   }

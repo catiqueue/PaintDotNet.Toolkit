@@ -5,25 +5,29 @@ using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Values;
 namespace catiqueue.PaintDotNet.Toolkit.UI.Builders;
 
 /// <summary>
-/// Builder for choice-list nodes. Choices or raw values can be supplied at creation or configured
-/// later before materialization.
+/// Builder for choice-list nodes configured from explicit choices or raw values. Choices or
+/// values can be supplied at creation or configured later before materialization.
 /// </summary>
 /// <typeparam name="TValue">The choice value type.</typeparam>
-public sealed class UiChoiceListValueBuilder<TValue> : UiValueBuilder<UiChoiceListNode<TValue>, TValue>
+public sealed class UiChoiceListValueBuilder<TValue> : UiChoiceListBuilder<TValue>
   where TValue : notnull {
+  private readonly bool _valuesBased;
   private UiChoiceListNodeChoice<TValue>[]? _choices;
   private TValue[]? _values;
 
-  internal UiChoiceListValueBuilder(UiBuildContext context, UiKey key) : base(context, key) { }
+  internal UiChoiceListValueBuilder(UiBuildContext context, UiKey key, bool valuesBased)
+    : base(context, key) {
+    _valuesBased = valuesBased;
+  }
 
   /// <summary>Configures the explicit display/value choices for this list.</summary>
   public UiChoiceListValueBuilder<TValue> Choices(params UiChoiceListNodeChoice<TValue>[] choices) {
     ArgumentNullException.ThrowIfNull(choices);
     ThrowIfBuilt();
+    ThrowIfConfigured();
     var copy = new UiChoiceListNodeChoice<TValue>[choices.Length];
     Array.Copy(choices, copy, choices.Length);
     _choices = copy;
-    _values = null;
     return this;
   }
 
@@ -31,10 +35,10 @@ public sealed class UiChoiceListValueBuilder<TValue> : UiValueBuilder<UiChoiceLi
   public UiChoiceListValueBuilder<TValue> Values(params TValue[] values) {
     ArgumentNullException.ThrowIfNull(values);
     ThrowIfBuilt();
+    ThrowIfConfigured();
     var copy = new TValue[values.Length];
     Array.Copy(values, copy, values.Length);
     _values = copy;
-    _choices = null;
     return this;
   }
 
@@ -59,6 +63,15 @@ public sealed class UiChoiceListValueBuilder<TValue> : UiValueBuilder<UiChoiceLi
       return UiChoiceListNode.FromValues<TValue>(Key, _values, DisplayName);
     }
     throw new InvalidOperationException(
-      $"Choice list '{Key}' requires choices or values. Call Choices(...) or Values(...) before building.");
+      _valuesBased
+        ? $"Choice list '{Key}' requires at least one value."
+        : $"Choice list '{Key}' requires at least one choice.");
+  }
+
+  /// <summary>Rejects a second choices or values configuration on the same builder.</summary>
+  private void ThrowIfConfigured() {
+    if (_choices is not null || _values is not null)
+      throw new InvalidOperationException(
+        $"Choice list '{Key}' has already been configured.");
   }
 }

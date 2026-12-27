@@ -14,7 +14,7 @@ public abstract class UiDefaultValueBuilder<TNode, TValue> : UiValueBuilder<TNod
   internal UiDefaultValueBuilder(UiBuildContext context, UiKey key) : base(context, key) { }
 
   /// <summary>Sets the default value for the node.</summary>
-  public UiDefaultValueBuilder<TNode, TValue> Default(TValue defaultValue) {
+  public virtual UiDefaultValueBuilder<TNode, TValue> Default(TValue defaultValue) {
     if (defaultValue is null)
       throw new ArgumentNullException(nameof(defaultValue));
     SetDefault(defaultValue);

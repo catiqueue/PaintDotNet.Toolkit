@@ -19,18 +19,22 @@ public abstract class UiSliderValueBuilder<TNode, TValue> : UiValueBuilder<TNode
   internal UiSliderValueBuilder(UiBuildContext context, UiKey key) : base(context, key) { }
 
   /// <summary>Sets the inclusive range for the slider.</summary>
-  public UiSliderValueBuilder<TNode, TValue> Range(InclusiveRange<TValue> range) {
+  public virtual UiSliderValueBuilder<TNode, TValue> Range(InclusiveRange<TValue> range) {
     ThrowIfBuilt();
+    ThrowIfRangeConfigured();
     _range = range;
     return this;
   }
 
   /// <summary>Sets the inclusive min/max range for the slider.</summary>
-  public UiSliderValueBuilder<TNode, TValue> Range(TValue min, TValue max)
-    => Range(new InclusiveRange<TValue>(min, max));
+  public virtual UiSliderValueBuilder<TNode, TValue> Range(TValue min, TValue max) {
+    ThrowIfBuilt();
+    ThrowIfRangeConfigured();
+    return Range(new InclusiveRange<TValue>(min, max));
+  }
 
   /// <summary>Sets the default value for the slider.</summary>
-  public UiSliderValueBuilder<TNode, TValue> Default(TValue defaultValue) {
+  public virtual UiSliderValueBuilder<TNode, TValue> Default(TValue defaultValue) {
     SetDefault(defaultValue);
     return this;
   }
@@ -48,6 +52,13 @@ public abstract class UiSliderValueBuilder<TNode, TValue> : UiValueBuilder<TNode
         $"Slider '{Key}' requires a range. Call Range(...) before building.");
     var defaultValue = HasConfiguredDefault ? ConfiguredDefault : range.Min;
     return CreateSliderNode(range, defaultValue);
+  }
+
+  /// <summary>Rejects a second range configuration on the same builder.</summary>
+  private void ThrowIfRangeConfigured() {
+    if (_range is not null)
+      throw new InvalidOperationException(
+        $"Slider '{Key}' range has already been configured.");
   }
 
   /// <summary>Creates the concrete slider node from the validated range and default.</summary>

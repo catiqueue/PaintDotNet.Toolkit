@@ -41,6 +41,9 @@ public abstract class UiValueBuilder<TNode, TValue> : UiBuilderBase, IBindSource
   public virtual UiValueBuilder<TNode, TValue> Display(string displayName) {
     ArgumentNullException.ThrowIfNull(displayName);
     ThrowIfBuilt();
+    if (_displayName is not null)
+      throw new InvalidOperationException(
+        $"UI builder '{Key}' display name has already been configured.");
     _displayName = displayName;
     return this;
   }
@@ -48,6 +51,9 @@ public abstract class UiValueBuilder<TNode, TValue> : UiBuilderBase, IBindSource
   /// <summary>Stores a default value to use when the node is materialized.</summary>
   protected void SetDefault(TValue value) {
     ThrowIfBuilt();
+    if (_hasConfiguredDefault)
+      throw new InvalidOperationException(
+        $"UI builder '{Key}' default value has already been configured.");
     _configuredDefault = value;
     _hasConfiguredDefault = true;
   }
