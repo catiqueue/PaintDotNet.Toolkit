@@ -16,6 +16,30 @@ public sealed class UiEnumChoiceListValueBuilder<TEnum> : UiChoiceListBuilder<TE
     _nameMapper = nameMapper;
   }
 
+  /// <summary>Sets the description shown for this choice list.</summary>
+  public override UiEnumChoiceListValueBuilder<TEnum> Description(string description) {
+    base.Description(description);
+    return this;
+  }
+
+  /// <summary>Sets whether Paint.NET shows this choice list's header line.</summary>
+  public override UiEnumChoiceListValueBuilder<TEnum> ShowHeaderLine(bool showHeaderLine) {
+    base.ShowHeaderLine(showHeaderLine);
+    return this;
+  }
+
+  /// <summary>Sets whether dropdown choices are shown on multiple lines.</summary>
+  public override UiEnumChoiceListValueBuilder<TEnum> Multiline(bool multiline) {
+    base.Multiline(multiline);
+    return this;
+  }
+
+  /// <summary>Sets the footnote shown with this choice list.</summary>
+  public override UiEnumChoiceListValueBuilder<TEnum> Footnote(string footnote) {
+    base.Footnote(footnote);
+    return this;
+  }
+
   /// <summary>Sets the label shown by Paint.NET for this choice list.</summary>
   public override UiEnumChoiceListValueBuilder<TEnum> Display(string displayName) {
     base.Display(displayName);
@@ -23,6 +47,6 @@ public sealed class UiEnumChoiceListValueBuilder<TEnum> : UiChoiceListBuilder<TE
   }
 
   /// <inheritdoc />
-  protected override IUiNode CreateNode()
-    => UiChoiceListNode.FromEnum<TEnum>(Key, _nameMapper, DisplayName);
+  protected override IUiNode CreateChoiceListNode()
+    => UiChoiceListNode.FromEnum<TEnum>(Key, _nameMapper, DisplayName, ControlConfiguration);
 }

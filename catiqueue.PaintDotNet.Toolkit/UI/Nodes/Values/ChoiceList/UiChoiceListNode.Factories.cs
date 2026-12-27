@@ -18,12 +18,20 @@ public static class UiChoiceListNode {
       UiKey key,
       Func<TEnum, string>? nameMapper = null,
       string? displayName = null)
+    where TEnum : struct, Enum
+    => FromEnum(key, nameMapper, displayName, null);
+
+  internal static UiChoiceListNode<TEnum> FromEnum<TEnum>(
+      UiKey key,
+      Func<TEnum, string>? nameMapper,
+      string? displayName,
+      UiControlConfiguration? controlConfiguration)
     where TEnum : struct, Enum {
     var values = EnumValidation.GetContiguousValues<TEnum>($"choice list '{key}'");
     var map = nameMapper ?? (value => value.ToString());
     // The node constructor validates mapped labels (non-null/whitespace and distinct) and
     // rejects duplicate enum values through the generated choices.
-    return new(key, values.Select(value => new UiChoiceListNodeChoice<TEnum>(value, map(value))), displayName);
+    return new(key, values.Select(value => new UiChoiceListNodeChoice<TEnum>(value, map(value))), displayName, controlConfiguration);
   }
 
   /// <summary>Creates a choice list from all values of an enum using a full key string.</summary>
@@ -42,6 +50,14 @@ public static class UiChoiceListNode {
       UiKey key,
       IEnumerable<TValue> values,
       string? displayName = null)
+    where TValue : notnull
+    => FromValues(key, values, displayName, null);
+
+  internal static UiChoiceListNode<TValue> FromValues<TValue>(
+      UiKey key,
+      IEnumerable<TValue> values,
+      string? displayName,
+      UiControlConfiguration? controlConfiguration)
     where TValue : notnull {
     ArgumentNullException.ThrowIfNull(values);
     var materialized = values.ToArray();
@@ -53,7 +69,7 @@ public static class UiChoiceListNode {
       Guard.Argument(materialized[index] is not null, $"Choice list '{key}' contains a null value at index {index}.", nameof(values));
     }
     return new(key, materialized.Select((value, index) =>
-      new UiChoiceListNodeChoice<TValue>(value, value.ToString() ?? index.ToString(CultureInfo.InvariantCulture))), displayName);
+      new UiChoiceListNodeChoice<TValue>(value, value.ToString() ?? index.ToString(CultureInfo.InvariantCulture))), displayName, controlConfiguration);
   }
 
   /// <summary>Creates a choice list from arbitrary values using a full key string.</summary>

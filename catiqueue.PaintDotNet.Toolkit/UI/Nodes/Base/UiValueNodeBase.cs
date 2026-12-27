@@ -58,9 +58,19 @@ public abstract class UiValueNodeBase<T> : UiNodeBase, IUiValueNode<T> {
   public INamedBindSource<T> BindSource { get; }
 
   /// <summary>Creates a leaf value node with its key, initial default value, and optional display name.</summary>
-  protected UiValueNodeBase(UiKey key, T defaultValue, string? displayName = null) : base(key) {
+  protected UiValueNodeBase(UiKey key, T defaultValue, string? displayName = null)
+    : this(key, defaultValue, displayName, null) { }
+
+  /// <summary>Creates a leaf value node with optional internal control configuration.</summary>
+  private protected UiValueNodeBase(
+      UiKey key, T defaultValue, string? displayName, UiControlConfiguration? controlConfiguration)
+    : base(key) {
     Default = defaultValue;
     DisplayName = displayName;
+    // Apply control-type changes before display-name and other control-specific settings because
+    // Paint.NET replaces the control-properties bag when the control type changes.
+    if (controlConfiguration is not null && !controlConfiguration.IsEmpty)
+      controlCustomizer.AddConfig("ControlConfiguration", control => controlConfiguration.Apply(control));
     if (displayName is not null)
       controlCustomizer.AddConfig(nameof(DisplayName), control => DisplayNameAction(control, displayName));
     // The property name is the node key, so the bind source reads that property lazily

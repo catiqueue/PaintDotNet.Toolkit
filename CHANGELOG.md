@@ -10,6 +10,7 @@
 - Changed builder configuration to reject duplicate calls to `.Display(...)`, `.Default(...)`, `.Range(...)`, `.Choices(...)`, and `.Values(...)`, including conflicting choice/value configuration; previously repeated `.Display(...)` calls overwrote the existing value.
 - Added initial-value constructors to `UiSeedNode` for explicit seed defaults.
 - Breaking migration: recompile plugins against the updated toolkit, remove repeated builder configuration calls, and configure each setting at most once before building the UI.
+- Added safe concept-specific control configuration methods to typed builders: slider settings (changes, up/down increments, tick marks, range wrapping, reset/header lines, decimal places, exponential scaling, slider styles), button text on seed buttons, color-wheel reset/header settings, and descriptions/footnotes/multiline dropdown settings; invalid value ranges and duplicate configuration are rejected.
 
 ## 1.0.0
 

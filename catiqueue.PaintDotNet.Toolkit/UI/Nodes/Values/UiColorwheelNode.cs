@@ -13,7 +13,12 @@ namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Values;
 public sealed class UiColorwheelNode : UiValueNodeBase<ManagedColor> {
   /// <summary>Creates a color-wheel node with its key, default color, and optional display name.</summary>
   public UiColorwheelNode(UiKey key, ManagedColor defaultValue, string? displayName = null)
-    : base(key, defaultValue, displayName) {
+    : this(key, defaultValue, displayName, null) { }
+
+  internal UiColorwheelNode(
+      UiKey key, ManagedColor defaultValue, string? displayName,
+      UiControlConfiguration? controlConfiguration)
+    : base(key, defaultValue, displayName, controlConfiguration) {
     Property = new ManagedColorProperty(key.Value, defaultValue);
   }
 
