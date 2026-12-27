@@ -61,25 +61,143 @@ public abstract class UiContainerBuilder : UiBuilderBase {
   protected IUiNode[] BuildChildren() => _children.Select(child => child.BuildNode()).ToArray();
 
   /// <summary>
-  /// Shared helper for value nodes with an explicit local key: rejects null and allocates
-  /// the child key before creating the value builder.
+  /// Shared helper for custom value nodes with an explicit local key: rejects null and
+  /// allocates the child key before creating the custom value builder.
   /// </summary>
-  private UiValueBuilder<TNode, TValue> AddExplicitValue<TNode, TValue>(UiLocalKey localKey, Func<UiKey, string?, TNode> factory)
+  private UiValueBuilder<TNode, TValue> AddExplicitCustomValue<TNode, TValue>(
+      UiLocalKey localKey, Func<UiKey, string?, TNode> factory)
     where TNode : IUiValueNode<TValue> {
     Guard.ArgumentNull(localKey);
-    return AddValue<TNode, TValue>(localKey, factory);
+    return AddCustomValue<TNode, TValue>(localKey, factory);
   }
 
   /// <summary>
-  /// Shared helper for value nodes: allocates the child key, creates the value builder,
-  /// and stores it as a child. The factory receives the final key and display name when
-  /// the builder materializes.
+  /// Shared helper for custom value nodes: allocates the child key, creates the custom value
+  /// builder, and stores it as a child.
   /// </summary>
-  private UiValueBuilder<TNode, TValue> AddValue<TNode, TValue>(UiLocalKey? localKey, Func<UiKey, string?, TNode> factory)
+  private UiValueBuilder<TNode, TValue> AddCustomValue<TNode, TValue>(
+      UiLocalKey? localKey, Func<UiKey, string?, TNode> factory)
     where TNode : IUiValueNode<TValue> {
     ArgumentNullException.ThrowIfNull(factory);
     var key = AllocateChildKey(localKey);
-    var builder = new UiValueBuilder<TNode, TValue>(Context, key, factory);
+    var builder = new UiCustomValueBuilder<TNode, TValue>(Context, key, factory);
+    AddChild(builder);
+    return builder;
+  }
+
+  private UiSliderValueBuilder<UiIntNode, int> AddIntValue(
+      UiLocalKey? localKey, int? defaultValue, InclusiveRange<int>? valueRange) {
+    var builder = new UiIntSliderValueBuilder(Context, AllocateChildKey(localKey));
+    AddChild(builder);
+    if (valueRange is { } range)
+      builder.Range(range);
+    if (defaultValue is { } value)
+      builder.Default(value);
+    return builder;
+  }
+
+  private UiSliderValueBuilder<UiIntNode, int> AddExplicitIntValue(
+      UiLocalKey localKey, int? defaultValue, InclusiveRange<int>? valueRange) {
+    Guard.ArgumentNull(localKey);
+    return AddIntValue(localKey, defaultValue, valueRange);
+  }
+
+  private UiSliderValueBuilder<UiDoubleNode, double> AddDoubleValue(
+      UiLocalKey? localKey, double? defaultValue, InclusiveRange<double>? valueRange) {
+    var builder = new UiDoubleSliderValueBuilder(Context, AllocateChildKey(localKey));
+    AddChild(builder);
+    if (valueRange is { } range)
+      builder.Range(range);
+    if (defaultValue is { } value)
+      builder.Default(value);
+    return builder;
+  }
+
+  private UiSliderValueBuilder<UiDoubleNode, double> AddExplicitDoubleValue(
+      UiLocalKey localKey, double? defaultValue, InclusiveRange<double>? valueRange) {
+    Guard.ArgumentNull(localKey);
+    return AddDoubleValue(localKey, defaultValue, valueRange);
+  }
+
+  private UiDefaultValueBuilder<UiCheckboxNode, bool> AddCheckboxValue(
+      UiLocalKey? localKey, bool? defaultValue) {
+    var builder = new UiCheckboxValueBuilder(Context, AllocateChildKey(localKey));
+    AddChild(builder);
+    if (defaultValue is { } value)
+      builder.Default(value);
+    return builder;
+  }
+
+  private UiDefaultValueBuilder<UiCheckboxNode, bool> AddExplicitCheckboxValue(
+      UiLocalKey localKey, bool? defaultValue) {
+    Guard.ArgumentNull(localKey);
+    return AddCheckboxValue(localKey, defaultValue);
+  }
+
+  private UiDefaultValueBuilder<UiColorwheelNode, ManagedColor> AddColorwheelValue(
+      UiLocalKey? localKey, ManagedColor? defaultValue) {
+    var builder = new UiColorwheelValueBuilder(Context, AllocateChildKey(localKey));
+    AddChild(builder);
+    if (defaultValue is not null)
+      builder.Default(defaultValue);
+    return builder;
+  }
+
+  private UiDefaultValueBuilder<UiColorwheelNode, ManagedColor> AddExplicitColorwheelValue(
+      UiLocalKey localKey, ManagedColor? defaultValue) {
+    Guard.ArgumentNull(localKey);
+    return AddColorwheelValue(localKey, defaultValue);
+  }
+
+  private UiDefaultValueBuilder<UiSeedNode, int> AddSeedValue(UiLocalKey? localKey) {
+    var builder = new UiSeedValueBuilder(Context, AllocateChildKey(localKey));
+    AddChild(builder);
+    return builder;
+  }
+
+  private UiDefaultValueBuilder<UiSeedNode, int> AddExplicitSeedValue(UiLocalKey localKey) {
+    Guard.ArgumentNull(localKey);
+    return AddSeedValue(localKey);
+  }
+
+  private UiChoiceListValueBuilder<TValue> AddChoiceListBuilder<TValue>(
+      UiLocalKey? localKey) where TValue : notnull {
+    var builder = new UiChoiceListValueBuilder<TValue>(Context, AllocateChildKey(localKey));
+    AddChild(builder);
+    return builder;
+  }
+
+  private UiChoiceListValueBuilder<TValue> AddChoiceListValue<TValue>(
+      UiLocalKey? localKey, UiChoiceListNodeChoice<TValue>[] choices) where TValue : notnull {
+    var builder = AddChoiceListBuilder<TValue>(localKey);
+    builder.Choices(choices);
+    return builder;
+  }
+
+  private UiChoiceListValueBuilder<TValue> AddExplicitChoiceListValue<TValue>(
+      UiLocalKey localKey, UiChoiceListNodeChoice<TValue>[] choices) where TValue : notnull {
+    Guard.ArgumentNull(localKey);
+    return AddChoiceListValue(localKey, choices);
+  }
+
+  private UiChoiceListValueBuilder<TValue> AddChoiceListFromValuesValue<TValue>(
+      UiLocalKey? localKey, TValue[] values) where TValue : notnull {
+    var builder = AddChoiceListBuilder<TValue>(localKey);
+    builder.Values(values);
+    return builder;
+  }
+
+  private UiChoiceListValueBuilder<TValue> AddExplicitChoiceListFromValuesValue<TValue>(
+      UiLocalKey localKey, TValue[] values) where TValue : notnull {
+    Guard.ArgumentNull(localKey);
+    return AddChoiceListFromValuesValue(localKey, values);
+  }
+
+  private UiValueBuilder<UiChoiceListNode<TEnum>, TEnum> AddEnumChoiceList<TEnum>(
+      UiLocalKey? localKey, Func<TEnum, string>? nameMapper)
+    where TEnum : struct, Enum {
+    var builder = new UiEnumChoiceListValueBuilder<TEnum>(
+      Context, AllocateChildKey(localKey), nameMapper);
     AddChild(builder);
     return builder;
   }
@@ -92,7 +210,7 @@ public abstract class UiContainerBuilder : UiBuilderBase {
   public UiValueBuilder<TNode, TValue> AddNode<TNode, TValue>(UiLocalKey localKey, Func<UiKey, string?, TNode> factory)
     where TNode : IUiValueNode<TValue> {
     Guard.ArgumentNull(localKey);
-    return AddExplicitValue<TNode, TValue>(localKey, factory);
+    return AddExplicitCustomValue<TNode, TValue>(localKey, factory);
   }
 
   /// <summary>Adds a custom value node with a local key string.</summary>
@@ -106,7 +224,7 @@ public abstract class UiContainerBuilder : UiBuilderBase {
   /// </summary>
   public UiValueBuilder<TNode, TValue> AddNode<TNode, TValue>(Func<UiKey, string?, TNode> factory)
     where TNode : IUiValueNode<TValue>
-    => AddValue<TNode, TValue>(null, factory);
+    => AddCustomValue<TNode, TValue>(null, factory);
 
   /// <summary>
   /// Adds a custom non-value node with an explicit local key. The factory receives the
@@ -229,132 +347,182 @@ public abstract class UiContainerBuilder : UiBuilderBase {
   // so the node is only created when the UI builder is materialized.
 
   /// <summary>Adds an integer slider with an explicit local key, default, and min/max bounds.</summary>
-  public UiValueBuilder<UiIntNode, int> Int(UiLocalKey localKey, int defaultValue, int min, int max)
-    => AddExplicitValue<UiIntNode, int>(localKey, (key, display) => new UiIntNode(key, defaultValue, new InclusiveRange<int>(min, max), display));
+  public UiSliderValueBuilder<UiIntNode, int> Int(UiLocalKey localKey, int defaultValue, int min, int max)
+    => AddExplicitIntValue(localKey, defaultValue, new InclusiveRange<int>(min, max));
 
   /// <summary>Adds an integer slider with a local key string, default, and min/max bounds.</summary>
-  public UiValueBuilder<UiIntNode, int> Int(string localKey, int defaultValue, int min, int max)
+  public UiSliderValueBuilder<UiIntNode, int> Int(string localKey, int defaultValue, int min, int max)
     => Int(UiLocalKey.Create(localKey, nameof(localKey)), defaultValue, min, max);
 
   /// <summary>Adds an integer slider with default and min/max bounds using the next sequential child key.</summary>
-  public UiValueBuilder<UiIntNode, int> Int(int defaultValue, int min, int max)
-    => AddValue<UiIntNode, int>(null, (key, display) => new UiIntNode(key, defaultValue, new InclusiveRange<int>(min, max), display));
+  public UiSliderValueBuilder<UiIntNode, int> Int(int defaultValue, int min, int max)
+    => AddIntValue(null, defaultValue, new InclusiveRange<int>(min, max));
 
   /// <summary>Adds an integer slider with an explicit local key, default, and range object.</summary>
-  public UiValueBuilder<UiIntNode, int> Int(UiLocalKey localKey, int defaultValue, InclusiveRange<int> valueRange)
-    => AddExplicitValue<UiIntNode, int>(localKey, (key, display) => new UiIntNode(key, defaultValue, valueRange, display));
+  public UiSliderValueBuilder<UiIntNode, int> Int(UiLocalKey localKey, int defaultValue, InclusiveRange<int> valueRange)
+    => AddExplicitIntValue(localKey, defaultValue, valueRange);
 
   /// <summary>Adds an integer slider with a local key string, default, and range object.</summary>
-  public UiValueBuilder<UiIntNode, int> Int(string localKey, int defaultValue, InclusiveRange<int> valueRange)
+  public UiSliderValueBuilder<UiIntNode, int> Int(string localKey, int defaultValue, InclusiveRange<int> valueRange)
     => Int(UiLocalKey.Create(localKey, nameof(localKey)), defaultValue, valueRange);
 
   /// <summary>Adds an integer slider with default and range object using the next sequential child key.</summary>
-  public UiValueBuilder<UiIntNode, int> Int(int defaultValue, InclusiveRange<int> valueRange)
-    => AddValue<UiIntNode, int>(null, (key, display) => new UiIntNode(key, defaultValue, valueRange, display));
+  public UiSliderValueBuilder<UiIntNode, int> Int(int defaultValue, InclusiveRange<int> valueRange)
+    => AddIntValue(null, defaultValue, valueRange);
 
   /// <summary>Adds an integer slider defaulting to the range minimum, with an explicit local key.</summary>
-  public UiValueBuilder<UiIntNode, int> Int(UiLocalKey localKey, InclusiveRange<int> valueRange)
-    => AddExplicitValue<UiIntNode, int>(localKey, (key, display) => new UiIntNode(key, valueRange, display));
+  public UiSliderValueBuilder<UiIntNode, int> Int(UiLocalKey localKey, InclusiveRange<int> valueRange)
+    => AddExplicitIntValue(localKey, null, valueRange);
 
   /// <summary>Adds an integer slider defaulting to the range minimum, with a local key string.</summary>
-  public UiValueBuilder<UiIntNode, int> Int(string localKey, InclusiveRange<int> valueRange)
+  public UiSliderValueBuilder<UiIntNode, int> Int(string localKey, InclusiveRange<int> valueRange)
     => Int(UiLocalKey.Create(localKey, nameof(localKey)), valueRange);
 
   /// <summary>Adds an integer slider defaulting to the range minimum, using the next sequential child key.</summary>
-  public UiValueBuilder<UiIntNode, int> Int(InclusiveRange<int> valueRange)
-    => AddValue<UiIntNode, int>(null, (key, display) => new UiIntNode(key, valueRange, display));
+  public UiSliderValueBuilder<UiIntNode, int> Int(InclusiveRange<int> valueRange)
+    => AddIntValue(null, null, valueRange);
+
+  /// <summary>Adds an integer slider with an explicit local key; configure range/default before building.</summary>
+  public UiSliderValueBuilder<UiIntNode, int> Int(UiLocalKey localKey)
+    => AddExplicitIntValue(localKey, null, null);
+
+  /// <summary>Adds an integer slider with a local key string; configure range/default before building.</summary>
+  public UiSliderValueBuilder<UiIntNode, int> Int(string localKey)
+    => Int(UiLocalKey.Create(localKey, nameof(localKey)));
+
+  /// <summary>Adds an integer slider using the next sequential child key; configure range/default before building.</summary>
+  public UiSliderValueBuilder<UiIntNode, int> Int()
+    => AddIntValue(null, null, null);
 
   /// <summary>Adds a double slider with an explicit local key, default, and min/max bounds.</summary>
-  public UiValueBuilder<UiDoubleNode, double> Double(UiLocalKey localKey, double defaultValue, double min, double max)
-    => AddExplicitValue<UiDoubleNode, double>(localKey, (key, display) => new UiDoubleNode(key, defaultValue, new InclusiveRange<double>(min, max), display));
+  public UiSliderValueBuilder<UiDoubleNode, double> Double(UiLocalKey localKey, double defaultValue, double min, double max)
+    => AddExplicitDoubleValue(localKey, defaultValue, new InclusiveRange<double>(min, max));
 
   /// <summary>Adds a double slider with a local key string, default, and min/max bounds.</summary>
-  public UiValueBuilder<UiDoubleNode, double> Double(string localKey, double defaultValue, double min, double max)
+  public UiSliderValueBuilder<UiDoubleNode, double> Double(string localKey, double defaultValue, double min, double max)
     => Double(UiLocalKey.Create(localKey, nameof(localKey)), defaultValue, min, max);
 
   /// <summary>Adds a double slider with default and min/max bounds using the next sequential child key.</summary>
-  public UiValueBuilder<UiDoubleNode, double> Double(double defaultValue, double min, double max)
-    => AddValue<UiDoubleNode, double>(null, (key, display) => new UiDoubleNode(key, defaultValue, new InclusiveRange<double>(min, max), display));
+  public UiSliderValueBuilder<UiDoubleNode, double> Double(double defaultValue, double min, double max)
+    => AddDoubleValue(null, defaultValue, new InclusiveRange<double>(min, max));
 
   /// <summary>Adds a double slider with an explicit local key, default, and range object.</summary>
-  public UiValueBuilder<UiDoubleNode, double> Double(UiLocalKey localKey, double defaultValue, InclusiveRange<double> valueRange)
-    => AddExplicitValue<UiDoubleNode, double>(localKey, (key, display) => new UiDoubleNode(key, defaultValue, valueRange, display));
+  public UiSliderValueBuilder<UiDoubleNode, double> Double(UiLocalKey localKey, double defaultValue, InclusiveRange<double> valueRange)
+    => AddExplicitDoubleValue(localKey, defaultValue, valueRange);
 
   /// <summary>Adds a double slider with a local key string, default, and range object.</summary>
-  public UiValueBuilder<UiDoubleNode, double> Double(string localKey, double defaultValue, InclusiveRange<double> valueRange)
+  public UiSliderValueBuilder<UiDoubleNode, double> Double(string localKey, double defaultValue, InclusiveRange<double> valueRange)
     => Double(UiLocalKey.Create(localKey, nameof(localKey)), defaultValue, valueRange);
 
   /// <summary>Adds a double slider with default and range object using the next sequential child key.</summary>
-  public UiValueBuilder<UiDoubleNode, double> Double(double defaultValue, InclusiveRange<double> valueRange)
-    => AddValue<UiDoubleNode, double>(null, (key, display) => new UiDoubleNode(key, defaultValue, valueRange, display));
+  public UiSliderValueBuilder<UiDoubleNode, double> Double(double defaultValue, InclusiveRange<double> valueRange)
+    => AddDoubleValue(null, defaultValue, valueRange);
 
   /// <summary>Adds a double slider defaulting to the range minimum, with an explicit local key.</summary>
-  public UiValueBuilder<UiDoubleNode, double> Double(UiLocalKey localKey, InclusiveRange<double> valueRange)
-    => AddExplicitValue<UiDoubleNode, double>(localKey, (key, display) => new UiDoubleNode(key, valueRange, display));
+  public UiSliderValueBuilder<UiDoubleNode, double> Double(UiLocalKey localKey, InclusiveRange<double> valueRange)
+    => AddExplicitDoubleValue(localKey, null, valueRange);
 
   /// <summary>Adds a double slider defaulting to the range minimum, with a local key string.</summary>
-  public UiValueBuilder<UiDoubleNode, double> Double(string localKey, InclusiveRange<double> valueRange)
+  public UiSliderValueBuilder<UiDoubleNode, double> Double(string localKey, InclusiveRange<double> valueRange)
     => Double(UiLocalKey.Create(localKey, nameof(localKey)), valueRange);
 
   /// <summary>Adds a double slider defaulting to the range minimum, using the next sequential child key.</summary>
-  public UiValueBuilder<UiDoubleNode, double> Double(InclusiveRange<double> valueRange)
-    => AddValue<UiDoubleNode, double>(null, (key, display) => new UiDoubleNode(key, valueRange, display));
+  public UiSliderValueBuilder<UiDoubleNode, double> Double(InclusiveRange<double> valueRange)
+    => AddDoubleValue(null, null, valueRange);
+
+  /// <summary>Adds a double slider with an explicit local key; configure range/default before building.</summary>
+  public UiSliderValueBuilder<UiDoubleNode, double> Double(UiLocalKey localKey)
+    => AddExplicitDoubleValue(localKey, null, null);
+
+  /// <summary>Adds a double slider with a local key string; configure range/default before building.</summary>
+  public UiSliderValueBuilder<UiDoubleNode, double> Double(string localKey)
+    => Double(UiLocalKey.Create(localKey, nameof(localKey)));
+
+  /// <summary>Adds a double slider using the next sequential child key; configure range/default before building.</summary>
+  public UiSliderValueBuilder<UiDoubleNode, double> Double()
+    => AddDoubleValue(null, null, null);
 
   /// <summary>Adds a checkbox with an explicit local key and default value.</summary>
-  public UiValueBuilder<UiCheckboxNode, bool> Checkbox(UiLocalKey localKey, bool defaultValue)
-    => AddExplicitValue<UiCheckboxNode, bool>(localKey, (key, display) => new UiCheckboxNode(key, defaultValue, display));
+  public UiDefaultValueBuilder<UiCheckboxNode, bool> Checkbox(UiLocalKey localKey, bool defaultValue)
+    => AddExplicitCheckboxValue(localKey, defaultValue);
 
   /// <summary>Adds a checkbox with a local key string and default value.</summary>
-  public UiValueBuilder<UiCheckboxNode, bool> Checkbox(string localKey, bool defaultValue)
+  public UiDefaultValueBuilder<UiCheckboxNode, bool> Checkbox(string localKey, bool defaultValue)
     => Checkbox(UiLocalKey.Create(localKey, nameof(localKey)), defaultValue);
 
   /// <summary>Adds a checkbox with a default value using the next sequential child key.</summary>
-  public UiValueBuilder<UiCheckboxNode, bool> Checkbox(bool defaultValue)
-    => AddValue<UiCheckboxNode, bool>(null, (key, display) => new UiCheckboxNode(key, defaultValue, display));
+  public UiDefaultValueBuilder<UiCheckboxNode, bool> Checkbox(bool defaultValue)
+    => AddCheckboxValue(null, defaultValue);
+
+  /// <summary>Adds a checkbox with an explicit local key; default is false unless configured.</summary>
+  public UiDefaultValueBuilder<UiCheckboxNode, bool> Checkbox(UiLocalKey localKey)
+    => AddExplicitCheckboxValue(localKey, null);
+
+  /// <summary>Adds a checkbox with a local key string; default is false unless configured.</summary>
+  public UiDefaultValueBuilder<UiCheckboxNode, bool> Checkbox(string localKey)
+    => Checkbox(UiLocalKey.Create(localKey, nameof(localKey)));
+
+  /// <summary>Adds a checkbox using the next sequential child key; default is false unless configured.</summary>
+  public UiDefaultValueBuilder<UiCheckboxNode, bool> Checkbox()
+    => AddCheckboxValue(null, null);
 
   /// <summary>Adds a color wheel with an explicit local key and default managed color.</summary>
-  public UiValueBuilder<UiColorwheelNode, ManagedColor> Colorwheel(UiLocalKey localKey, ManagedColor defaultValue)
-    => AddExplicitValue<UiColorwheelNode, ManagedColor>(localKey, (key, display) => new UiColorwheelNode(key, defaultValue, display));
+  public UiDefaultValueBuilder<UiColorwheelNode, ManagedColor> Colorwheel(UiLocalKey localKey, ManagedColor defaultValue)
+    => AddExplicitColorwheelValue(localKey, defaultValue);
 
   /// <summary>Adds a color wheel with a local key string and default managed color.</summary>
-  public UiValueBuilder<UiColorwheelNode, ManagedColor> Colorwheel(string localKey, ManagedColor defaultValue)
+  public UiDefaultValueBuilder<UiColorwheelNode, ManagedColor> Colorwheel(string localKey, ManagedColor defaultValue)
     => Colorwheel(UiLocalKey.Create(localKey, nameof(localKey)), defaultValue);
 
   /// <summary>Adds a color wheel with a default managed color using the next sequential child key.</summary>
-  public UiValueBuilder<UiColorwheelNode, ManagedColor> Colorwheel(ManagedColor defaultValue)
-    => AddValue<UiColorwheelNode, ManagedColor>(null, (key, display) => new UiColorwheelNode(key, defaultValue, display));
+  public UiDefaultValueBuilder<UiColorwheelNode, ManagedColor> Colorwheel(ManagedColor defaultValue)
+    => AddColorwheelValue(null, defaultValue);
+
+  /// <summary>Adds a color wheel with an explicit local key; default is black unless configured.</summary>
+  public UiDefaultValueBuilder<UiColorwheelNode, ManagedColor> Colorwheel(UiLocalKey localKey)
+    => AddExplicitColorwheelValue(localKey, null);
+
+  /// <summary>Adds a color wheel with a local key string; default is black unless configured.</summary>
+  public UiDefaultValueBuilder<UiColorwheelNode, ManagedColor> Colorwheel(string localKey)
+    => Colorwheel(UiLocalKey.Create(localKey, nameof(localKey)));
+
+  /// <summary>Adds a color wheel using the next sequential child key; default is black unless configured.</summary>
+  public UiDefaultValueBuilder<UiColorwheelNode, ManagedColor> Colorwheel()
+    => AddColorwheelValue(null, null);
 
   /// <summary>Adds a reseed button node with an explicit local key.</summary>
-  public UiValueBuilder<UiSeedNode, int> Seed(UiLocalKey localKey)
-    => AddExplicitValue<UiSeedNode, int>(localKey, (key, display) => new UiSeedNode(key, display));
+  public UiDefaultValueBuilder<UiSeedNode, int> Seed(UiLocalKey localKey)
+    => AddExplicitSeedValue(localKey);
 
   /// <summary>Adds a reseed button node with a local key string.</summary>
-  public UiValueBuilder<UiSeedNode, int> Seed(string localKey)
+  public UiDefaultValueBuilder<UiSeedNode, int> Seed(string localKey)
     => Seed(UiLocalKey.Create(localKey, nameof(localKey)));
 
   /// <summary>Adds a reseed button node using the next sequential child key.</summary>
-  public UiValueBuilder<UiSeedNode, int> Seed()
-    => AddValue<UiSeedNode, int>(null, (key, display) => new UiSeedNode(key, display));
+  public UiDefaultValueBuilder<UiSeedNode, int> Seed()
+    => AddSeedValue(null);
 
   /// <summary>Adds a choice list built from explicit display/value choices and an explicit local key.</summary>
-  public UiValueBuilder<UiChoiceListNode<TValue>, TValue> ChoiceList<TValue>(UiLocalKey localKey, params UiChoiceListNodeChoice<TValue>[] choices)
+  public UiChoiceListValueBuilder<TValue> ChoiceList<TValue>(UiLocalKey localKey, params UiChoiceListNodeChoice<TValue>[] choices)
     where TValue : notnull
-    => AddExplicitValue<UiChoiceListNode<TValue>, TValue>(localKey, (key, display) => new UiChoiceListNode<TValue>(key, choices, display));
+    => AddExplicitChoiceListValue(localKey, choices);
 
   /// <summary>Adds a choice list built from explicit display/value choices and a local key string.</summary>
-  public UiValueBuilder<UiChoiceListNode<TValue>, TValue> ChoiceList<TValue>(string localKey, params UiChoiceListNodeChoice<TValue>[] choices)
+  public UiChoiceListValueBuilder<TValue> ChoiceList<TValue>(string localKey, params UiChoiceListNodeChoice<TValue>[] choices)
     where TValue : notnull
     => ChoiceList(UiLocalKey.Create(localKey, nameof(localKey)), choices);
 
   /// <summary>Adds a choice list from explicit choices using the next sequential child key.</summary>
-  public UiValueBuilder<UiChoiceListNode<TValue>, TValue> ChoiceList<TValue>(params UiChoiceListNodeChoice<TValue>[] choices)
+  public UiChoiceListValueBuilder<TValue> ChoiceList<TValue>(params UiChoiceListNodeChoice<TValue>[] choices)
     where TValue : notnull
-    => AddValue<UiChoiceListNode<TValue>, TValue>(null, (key, display) => new UiChoiceListNode<TValue>(key, choices, display));
+    => AddChoiceListValue(null, choices);
 
   /// <summary>Adds a choice list populated from an enum, with an explicit local key.</summary>
   public UiValueBuilder<UiChoiceListNode<TEnum>, TEnum> ChoiceListFromEnum<TEnum>(UiLocalKey localKey, Func<TEnum, string>? nameMapper = null)
-    where TEnum : struct, Enum
-    => AddExplicitValue<UiChoiceListNode<TEnum>, TEnum>(localKey, (key, display) => UiChoiceListNode.FromEnum<TEnum>(key, nameMapper, display));
+    where TEnum : struct, Enum {
+    Guard.ArgumentNull(localKey);
+    return AddEnumChoiceList(localKey, nameMapper);
+  }
 
   /// <summary>Adds a choice list populated from an enum, with a local key string.</summary>
   public UiValueBuilder<UiChoiceListNode<TEnum>, TEnum> ChoiceListFromEnum<TEnum>(string localKey, Func<TEnum, string>? nameMapper = null)
@@ -364,24 +532,24 @@ public abstract class UiContainerBuilder : UiBuilderBase {
   /// <summary>Adds a choice list populated from an enum using the next sequential child key.</summary>
   public UiValueBuilder<UiChoiceListNode<TEnum>, TEnum> ChoiceListFromEnum<TEnum>(Func<TEnum, string>? nameMapper = null)
     where TEnum : struct, Enum
-    => AddValue<UiChoiceListNode<TEnum>, TEnum>(null, (key, display) => UiChoiceListNode.FromEnum<TEnum>(key, nameMapper, display));
+    => AddEnumChoiceList(null, nameMapper);
 
   /// <summary>Adds a choice list populated from values, with an explicit local key.</summary>
-  public UiValueBuilder<UiChoiceListNode<TValue>, TValue> ChoiceListFromValues<TValue>(UiLocalKey localKey, params TValue[] values)
+  public UiChoiceListValueBuilder<TValue> ChoiceListFromValues<TValue>(UiLocalKey localKey, params TValue[] values)
     where TValue : notnull
-    => AddExplicitValue<UiChoiceListNode<TValue>, TValue>(localKey, (key, display) => UiChoiceListNode.FromValues<TValue>(key, values, display));
+    => AddExplicitChoiceListFromValuesValue(localKey, values);
 
   /// <summary>
   /// Adds a choice list populated from values, with a local key string. For string-valued lists,
   /// pass an explicit <see cref="UiLocalKey"/> to avoid overload ambiguity with the values-only
   /// overload.
   /// </summary>
-  public UiValueBuilder<UiChoiceListNode<TValue>, TValue> ChoiceListFromValues<TValue>(string localKey, params TValue[] values)
+  public UiChoiceListValueBuilder<TValue> ChoiceListFromValues<TValue>(string localKey, params TValue[] values)
     where TValue : notnull
     => ChoiceListFromValues<TValue>(UiLocalKey.Create(localKey, nameof(localKey)), values);
 
   /// <summary>Adds a choice list populated from values using the next sequential child key.</summary>
-  public UiValueBuilder<UiChoiceListNode<TValue>, TValue> ChoiceListFromValues<TValue>(params TValue[] values)
+  public UiChoiceListValueBuilder<TValue> ChoiceListFromValues<TValue>(params TValue[] values)
     where TValue : notnull
-    => AddValue<UiChoiceListNode<TValue>, TValue>(null, (key, display) => UiChoiceListNode.FromValues<TValue>(key, values, display));
+    => AddChoiceListFromValuesValue(null, values);
 }
