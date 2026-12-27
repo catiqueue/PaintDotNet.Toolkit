@@ -6,19 +6,18 @@ using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Base;
 namespace catiqueue.PaintDotNet.Toolkit.UI.Builders;
 
 /// <summary>
-/// Builder for a leaf value node. It postpones node creation until materialization so
-/// callers can configure the display name after adding the node, while keeping all
-/// construction state in the builder layer rather than mutating nodes.
+/// Common base for value-node builders. It owns mutable construction state (display name and
+/// default value) and materializes the immutable node once during
+/// <see cref="UiBuilderBase.BuildNode"/>. Typed builder subclasses add control-specific
+/// configuration such as ranges or choice lists and construct their nodes directly.
 /// </summary>
-public sealed class UiValueBuilder<TNode, TValue> : UiBuilderBase, IBindSourceProvider<TValue>
+public abstract class UiValueBuilder<TNode, TValue> : UiBuilderBase, IBindSourceProvider<TValue>
   where TNode : IUiValueNode<TValue> {
-  private readonly Func<UiKey, string?, TNode> _factory;
   private string? _displayName;
+  private TValue _configuredDefault = default!;
+  private bool _hasConfiguredDefault;
 
-  internal UiValueBuilder(UiBuildContext context, UiKey key, Func<UiKey, string?, TNode> factory)
-    : base(context, key) {
-    ArgumentNullException.ThrowIfNull(factory);
-    _factory = factory;
+  internal UiValueBuilder(UiBuildContext context, UiKey key) : base(context, key) {
     // Delegate to the node's bind source so node-specific value extraction stays in one place.
     BindSource = new GraphBindSource<TValue>(new BindName(key.Value), new CompositeNode<TValue>(key.Value, runtime => {
       var node = GraphBindSource<TValue>.ResolveNode(((IUiValueNode<TValue>)BuildNode()).BindSource);
@@ -32,14 +31,24 @@ public sealed class UiValueBuilder<TNode, TValue> : UiBuilderBase, IBindSourcePr
   /// <summary>The value bind source that resolves through the materialized node.</summary>
   public INamedBindSource<TValue> BindSource { get; }
 
+  /// <summary>Whether a default value was configured on this builder.</summary>
+  protected bool HasConfiguredDefault => _hasConfiguredDefault;
+
+  /// <summary>The configured default value; only meaningful when <see cref="HasConfiguredDefault"/> is true.</summary>
+  protected TValue ConfiguredDefault => _configuredDefault;
+
   /// <summary>Sets the label shown by Paint.NET for this value control.</summary>
-  public UiValueBuilder<TNode, TValue> Display(string displayName) {
+  public virtual UiValueBuilder<TNode, TValue> Display(string displayName) {
     ArgumentNullException.ThrowIfNull(displayName);
     ThrowIfBuilt();
     _displayName = displayName;
     return this;
   }
 
-  /// <summary>Creates the value node with its final key and configured display name.</summary>
-  protected override IUiNode CreateNode() => _factory(Key, _displayName);
+  /// <summary>Stores a default value to use when the node is materialized.</summary>
+  protected void SetDefault(TValue value) {
+    ThrowIfBuilt();
+    _configuredDefault = value;
+    _hasConfiguredDefault = true;
+  }
 }

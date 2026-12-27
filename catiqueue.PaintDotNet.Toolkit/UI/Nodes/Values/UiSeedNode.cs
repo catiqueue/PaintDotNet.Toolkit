@@ -13,7 +13,11 @@ namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Values;
 public sealed class UiSeedNode : UiIntNode {
   /// <summary>Creates a seed increment-button node with its key and optional button label.</summary>
   public UiSeedNode(UiKey key, string? displayName = null)
-    : base(key, 0, new(int.MinValue, int.MaxValue), displayName) {
+    : this(key, 0, displayName) { }
+
+  /// <summary>Creates a seed increment-button node with its key, initial value, and optional button label.</summary>
+  public UiSeedNode(UiKey key, int defaultValue, string? displayName = null)
+    : base(key, defaultValue, new(int.MinValue, int.MaxValue), displayName) {
     // Replace the normal numeric control with an increment button. This customization
     // runs after DisplayNameAction; the display-name action handles labeled buttons itself,
     // while this config ensures unlabeled seed buttons still become increment buttons.
@@ -23,6 +27,10 @@ public sealed class UiSeedNode : UiIntNode {
   /// <summary>Creates a seed increment-button node with a full key string and optional button label.</summary>
   public UiSeedNode(string key, string? displayName = null)
     : this(UiKey.Create(key, nameof(key)), displayName) { }
+
+  /// <summary>Creates a seed increment-button node with a full key string, initial value, and optional button label.</summary>
+  public UiSeedNode(string key, int defaultValue, string? displayName = null)
+    : this(UiKey.Create(key, nameof(key)), defaultValue, displayName) { }
 
   /// <summary>
   /// Seed buttons show their label via ButtonText instead of the standard DisplayName.

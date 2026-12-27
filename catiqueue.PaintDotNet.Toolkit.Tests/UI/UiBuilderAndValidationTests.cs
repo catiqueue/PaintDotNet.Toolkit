@@ -11,6 +11,7 @@ using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Base;
 using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Tabs;
 using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Values;
 using catiqueue.PaintDotNet.Toolkit.UI.Nodes.Values.Sliders;
+using PaintDotNet.Imaging;
 using PaintDotNet.IndirectUI;
 using PaintDotNet.PropertySystem;
 using Xunit;
@@ -257,5 +258,108 @@ public sealed class UiBuilderAndValidationTests {
       new Int32Property("Root.Pages", 0)
     ]);
     Assert.Throws<InvalidOperationException>(() => compiledPage.BuildControl(wrongState));
+  }
+
+  /// <summary>Value builders apply deferred default and range configuration before materialization.</summary>
+  [Fact]
+  public void BuilderConfigurationDefersDefaultAndRange() {
+    var ui = new UiBuilder();
+    var root = ui.Panel();
+    root.Int("Int").Range(0, 10).Default(4);
+    root.Int("IntRangeFirst").Default(7).Range(new InclusiveRange<int>(-2, 8));
+    root.Double("Double").Range(0d, 1d).Default(0.25);
+    root.Checkbox("Check").Default(true);
+    root.Colorwheel("Color").Default(ManagedColor.Create(SrgbColors.White));
+    root.Seed("Seed").Default(42);
+
+    var compiled = new CompiledUi(ui.Build());
+    var props = compiled.CreatePropertyCollection();
+    Assert.Equal(4, ((Int32Property) props["Root.Int"]!).Value);
+    Assert.Equal(7, ((Int32Property) props["Root.IntRangeFirst"]!).Value);
+    Assert.Equal(0.25, ((DoubleProperty) props["Root.Double"]!).Value);
+    Assert.True((bool) ((BooleanProperty) props["Root.Check"]!).Value!);
+    Assert.Equal(
+      ManagedColor.Create(SrgbColors.White).GetSrgb(),
+      ((ManagedColor) props["Root.Color"]!.Value!).GetSrgb());
+    Assert.Equal(42, ((Int32Property) props["Root.Seed"]!).Value);
+  }
+
+  /// <summary>Empty value builders use natural defaults and the range minimum when default is omitted.</summary>
+  [Fact]
+  public void EmptyValueBuildersUseNaturalDefaultsAndRangeMinimum() {
+    var ui = new UiBuilder();
+    var root = ui.Panel();
+    root.Int().Range(3, 9);
+    root.Int("Key").Range(new InclusiveRange<int>(-5, 5));
+    root.Double().Range(1d, 2d);
+    root.Checkbox();
+    root.Colorwheel();
+    root.Seed();
+
+    var compiled = new CompiledUi(ui.Build());
+    var props = compiled.CreatePropertyCollection();
+    Assert.Equal(3, ((Int32Property) props["Root.0"]!).Value);
+    Assert.Equal(-5, ((Int32Property) props["Root.Key"]!).Value);
+    Assert.Equal(1d, ((DoubleProperty) props["Root.2"]!).Value);
+    Assert.False((bool) ((BooleanProperty) props["Root.3"]!).Value!);
+    Assert.Equal(
+      ManagedColor.Create(SrgbColors.Black).GetSrgb(),
+      ((ManagedColor) props["Root.4"]!.Value!).GetSrgb());
+    Assert.Equal(0, ((Int32Property) props["Root.5"]!).Value);
+  }
+
+  /// <summary>Ranged builders fail at materialization when no range was configured.</summary>
+  [Fact]
+  public void RangedBuilderRequiresRangeAtBuild() {
+    var intUi = new UiBuilder();
+    intUi.Panel().Int();
+    var intError = Assert.Throws<InvalidOperationException>(() => intUi.Build());
+    Assert.Contains("requires a range", intError.Message, StringComparison.Ordinal);
+
+    var doubleUi = new UiBuilder();
+    doubleUi.Panel().Double();
+    var doubleError = Assert.Throws<InvalidOperationException>(() => doubleUi.Build());
+    Assert.Contains("requires a range", doubleError.Message, StringComparison.Ordinal);
+
+    var invalidUi = new UiBuilder();
+    invalidUi.Panel().Int("Value").Range(0, 10).Default(11);
+    Assert.Throws<ArgumentOutOfRangeException>(() => invalidUi.Build());
+  }
+
+  /// <summary>Deferred builder configuration rejects mutation after materialization.</summary>
+  [Fact]
+  public void BuilderConfigurationRejectsMutationAfterBuild() {
+    var ui = new UiBuilder();
+    var builder = ui.Panel().Int().Range(0, 10);
+    _ = ui.Build();
+    Assert.Throws<InvalidOperationException>(() => builder.Default(5));
+    Assert.Throws<InvalidOperationException>(() => builder.Range(0, 20));
+  }
+
+  /// <summary>Empty choice-list builders accept deferred choices/values and fail when still empty.</summary>
+  [Fact]
+  public void ChoiceListBuildersAcceptDeferredChoicesAndValues() {
+    var ui = new UiBuilder();
+    var root = ui.Panel();
+    root.ChoiceList<int>("Choices").Choices(
+      new UiChoiceListNodeChoice<int>(1, "One"),
+      new UiChoiceListNodeChoice<int>(2, "Two"));
+    root.ChoiceListFromValues<int>("Values").Values(10, 20);
+    root.ChoiceListFromEnum<TestTabs>("Enum");
+    var compiled = new CompiledUi(ui.Build());
+    Assert.Equal(["Root.Choices", "Root.Values", "Root.Enum"], compiled.PropertyNames);
+    var props = compiled.CreatePropertyCollection();
+    Assert.Equal(1, ((StaticListChoiceProperty) props["Root.Choices"]!).Value);
+    Assert.Equal(10, ((StaticListChoiceProperty) props["Root.Values"]!).Value);
+
+    var missingChoicesUi = new UiBuilder();
+    missingChoicesUi.Panel().ChoiceList<int>("Missing");
+    var choicesError = Assert.Throws<InvalidOperationException>(() => missingChoicesUi.Build());
+    Assert.Contains("requires at least one choice", choicesError.Message, StringComparison.Ordinal);
+
+    var missingValuesUi = new UiBuilder();
+    missingValuesUi.Panel().ChoiceListFromValues<int>("Missing");
+    var valuesError = Assert.Throws<InvalidOperationException>(() => missingValuesUi.Build());
+    Assert.Contains("requires at least one value", valuesError.Message, StringComparison.Ordinal);
   }
 }
