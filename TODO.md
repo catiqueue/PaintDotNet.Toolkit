@@ -3,16 +3,6 @@
 This file stores active TODO items between machine-readable markers. Use `scripts/Todo.ps1`
 to list, read, add, insert, delete, or get the first/last item by descriptive text ID.
 
-<!-- todo:item id="builder-configuration-api" -->
-## Add builder-owned configuration API
-
-- **Priority:** High
-- **Breaking:** Mostly non-breaking (additive overloads/config methods), but choice-list empty entry points need care because existing `params` overloads match zero arguments.
-- **Context:** `UiValueBuilder` currently captures defaults and ranges in a factory when the control is added; builder entry points require defaults/ranges/choices up front.
-- **Direction:** Move value configuration into builder-owned state and materialize immutable nodes once at `BuildNode()` with validation. Add `.Default(TValue)`, `.Range(InclusiveRange<T>)`/`.Range(min, max)` for int/double, and empty/low-argument entry points such as `root.Int()`, `root.Double()`, `root.Checkbox()`, `root.Colorwheel()`, `root.Seed()`, and choice-list variants. Keep existing overloads working.
-- **Decisions:** Omitted `.Range()` on a ranged control is invalid state and must fail validation at materialization/build. Omitted `.Default()` on a ranged control uses the range start (`Range.Min`) as the default. Controls without ranges keep their natural defaults; choice lists keep their own default selection rules.
-<!-- /todo:item -->
-
 <!-- todo:item id="safe-control-configuration" -->
 ## Add safe control type and property configuration
 
