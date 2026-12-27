@@ -37,6 +37,31 @@ to list, read, add, insert, delete, or get the first/last item by descriptive te
 - **Breaking:** No (research and documentation).
 - **Context:** The toolkit currently wraps a subset of Paint.NET property and control types.
 - **Direction:** Inventory Paint.NET property types and `PropertyControlType` values, map each to toolkit nodes/builders/configuration, identify unsupported or out-of-scope cases, and produce a coverage roadmap.
+- **Notes (Paint.NET SDK 5.2.1):**
+  - `PropertyControlType` values: `AngleChooser`, `CheckBox`, `PanAndSlider`, `Slider`, `IncrementButton`, `DropDown`, `TextBox`, `RadioButton`, `ColorWheel`, `RollBallAndSliders`, `FileChooser`, `LinkLabel`, `FolderChooser`, `Null`, `Label`.
+  - Supported control types observed per property type:
+    - `Int32Property`: `Slider`, `IncrementButton`, `ColorWheel`, `Null`.
+    - `DoubleProperty`: `Slider`, `AngleChooser`, `Null`.
+    - `BooleanProperty`: `CheckBox`, `Null`.
+    - `ManagedColorProperty`: `ColorWheel`.
+    - `StaticListChoiceProperty`: `DropDown`, `RadioButton`, `Null`.
+    - `StringProperty`: `TextBox`, `FileChooser`, `FolderChooser`, `Label`, `Null`.
+    - `UriProperty`: `LinkLabel`, `Null`.
+    - Other property types present in the SDK: `DoubleVectorProperty`, `DoubleVector3Property`, `Vector2DoubleAsPairProperty`, `Vector3DoubleAsTupleProperty`, `ImageProperty`, `ObjectProperty` (control coverage not yet mapped).
+  - Safe control properties observed per control type:
+    - Slider: `SliderSmallChange`, `SliderLargeChange`, `UpDownIncrement`, `ShowResetButton`, `ShowHeaderLine`, `SliderShowTickMarks`, `RangeWraps`, `ControlStyle` (`SliderControlStyle`: `Default`, `Hue`, `HueCentered`, `SaturationHue`), `ControlColors`, `DisplayName`, `Description`. Double sliders also support `DecimalPlaces`, `UseExponentialScale`, and `ExponentialScale`.
+    - IncrementButton: `ShowHeaderLine`, `ButtonText`, `DisplayName`, `Description`.
+    - ColorWheel: `ShowHeaderLine`, `ShowResetButton`, `DisplayName`, `Description`.
+    - AngleChooser: `ShowResetButton`, `DecimalPlaces`, `UpDownIncrement`, `ShowHeaderLine`, `DisplayName`, `Description`.
+    - CheckBox: `Footnote`, `ShowHeaderLine`, `DisplayName`, `Description`.
+    - DropDown: `ShowHeaderLine`, `Multiline`, `Footnote`, `DisplayName`, `Description`.
+    - RadioButton: `ShowHeaderLine`, `DisplayName`, `Description`.
+    - TextBox: `ShowHeaderLine`, `Multiline`, `DisplayName`, `Description`.
+    - FileChooser: `AllowAllFiles`, `AutoPopulateFileTypes`, `FileTypes`, `ShowHeaderLine`, `DisplayName`, `Description`.
+    - FolderChooser: `ShowHeaderLine`, `DisplayName`, `Description`.
+    - Label: `Footnote`, `ShowHeaderLine`, `DisplayName`, `Description`.
+    - LinkLabel: `ShowHeaderLine`, `DisplayName`, `Description`.
+    - Null: `DisplayName`, `Description`.
 <!-- /todo:item -->
 
 <!-- todo:item id="seed-node-random-offset" -->

@@ -10,7 +10,11 @@ namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Values;
 public sealed class UiCheckboxNode : UiValueNodeBase<bool> {
   /// <summary>Creates a checkbox node with its key, default value, and optional display name.</summary>
   public UiCheckboxNode(UiKey key, bool defaultValue, string? displayName = null)
-    : base(key, defaultValue, displayName) {
+    : this(key, defaultValue, displayName, null) { }
+
+  internal UiCheckboxNode(
+      UiKey key, bool defaultValue, string? displayName, UiControlConfiguration? controlConfiguration)
+    : base(key, defaultValue, displayName, controlConfiguration) {
     Property = new BooleanProperty(key.Value, defaultValue);
   }
 

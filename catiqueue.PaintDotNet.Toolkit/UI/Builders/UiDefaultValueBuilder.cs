@@ -9,9 +9,21 @@ namespace catiqueue.PaintDotNet.Toolkit.UI.Builders;
 /// </summary>
 /// <typeparam name="TNode">The value node type.</typeparam>
 /// <typeparam name="TValue">The value type.</typeparam>
-public abstract class UiDefaultValueBuilder<TNode, TValue> : UiValueBuilder<TNode, TValue>
+public abstract class UiDefaultValueBuilder<TNode, TValue> : UiControlValueBuilder<TNode, TValue>
   where TNode : IUiValueNode<TValue> {
   internal UiDefaultValueBuilder(UiBuildContext context, UiKey key) : base(context, key) { }
+
+  /// <summary>Sets the description shown for this control.</summary>
+  public override UiDefaultValueBuilder<TNode, TValue> Description(string description) {
+    base.Description(description);
+    return this;
+  }
+
+  /// <summary>Sets whether Paint.NET shows this control's header line.</summary>
+  public override UiDefaultValueBuilder<TNode, TValue> ShowHeaderLine(bool showHeaderLine) {
+    base.ShowHeaderLine(showHeaderLine);
+    return this;
+  }
 
   /// <summary>Sets the default value for the node.</summary>
   public virtual UiDefaultValueBuilder<TNode, TValue> Default(TValue defaultValue) {

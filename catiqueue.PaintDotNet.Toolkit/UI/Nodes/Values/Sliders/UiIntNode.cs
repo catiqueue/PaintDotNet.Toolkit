@@ -12,7 +12,12 @@ namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Values.Sliders;
 public class UiIntNode : UiSliderNodeBase<int> {
   /// <summary>Creates an integer slider with its key, default value, range, and optional display name.</summary>
   public UiIntNode(UiKey key, int defaultValue, InclusiveRange<int> valueRange, string? displayName = null)
-    : base(key, defaultValue, valueRange, displayName) {
+    : this(key, defaultValue, valueRange, displayName, null) { }
+
+  internal UiIntNode(
+      UiKey key, int defaultValue, InclusiveRange<int> valueRange, string? displayName,
+      UiControlConfiguration? controlConfiguration)
+    : base(key, defaultValue, valueRange, displayName, controlConfiguration) {
     Property = new Int32Property(key.Value, defaultValue, valueRange.Min, valueRange.Max);
   }
 

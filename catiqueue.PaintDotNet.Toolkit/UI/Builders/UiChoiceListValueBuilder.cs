@@ -42,6 +42,30 @@ public sealed class UiChoiceListValueBuilder<TValue> : UiChoiceListBuilder<TValu
     return this;
   }
 
+  /// <summary>Sets the description shown for this choice list.</summary>
+  public override UiChoiceListValueBuilder<TValue> Description(string description) {
+    base.Description(description);
+    return this;
+  }
+
+  /// <summary>Sets whether Paint.NET shows this choice list's header line.</summary>
+  public override UiChoiceListValueBuilder<TValue> ShowHeaderLine(bool showHeaderLine) {
+    base.ShowHeaderLine(showHeaderLine);
+    return this;
+  }
+
+  /// <summary>Sets whether dropdown choices are shown on multiple lines.</summary>
+  public override UiChoiceListValueBuilder<TValue> Multiline(bool multiline) {
+    base.Multiline(multiline);
+    return this;
+  }
+
+  /// <summary>Sets the footnote shown with this choice list.</summary>
+  public override UiChoiceListValueBuilder<TValue> Footnote(string footnote) {
+    base.Footnote(footnote);
+    return this;
+  }
+
   /// <summary>Sets the label shown by Paint.NET for this choice list.</summary>
   public override UiChoiceListValueBuilder<TValue> Display(string displayName) {
     base.Display(displayName);
@@ -49,18 +73,18 @@ public sealed class UiChoiceListValueBuilder<TValue> : UiChoiceListBuilder<TValu
   }
 
   /// <summary>Creates the choice-list node from the configured choices or values.</summary>
-  protected override IUiNode CreateNode() {
+  protected override IUiNode CreateChoiceListNode() {
     if (_choices is not null) {
       if (_choices.Length == 0)
         throw new InvalidOperationException(
           $"Choice list '{Key}' requires at least one choice.");
-      return new UiChoiceListNode<TValue>(Key, _choices, DisplayName);
+      return new UiChoiceListNode<TValue>(Key, _choices, DisplayName, ControlConfiguration);
     }
     if (_values is not null) {
       if (_values.Length == 0)
         throw new InvalidOperationException(
           $"Choice list '{Key}' requires at least one value.");
-      return UiChoiceListNode.FromValues<TValue>(Key, _values, DisplayName);
+      return UiChoiceListNode.FromValues<TValue>(Key, _values, DisplayName, ControlConfiguration);
     }
     throw new InvalidOperationException(
       _valuesBased

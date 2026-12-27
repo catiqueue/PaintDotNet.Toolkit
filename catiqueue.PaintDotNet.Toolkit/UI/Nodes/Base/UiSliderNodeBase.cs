@@ -15,7 +15,13 @@ public abstract class UiSliderNodeBase<T> : UiValueNodeBase<T> where T : INumber
 
   /// <summary>Creates a slider node with the supplied default value and validated range.</summary>
   protected UiSliderNodeBase(UiKey key, T defaultValue, InclusiveRange<T> valueRange, string? displayName = null)
-    : base(key, defaultValue, displayName) {
+    : this(key, defaultValue, valueRange, displayName, null) { }
+
+  /// <summary>Creates a slider node with optional internal control configuration.</summary>
+  private protected UiSliderNodeBase(
+      UiKey key, T defaultValue, InclusiveRange<T> valueRange, string? displayName,
+      UiControlConfiguration? controlConfiguration)
+    : base(key, defaultValue, displayName, controlConfiguration) {
     if (!valueRange.Contains(defaultValue))
       throw new System.ArgumentOutOfRangeException(
         nameof(defaultValue), defaultValue, $"The default value must be within the range [{valueRange.Min}, {valueRange.Max}].");

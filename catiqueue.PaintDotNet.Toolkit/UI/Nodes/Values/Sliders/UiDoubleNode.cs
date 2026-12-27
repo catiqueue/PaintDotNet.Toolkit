@@ -12,7 +12,12 @@ namespace catiqueue.PaintDotNet.Toolkit.UI.Nodes.Values.Sliders;
 public sealed class UiDoubleNode : UiSliderNodeBase<double> {
   /// <summary>Creates a double slider with its key, default value, range, and optional display name.</summary>
   public UiDoubleNode(UiKey key, double defaultValue, InclusiveRange<double> valueRange, string? displayName = null)
-    : base(key, defaultValue, valueRange, displayName) {
+    : this(key, defaultValue, valueRange, displayName, null) { }
+
+  internal UiDoubleNode(
+      UiKey key, double defaultValue, InclusiveRange<double> valueRange, string? displayName,
+      UiControlConfiguration? controlConfiguration)
+    : base(key, defaultValue, valueRange, displayName, controlConfiguration) {
     Property = new DoubleProperty(key.Value, defaultValue, valueRange.Min, valueRange.Max);
   }
 

@@ -18,14 +18,17 @@ public sealed class UiChoiceListNode<TValue> : UiValueNodeBase<TValue> where TVa
 
   /// <summary>Creates a choice list node with its key, ordered choices, and optional display name.</summary>
   public UiChoiceListNode(UiKey key, IEnumerable<UiChoiceListNodeChoice<TValue>> choices, string? displayName = null)
-    : this(key, MaterializeChoices(key, choices), displayName) { }
+    : this(key, MaterializeChoices(key, choices), displayName, null) { }
 
-  /// <summary>Creates a choice list node with a full key string, ordered choices, and optional display name.</summary>
-  public UiChoiceListNode(string key, IEnumerable<UiChoiceListNodeChoice<TValue>> choices, string? displayName = null)
-    : this(UiKey.Create(key, nameof(key)), choices, displayName) { }
+  internal UiChoiceListNode(
+      UiKey key, IEnumerable<UiChoiceListNodeChoice<TValue>> choices, string? displayName,
+      UiControlConfiguration? controlConfiguration)
+    : this(key, MaterializeChoices(key, choices), displayName, controlConfiguration) { }
 
-  private UiChoiceListNode(UiKey key, UiChoiceListNodeChoice<TValue>[] choices, string? displayName)
-    : base(key, choices[0].Value, displayName) {
+  private UiChoiceListNode(
+      UiKey key, UiChoiceListNodeChoice<TValue>[] choices, string? displayName,
+      UiControlConfiguration? controlConfiguration)
+    : base(key, choices[0].Value, displayName, controlConfiguration) {
     Choices = choices;
     // Paint.NET stores choices as objects; the first item is selected by default.
     Property = new StaticListChoiceProperty(key.Value, [.. choices.Select(c => (object)c.Value)], 0);
@@ -35,6 +38,10 @@ public sealed class UiChoiceListNode<TValue> : UiValueNodeBase<TValue> where TVa
         control.SetValueDisplayName(choice.Value, choice.Display);
     });
   }
+
+  /// <summary>Creates a choice list node with a full key string, ordered choices, and optional display name.</summary>
+  public UiChoiceListNode(string key, IEnumerable<UiChoiceListNodeChoice<TValue>> choices, string? displayName = null)
+    : this(UiKey.Create(key, nameof(key)), choices, displayName) { }
 
   /// <summary>
   /// Copies the choice sequence to an array, ensures it is non-empty, and validates that
