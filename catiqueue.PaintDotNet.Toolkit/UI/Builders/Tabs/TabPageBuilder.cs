@@ -21,6 +21,9 @@ public sealed class TabPageBuilder : UiContainerBuilder {
   public TabPageBuilder Display(string displayName) {
     ArgumentNullException.ThrowIfNull(displayName);
     ThrowIfBuilt();
+    if (_displayName is not null)
+      throw new InvalidOperationException(
+        $"UI builder '{Key}' display name has already been configured.");
     _displayName = displayName;
     return this;
   }

@@ -362,4 +362,127 @@ public sealed class UiBuilderAndValidationTests {
     var valuesError = Assert.Throws<InvalidOperationException>(() => missingValuesUi.Build());
     Assert.Contains("requires at least one value", valuesError.Message, StringComparison.Ordinal);
   }
+
+  /// <summary>Concrete builders expose their concrete fluent types and share the choice-list base.</summary>
+  [Fact]
+  public void ConcreteBuildersExposeTypedFluentConfiguration() {
+    var ui = new UiBuilder();
+    var root = ui.Panel();
+    UiIntSliderValueBuilder intBuilder = root.Int("Int")
+      .Display("Int")
+      .Range(0, 10)
+      .Default(4);
+    UiDoubleSliderValueBuilder doubleBuilder = root.Double("Double")
+      .Display("Double")
+      .Range(0d, 1d)
+      .Default(0.25);
+    UiCheckboxValueBuilder checkboxBuilder = root.Checkbox("Check")
+      .Display("Check")
+      .Default(true);
+    UiColorwheelValueBuilder colorwheelBuilder = root.Colorwheel("Color")
+      .Display("Color")
+      .Default(ManagedColor.Create(SrgbColors.White));
+    UiSeedValueBuilder seedBuilder = root.Seed("Seed")
+      .Display("Seed")
+      .Default(42);
+    UiChoiceListValueBuilder<int> choicesBuilder = root.ChoiceList<int>("Choices")
+      .Display("Choices")
+      .Choices(new UiChoiceListNodeChoice<int>(1, "One"));
+    UiEnumChoiceListValueBuilder<TestTabs> enumBuilder = root.ChoiceListFromEnum<TestTabs>("Enum");
+    UiChoiceListBuilder<TestTabs> commonEnumBuilder = enumBuilder;
+    commonEnumBuilder.Display("Enum");
+
+    Assert.Equal("Root.Int", intBuilder.Key.Value);
+    Assert.Equal("Root.Double", doubleBuilder.Key.Value);
+    Assert.Equal("Root.Check", checkboxBuilder.Key.Value);
+    Assert.Equal("Root.Color", colorwheelBuilder.Key.Value);
+    Assert.Equal("Root.Seed", seedBuilder.Key.Value);
+    Assert.Equal("Root.Choices", choicesBuilder.Key.Value);
+    Assert.Same(enumBuilder, commonEnumBuilder);
+
+    var compiled = new CompiledUi(ui.Build());
+    var props = compiled.CreatePropertyCollection();
+    Assert.Equal(4, ((Int32Property) props["Root.Int"]!).Value);
+    Assert.Equal(0.25, ((DoubleProperty) props["Root.Double"]!).Value);
+    Assert.True((bool) ((BooleanProperty) props["Root.Check"]!).Value!);
+    Assert.Equal(
+      ManagedColor.Create(SrgbColors.White).GetSrgb(),
+      ((ManagedColor) props["Root.Color"]!.Value!).GetSrgb());
+    Assert.Equal(42, ((Int32Property) props["Root.Seed"]!).Value);
+    Assert.Equal(1, ((StaticListChoiceProperty) props["Root.Choices"]!).Value);
+  }
+
+  /// <summary>Builder configuration rejects duplicate calls and preconfigured settings.</summary>
+  [Fact]
+  public void BuilderConfigurationRejectsDuplicateConfiguration() {
+    var ui = new UiBuilder();
+    var root = ui.Panel();
+
+    var intBuilder = root.Int("Int").Range(0, 10).Display("Int").Default(4);
+    Assert.Throws<InvalidOperationException>(() => intBuilder.Display("Other"));
+    Assert.Throws<InvalidOperationException>(() => intBuilder.Range(0, 20));
+    Assert.Throws<InvalidOperationException>(() => intBuilder.Range(new InclusiveRange<int>(0, 20)));
+    Assert.Throws<InvalidOperationException>(() => intBuilder.Default(5));
+
+    var checkboxBuilder = root.Checkbox("Check").Display("Check").Default(true);
+    Assert.Throws<InvalidOperationException>(() => checkboxBuilder.Default(false));
+    Assert.Throws<InvalidOperationException>(() => checkboxBuilder.Display("Other"));
+
+    var preconfiguredInt = root.Int("PreInt", 4, 0, 10);
+    Assert.Throws<InvalidOperationException>(() => preconfiguredInt.Range(0, 20));
+    Assert.Throws<InvalidOperationException>(() => preconfiguredInt.Default(5));
+
+    var choiceBuilder = root.ChoiceList<int>("Choices")
+      .Choices(UiChoiceListNodeChoice.Create(1, "One"));
+    Assert.Throws<InvalidOperationException>(
+      () => choiceBuilder.Choices(UiChoiceListNodeChoice.Create(2, "Two")));
+    Assert.Throws<InvalidOperationException>(() => choiceBuilder.Values(2, 3));
+
+    var valuesBuilder = root.ChoiceListFromValues<int>("Values").Values(10, 20);
+    Assert.Throws<InvalidOperationException>(() => valuesBuilder.Values(30, 40));
+    Assert.Throws<InvalidOperationException>(
+      () => valuesBuilder.Choices(UiChoiceListNodeChoice.Create(1, "One")));
+
+    var preconfiguredChoices = root.ChoiceList(
+      "PreChoices", UiChoiceListNodeChoice.Create(1, "One"));
+    Assert.Throws<InvalidOperationException>(
+      () => preconfiguredChoices.Choices(UiChoiceListNodeChoice.Create(2, "Two")));
+    Assert.Throws<InvalidOperationException>(() => preconfiguredChoices.Values(2, 3));
+
+    var preconfiguredValues = root.ChoiceListFromValues("PreValues", 10, 20);
+    Assert.Throws<InvalidOperationException>(() => preconfiguredValues.Values(30, 40));
+    Assert.Throws<InvalidOperationException>(
+      () => preconfiguredValues.Choices(UiChoiceListNodeChoice.Create(1, "One")));
+
+    var enumBuilder = root.ChoiceListFromEnum<TestTabs>("Enum").Display("Enum");
+    Assert.Throws<InvalidOperationException>(() => enumBuilder.Display("Other"));
+
+    var compiled = new CompiledUi(ui.Build());
+    var props = compiled.CreatePropertyCollection();
+    Assert.Equal(4, ((Int32Property) props["Root.Int"]!).Value);
+    Assert.True((bool) ((BooleanProperty) props["Root.Check"]!).Value!);
+    Assert.Equal(4, ((Int32Property) props["Root.PreInt"]!).Value);
+    Assert.Equal(1, ((StaticListChoiceProperty) props["Root.Choices"]!).Value);
+    Assert.Equal(10, ((StaticListChoiceProperty) props["Root.Values"]!).Value);
+    Assert.Equal(1, ((StaticListChoiceProperty) props["Root.PreChoices"]!).Value);
+    Assert.Equal(10, ((StaticListChoiceProperty) props["Root.PreValues"]!).Value);
+  }
+
+  /// <summary>Non-value builders also reject a second display-name configuration.</summary>
+  [Fact]
+  public void TabBuildersRejectDuplicateDisplay() {
+    var ui = new UiBuilder();
+    var root = ui.Panel();
+
+    var constantTool = root.ToolSelect<string>("ConstantTools")
+      .ConstantTool("Constant", "A")
+      .Display("Constant");
+    Assert.Throws<InvalidOperationException>(() => constantTool.Display("Other"));
+
+    var toolTab = root.ToolSelect<string>("ToolTabs").Tool("Tool").Display("Tool");
+    Assert.Throws<InvalidOperationException>(() => toolTab.Display("Other"));
+
+    var tabPage = root.Tabset<TestTabs>("Tabs").Page("First").Display("First");
+    Assert.Throws<InvalidOperationException>(() => tabPage.Display("Other"));
+  }
 }
